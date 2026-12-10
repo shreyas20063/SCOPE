@@ -1546,14 +1546,15 @@ function SimulationViewer({
       />
 
       {hubMismatch && (
-        <div className="hub-mismatch-banner" style={{
-          background: 'rgba(181, 129, 15, 0.12)',
-          border: '1px solid rgba(181, 129, 15, 0.3)',
-          borderRadius: 'var(--radius-md, 8px)',
+        <div className="hub-mismatch-banner" role="status" style={{
+          background: 'rgba(181, 129, 15, 0.08)',
+          borderLeft: '3px solid var(--c-ochre)',
           padding: '8px 14px',
-          margin: '0 16px 8px',
-          fontSize: '13px',
-          color: '#b5810f',
+          margin: '0 0 12px',
+          fontFamily: 'var(--font-body)',
+          fontStyle: 'italic',
+          fontSize: '15px',
+          color: 'var(--c-ochre-deeper)',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
