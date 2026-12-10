@@ -313,7 +313,7 @@
 }
 
 .sse-error-row.active .sse-error-input {
-  color: var(--primary-color);
+  color: var(--accent-deep);  /* --primary-color was 2.76:1 on the tinted row (BUG-296) */
 }
 
 /* Clickable rows */

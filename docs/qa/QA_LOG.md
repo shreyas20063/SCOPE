@@ -1156,6 +1156,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 354.3° and 251.6° — the loop phase was unwrapped from np.angle's branch (first sample at +179° instead of −181°), the same defect as BUG-273. 15 of 55 preset × gain cases wrong.
 - **Fix:** margins by the shared rules (`core/freq_margins.py`, analysis grid, anchored phase, all crossovers); the Bode-phase trace anchored the same way. 0 of 55 differ from python-control. Test added to `backend/tests/test_sse_nonunity_error.py` (independent root-finding PM; fails on the old code). Benchmarks unchanged (CS05/CS06 record no margins).
 
+### BUG-296 · `steady_state_error` · Active input-row labels below 3:1
+
+- **Severity:** visual
+- **Steps:** Input Signal → All (or click a row in the error summary).
+- **Actual:** "Step" / "Ramp" / "Parabolic" in --primary-color on the tinted active row: 2.76:1.
+- **Fix:** --accent-deep. Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
