@@ -52,14 +52,23 @@ def _side_to_coeffs(text: str, which: str) -> List[float]:
 
 
 def parse_tf_expression(expr: str) -> Tuple[str, str]:
-    """Parse a TF expression into numerator/denominator coefficient strings.
+    """Coefficient strings (6 significant digits) — see parse_tf_coefficients."""
+    num_coeffs, den_coeffs = parse_tf_coefficients(expr)
+    return (
+        ", ".join(f"{c:.6g}" for c in num_coeffs),
+        ", ".join(f"{c:.6g}" for c in den_coeffs),
+    )
+
+
+def parse_tf_coefficients(expr: str) -> Tuple[List[float], List[float]]:
+    """Parse a TF expression into numerator/denominator coefficients.
 
     Args:
         expr: TF expression like '(s+1)/(s^2+2s+1)' or 'G(s) = 10/(s(s+2))'
 
     Returns:
-        (num_coeffs_str, den_coeffs_str) as comma-separated strings
-        in descending power order (highest power first).
+        (num_coeffs, den_coeffs) as float lists in descending power order
+        (highest power first).
 
     Raises:
         ValueError: If the expression cannot be parsed.
@@ -97,10 +106,7 @@ def parse_tf_expression(expr: str) -> Tuple[str, str]:
     den_coeffs = _side_to_coeffs(den_str, "denominator")
     if all(c == 0 for c in den_coeffs):
         raise ValueError("The denominator is zero")
-    return (
-        ", ".join(f"{c:.6g}" for c in num_coeffs),
-        ", ".join(f"{c:.6g}" for c in den_coeffs),
-    )
+    return num_coeffs, den_coeffs
 
 
 def parse_polynomial_expr(poly_str: str) -> List[float]:

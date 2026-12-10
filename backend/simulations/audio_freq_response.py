@@ -7,7 +7,6 @@ function expressions, or load presets — then observe magnitude/phase response
 and filtered signal effects.
 """
 
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -383,162 +382,20 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = f"Could not parse expression: {e}"
 
     # =========================================================================
-    # Transfer function parsing (adapted from block_diagram_builder.py)
+    # Transfer function parsing
     # =========================================================================
 
     def _parse_ratio(self, expr: str) -> Tuple[List[float], List[float]]:
-        """Parse a ratio of polynomials in s, e.g. '(s+2)/(s^2+3s+1)'."""
-        # Remove H(s)= prefix if present
-        expr = re.sub(r'H\s*\(\s*s\s*\)\s*=\s*', '', expr).strip()
+        """Parse '(s+2)/(s^2+3s+1)' → (num, den) coefficients, LOWEST power first.
 
-        # Find the division point (not inside parentheses)
-        split_idx = -1
-        depth = 0
-        for i, ch in enumerate(expr):
-            if ch == '(':
-                depth += 1
-            elif ch == ')':
-                depth -= 1
-            elif ch == '/' and depth == 0:
-                split_idx = i
-                break
-
-        if split_idx >= 0:
-            num_str = self._strip_outer_parens(expr[:split_idx])
-            den_str = self._strip_outer_parens(expr[split_idx + 1:])
-        else:
-            num_str = self._strip_outer_parens(expr)
-            den_str = "1"
-
-        num_coeffs = self._parse_polynomial(num_str)
-        den_coeffs = self._parse_polynomial(den_str)
-
-        return num_coeffs, den_coeffs
-
-    @staticmethod
-    def _strip_outer_parens(s: str) -> str:
-        """Strip matched outer parentheses only if they wrap the entire expression."""
-        s = s.strip()
-        while len(s) >= 2 and s[0] == '(' and s[-1] == ')':
-            depth = 0
-            matched = True
-            for i, ch in enumerate(s):
-                if ch == '(':
-                    depth += 1
-                elif ch == ')':
-                    depth -= 1
-                if depth == 0 and i < len(s) - 1:
-                    matched = False
-                    break
-            if matched:
-                s = s[1:-1].strip()
-            else:
-                break
-        return s
-
-    def _parse_polynomial(self, poly_str: str) -> List[float]:
-        """Parse polynomial string like 's^2 + 3s + 1'.
-
-        Returns coefficients [c0, c1, c2, ...] where c_i is coefficient of s^i
-        (low-power-first).
+        Uses the shared sympy-based core.tf_parser. The hand parser copied
+        here from the old block-diagram code mis-read valid input —
+        3(s+2)/(s+4) → s/(s+4), 1/(s(s+1)) → 1/s, (s+1)^2 → s — and accepted
+        malformed input ("s^", "(s+1", "abc", "s/0") (BUG-259).
         """
-        poly_str = poly_str.strip()
-
-        if not poly_str or poly_str == "0":
-            return [0.0]
-
-        # Handle pure number
-        try:
-            val = float(poly_str)
-            return [val]
-        except ValueError:
-            pass
-
-        terms = self._tokenize_polynomial(poly_str)
-
-        coeffs: Dict[int, float] = {}
-        for term in terms:
-            term = term.strip()
-            if not term:
-                continue
-
-            has_var = bool(re.search(r'(?<![a-zA-Z])s(?![a-zA-Z])', term))
-
-            if not has_var:
-                try:
-                    coeffs[0] = coeffs.get(0, 0) + float(term.replace(" ", ""))
-                except ValueError:
-                    pass
-                continue
-
-            # Find the power of s
-            power_match = re.search(r's\s*\^\s*(-?\d+)', term)
-            if power_match:
-                power = int(power_match.group(1))
-            else:
-                power = 1
-
-            # Extract coefficient
-            coeff_str = re.sub(
-                r'\s*\*?\s*s(\s*\^\s*-?\d+)?', '', term
-            ).strip()
-            coeff_str = coeff_str.rstrip("*·").strip()
-            coeff_str = coeff_str.replace(" ", "")
-
-            if coeff_str in ("", "+"):
-                coeff = 1.0
-            elif coeff_str == "-":
-                coeff = -1.0
-            else:
-                try:
-                    coeff = float(coeff_str)
-                except ValueError:
-                    coeff = 1.0
-
-            coeffs[power] = coeffs.get(power, 0) + coeff
-
-        if not coeffs:
-            return [1.0]
-
-        max_power = max(coeffs.keys())
-        if max_power < 0:
-            return [0.0]
-        return [coeffs.get(i, 0.0) for i in range(max_power + 1)]
-
-    @staticmethod
-    def _tokenize_polynomial(poly_str: str) -> List[str]:
-        """Split polynomial string into signed terms."""
-        terms = []
-        current = ""
-        i = 0
-        s = poly_str.strip()
-
-        while i < len(s):
-            ch = s[i]
-            if ch in ('+', '-') and i > 0:
-                j = i - 1
-                while j >= 0 and s[j] == ' ':
-                    j -= 1
-                if j >= 0 and s[j] == '^':
-                    current += ch
-                    i += 1
-                    continue
-                if current.strip():
-                    terms.append(current.strip())
-                current = ch if ch == '-' else ""
-                i += 1
-                continue
-            current += ch
-            i += 1
-
-        if current.strip():
-            terms.append(current.strip())
-
-        return terms
-
-    # =========================================================================
-    # Preset configurations
-    # =========================================================================
+        from core.tf_parser import parse_tf_coefficients
+        num, den = parse_tf_coefficients(expr)
+        return list(reversed(num)), list(reversed(den))
 
     def _get_preset_config(self, preset: str):
         """Return (poles, zeros, K) for a named preset."""

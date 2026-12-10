@@ -870,6 +870,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** sign(sin(2π·440t)) sampled at 16 kHz folds every harmonic above 8 kHz into the band: extra lines at 280, 600, 1160, 1480, 2040 Hz … (37·440 = 16280 → 280 Hz); near 7.5 kHz the aliases (0.033) were as strong as the true harmonics (0.037).
 - **Fix:** band-limited square (4/π)·Σ sin(2πkf₀t)/k over odd k with kf₀ < fs/2 — what an ideal anti-alias filter + sampler produces (no oversampling needed: the signal is defined at the audio rate). Test `backend/tests/test_audio_freq_square.py`: energy only at odd harmonics, fundamental 4/π (fails on the old code).
 
+### BUG-259 · `audio_freq_response` · Copied hand parser mis-read valid H(s) expressions
+
+- **Severity:** wrong maths
+- **Steps:** H(s) box → 3(s+2)/(s+4) → Apply (also 1/(s(s+1)), (s²+1)/(s+1)^2, s^, (s+1, abc).
+- **Expected:** zero −2, pole −4, K = 3; malformed input rejected.
+- **Actual:** the parser copied from the old block-diagram code produced numerator s for 3(s+2) (zero at 0, wrong K), denominator s for s(s+1) and for (s+1)^2, and accepted "s^", "(s+1", "s^2.5", "abc", "1/(s-)".
+- **Fix:** `_parse_ratio` now uses the shared sympy-based parser (new `core.tf_parser.parse_tf_coefficients`, float lists; `parse_tf_expression` formats it); the copied helpers are removed. Test `backend/tests/test_audio_freq_parse_tf.py` through the parse_tf action (8 of 11 fail on the old code). Browser: "H(s) = 3 (s + 2) / (s + 4) · K=3".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
