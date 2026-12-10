@@ -247,6 +247,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the generator deliberately builds every signal on one 220 Hz base so the spectra overlap for the hybrid demo, but the labels said 440 Hz and 180 Hz.
 - **Fix:** labels "Sine + harmonics (220 Hz)", "Square (220 Hz)", "Sawtooth (220 Hz)", "Beat (220 Hz, 3 Hz AM)" (catalog and simulator schema). Test: `backend/tests/test_fourier_phase_audio_labels.py` measures each signal's FFT peak against its label.
 
+### BUG-181 · `fourier_phase_vs_magnitude` · Uniform Magnitude / Uniform Phase sliders shown in audio mode, where nothing reads them
+
+- **Severity:** broken control
+- **Steps:** Analysis Mode → Audio → the panel still shows *Uniform Values* sliders; moving them changes nothing.
+- **Fix:** `visible_when: {"analysis_mode": "image"}`. Test: `backend/tests/test_fourier_phase_controls.py`.
+- **Screenshot:** `screens/fourier_phase_vs_magnitude-BUG-180-181-before.png`, `…-after.png`
+- **Re-verified:** audio mode shows Analysis Mode, Audio 1, Audio 2 only.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

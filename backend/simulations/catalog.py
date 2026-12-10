@@ -476,8 +476,8 @@ SIMULATION_CATALOG = [
                 {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "square", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
             # Uniform Value Sliders (matching PyQt5 exactly)
-            {"type": "slider", "name": "uniform_magnitude", "label": "Uniform Magnitude", "min": 0.1, "max": 100.0, "step": 0.1, "default": 10.0, "unit": "", "group": "Uniform Values", "description": "Value for uniform magnitude replacement"},
-            {"type": "slider", "name": "uniform_phase", "label": "Uniform Phase", "min": -3.14, "max": 3.14, "step": 0.01, "default": 0.0, "unit": "rad", "group": "Uniform Values", "description": "Value for uniform phase replacement (-π to π)"},
+            {"type": "slider", "name": "uniform_magnitude", "label": "Uniform Magnitude", "min": 0.1, "max": 100.0, "step": 0.1, "default": 10.0, "unit": "", "group": "Uniform Values", "description": "Value for uniform magnitude replacement", "visible_when": {"analysis_mode": "image"}},
+            {"type": "slider", "name": "uniform_phase", "label": "Uniform Phase", "min": -3.14, "max": 3.14, "step": 0.01, "default": 0.0, "unit": "rad", "group": "Uniform Values", "description": "Value for uniform phase replacement (-π to π)", "visible_when": {"analysis_mode": "image"}},
         ],
         "default_params": {
             "analysis_mode": "image",
