@@ -451,6 +451,11 @@
   color: var(--c-forest);
 }
 
+.rl-routh-result.marginal {
+  background: rgba(160, 111, 12, 0.12);
+  color: #a06f0c;
+}
+
 .rl-routh-result.unstable {
   background: rgba(184, 55, 47, 0.15);
   color: var(--c-brick);

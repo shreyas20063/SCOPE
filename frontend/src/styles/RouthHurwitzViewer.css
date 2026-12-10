@@ -229,6 +229,14 @@
 }
 
 /* Summary row */
+.rh-routh-origin-note {
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-left: 2px solid var(--accent-color, #dc6a2a);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
 .rh-routh-summary {
   margin-top: 20px;
   padding: 14px 20px;

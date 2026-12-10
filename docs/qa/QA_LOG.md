@@ -1030,6 +1030,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** hovering ω = 0.0322 rad/s marked ω = 1.07 rad/s; hovering anywhere past the first quarter of the axis marked nothing. Plotly's point index is into the full 2000-sample trace, but the sync arrays in metadata are subsampled to 500.
 - **Fix:** the index is divided by the trace's stride; traces that are not frequency sweeps (crossover diamonds, −1 point, unit circle) no longer move the marker. Browser: hover ω = 3.52 → marker at the nearest synced sample ω = 3.56 on magnitude, phase and Nyquist (18.71 − 5.40j, = H(j3.559) by hand).
 
+### BUG-280 · `routh_hurwitz` (+ `root_locus` Routh panel) · Wrong verdicts with roots on the jω axis
+
+- **Severity:** wrong maths (verdict)
+- **Steps:** Coefficients 1, 2, 1, 0; then 1, 1, 0, 0; then 1, 0, 2, 0, 1; then 1, 2, 2, 4, 1, 2.
+- **Expected:** s(s+1)² → marginal (pole at 0); s²(s+1) → unstable (double pole at 0, ramp mode); (s²+1)² and (s+2)(s²+1)² → unstable (repeated ±j, t·sin t modes).
+- **Actual:** "No sign changes in first column → All poles in LHP → Stable" for the first (the last row is 0 and was never inspected); "marginally stable (poles on jω axis)" for the others.
+- **Fix (core/routh_hurwitz.py):** a zero constant term is factored out (sᵐ, textbook step) and noted above the array; a second all-zero row or m ≥ 2 marks repeated jω roots → unstable; `marginal` now also covers a simple root at 0. `stable` keeps its meaning (no growing mode), so the K-range sweep is unchanged. The viewer explains each case; the root-locus Routh badge now shows "Marginal" at the jω crossing (third order, K 20) instead of "Stable". Test `backend/tests/test_routh_jw_roots.py` (verdicts vs roots incl. 300 integer polynomials with repeated jω pairs; 3 fail on the old code). Benchmarks 25/25, 0 of 12,568 differ; MATLAB comparison passes.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -1062,6 +1070,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 13. laplace_properties: result pole-zero sets for linearity (zeros dropped) and multiply-by-t (zeros of −dX/ds not recomputed) are wrong but not drawn (only freq-shift/differentiate/integrate results are, and those are correct). Same choice as z_transform_properties: derive them from num/den arithmetic and draw, or delete.
 
 14. nyquist_bode_comparison: backend preset 'high_gm_low_pm' K(s+0.5)/((s+1)(s+5)(s+10)) has DC gain K/100 and max |G| 0.84 at K = 50, so it never crosses 0 dB on the slider (PM ∞) and never shows a low PM. Pick a system that does (e.g. a type-2 loop with a lead zero, or a fixed internal gain) before exposing it; left out of the dropdown (BUG-277).
+
+15. routh_hurwitz: the ε method miscounts RHP poles when a zero first-column pivot coexists with jω roots (e.g. 1, 0, 7, −2, −21, −20, −27, −18: array says 3 RHP, true 1 RHP + 4 on jω; 38 of 4,000 random integer cases). Inherent to the textbook method; options: a note when the array's count disagrees with the plotted roots, or a different special-case method. Not changed.
 
 ## Benchmarks
 

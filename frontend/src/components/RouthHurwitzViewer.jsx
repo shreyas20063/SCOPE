@@ -47,25 +47,36 @@ function RouthTable({ routhTable }) {
   }
 
   const { rows, powers, first_column, sign_changes, flags, stable } = routhTable;
+  const rowFlags = (flags || []).filter(f => f.row != null);
+  const originFlag = (flags || []).find(f => f.type === 'origin');
   const flagMap = {};
-  (flags || []).forEach(f => { flagMap[f.row] = f; });
+  rowFlags.forEach(f => { flagMap[f.row] = f; });
 
   const n_cols = rows[0]?.length || 0;
-  const hasFlags = flags && flags.length > 0;
+  const hasFlags = rowFlags.length > 0;
 
-  // Use explicit marginal flag from backend (auxiliary polynomial = jω-axis roots)
+  // Use explicit marginal flag from backend (simple jω-axis roots)
   const hasMarginal = routhTable.marginal || false;
+  const m0 = routhTable.origin_roots || 0;
+  const pl = (k, w) => `${k} ${w}${k !== 1 ? 's' : ''}`;
 
   const summaryClass = !stable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
   const summaryIcon = !stable ? '✕' : hasMarginal ? '⚠' : '✓';
-  const summaryText = !stable
-    ? `${sign_changes} sign change${sign_changes !== 1 ? 's' : ''} in first column → ${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''} → Unstable`
+  const summaryText = !stable && routhTable.repeated_jw
+    ? `No sign changes, but repeated roots on the jω axis (${m0 >= 2 ? `s = 0 is a ${m0}-fold root → a mode grows like t` : 'a second all-zero row → modes grow like t·sin ωt'}) → Unstable`
+    : !stable
+    ? `${pl(sign_changes, 'sign change')} in first column → ${pl(sign_changes, 'RHP pole')} → Unstable`
     : hasMarginal
-    ? 'No sign changes — marginally stable (poles on jω axis)'
+    ? `No sign changes — marginally stable (simple poles on the jω axis${m0 ? ', including s = 0' : ''})`
     : 'No sign changes in first column → All poles in LHP → Stable';
 
   return (
     <div className="rh-routh-body">
+      {originFlag && (
+        <div className="rh-routh-origin-note">
+          Constant term is 0 → s = 0 is a root{m0 > 1 ? ` (×${m0})` : ''}; the array below is for p(s)/s{m0 > 1 ? <sup>{m0}</sup> : ''}.
+        </div>
+      )}
       <table className="rh-routh-table">
         <thead>
           <tr>
@@ -228,7 +239,9 @@ function RouthHurwitzViewer({ metadata, plots }) {
   const hasMarginal = routh_table?.marginal || false;
 
   const stabilityClass = !isStable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
-  const stabilityLabel = !isStable ? `${signChanges} RHP pole${signChanges !== 1 ? 's' : ''}` : hasMarginal ? 'Marginal' : 'Stable';
+  const stabilityLabel = !isStable
+    ? (signChanges > 0 ? `${signChanges} RHP pole${signChanges !== 1 ? 's' : ''}` : 'Unstable')
+    : hasMarginal ? 'Marginal' : 'Stable';
 
   // Find plots by id
   const poleZeroPlot = plots?.find(p => p.id === 'pole_zero_map');

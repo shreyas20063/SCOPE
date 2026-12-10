@@ -265,8 +265,10 @@ function RouthTablePanel({ routhTable }) {
     <div className="rl-routh-panel">
       <button className="rl-section-toggle" onClick={() => setIsOpen(!isOpen)}>
         <span>{isOpen ? '▾' : '▸'} Routh-Hurwitz Table</span>
-        <span className={`rl-routh-result ${stable ? 'stable' : 'unstable'}`}>
-          {stable ? 'Stable' : `${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''}`}
+        <span className={`rl-routh-result ${stable ? (routhTable.marginal ? 'marginal' : 'stable') : 'unstable'}`}>
+          {stable
+            ? (routhTable.marginal ? 'Marginal' : 'Stable')
+            : (sign_changes > 0 ? `${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''}` : 'Unstable (repeated jω roots)')}
         </span>
       </button>
       {isOpen && (
