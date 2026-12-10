@@ -3898,12 +3898,6 @@ SIMULATION_CATALOG = [
                 "min": 1, "max": 50, "step": 1, "default": 10, "unit": "s",
                 "group": "Simulation",
             },
-            {
-                "type": "slider", "name": "step_input_channel", "label": "Step Input Channel",
-                "min": 0, "max": 3, "step": 1, "default": 0,
-                "group": "Simulation",
-                "description": "Which input channel receives the unit step (0-indexed).",
-            },
         ],
         "default_params": {
             "preset": "aircraft_lateral",
@@ -3918,7 +3912,6 @@ SIMULATION_CATALOG = [
             "qw_diag": "0.1, 0.1, 0.1, 0.1",
             "rv_diag": "1, 1",
             "time_span": 10,
-            "step_input_channel": 0,
         },
         "plots": [
             {"id": "step_response_grid", "title": "MIMO Step Response", "description": "Step response matrix \u2014 each subplot shows one output's response to one input's unit step"},

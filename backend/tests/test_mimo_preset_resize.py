@@ -24,3 +24,11 @@ def test_every_design_works_after_switching_presets():
                 n, m = A.shape[0], B.shape[1]
                 K = np.linalg.solve(np.eye(m), B.T @ solve_continuous_are(A, B, np.eye(n), np.eye(m)))
                 assert np.allclose(np.array(c["K"]), K, atol=1e-8), preset
+
+
+def test_no_inert_step_channel_control():
+    # BUG-305: "Step Input Channel" was never read; the response grid already
+    # shows the step from every input to every output.
+    from simulations.catalog import SIMULATION_CATALOG
+    cat = next(x for x in SIMULATION_CATALOG if x["id"] == "mimo_design_studio")
+    assert "step_input_channel" not in [c["name"] for c in cat["controls"]]

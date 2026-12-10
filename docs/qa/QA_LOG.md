@@ -1224,6 +1224,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** no controller — "R diagonal has 2 entries, expected 1": applying a preset only refilled A/B/C/D, leaving the Q/R/Qw/Rv diagonals and desired poles sized for the previous plant (the resize helper existed but only Hub imports called it).
 - **Fix:** applying a preset resizes the design parameters to its (n, m, p). Browser: DC Motor LQR → K = [0.9236, 0.4475, 0.4906, 0.2902] (= CARE), CL stable; R field shows "1". Test `backend/tests/test_mimo_preset_resize.py` (all three designs across preset switches, LQR K vs CARE; fails on the old code). Benchmarks unchanged.
 
+### BUG-305 · `mimo_design_studio` · "Step Input Channel" slider did nothing
+
+- **Severity:** functional (inert control, false description)
+- **Steps:** move Step Input Channel 0 → 3 on any preset.
+- **Actual:** no change — the parameter is never read; the step/impulse response grid already shows every input→output pair. Its range 0–3 also ignored the number of inputs.
+- **Fix:** control removed from the catalog (the simulator keeps tolerating the key for saved states). Time Span verified live (x-axis 10 → 25 s). Test added to `backend/tests/test_mimo_preset_resize.py`.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
