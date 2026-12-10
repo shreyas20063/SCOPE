@@ -921,6 +921,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** Time Response tab empty (0 plots); Bode tab had nothing. The viewer's PLOT_TAB_MAP had no entries for `mimo_step_grid` and `sv_plot`, so they were dropped.
 - **Fix:** mimo_step_grid → Time Response, sv_plot → Bode. Browser: step grid y₁←u₁ … y₂←u₂ with values at t = 10 s equal to scipy.signal.step (0.489, 0.269, 0.245, 0.538); σ₁/σ₂ on the Bode tab.
 
+### BUG-266 · `state_space_analyzer` (shared `core/ss_utils.minreal`) · MIMO realization kept redundant states with fake poles
+
+- **Severity:** wrong maths
+- **Steps:** System Type → MIMO TF, Coupled Mass-Spring-Damper (2×2) → Pole-Zero tab; tick Apply Minimal Realization.
+- **Expected:** McMillan degree 4: poles −0.15 ± 1.574j and −0.15 ± 1.216j only.
+- **Actual:** n = 7, with eigenvalues −0.165 ± 1.300j and −0.087 that are not poles of G(s), plotted as "Eigenvalues (Poles)"; Apply Minimal Realization left n = 7. Balanced truncation kept Hankel singular values above an absolute 1e-8; the redundant states' HSVs came out of the Gramian solve at ~1.5e-8 (numerical zero).
+- **Fix:** HSVs are judged relative to the largest (keep σᵢ > 1e-6·σ₁, never below the old absolute tol). Test `backend/tests/test_ss_minreal_relative.py`: n = 4 with the true poles, every G entry reproduced, and a SISO pole-zero cancellation removed (MIMO case fails on the old code). 312 state-space/MIMO tests pass; benchmarks 25/25, 0 of 12,568 differ. Browser: "n=4", eigenvalues −0.150 ± 1.216j, −0.150 ± 1.574j.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
