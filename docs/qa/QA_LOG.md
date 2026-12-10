@@ -733,6 +733,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Feedback taps (a): ['-6/5', '0.64']" — the opposite signs, as a Python list repr — and "max(M, N−1) delay elements" with M, N never defined.
 - **Fix:** "Feedforward gains b₀…: 1", "Feedback gains −a₁…: 6/5, −16/25", "Shared delay line: max(0, 2) = 2 delay elements". Test in `backend/tests/test_dt_system_representations_text.py` (fails on the old text for every preset).
 
+### BUG-241 · `dt_system_representations` · Challenge mode plotted the hidden answers
+
+- **Severity:** functional (challenge gives the answer away)
+- **Steps:** Mode → Challenge, e.g. "Given the Block Diagram representation, derive the H(R)".
+- **Expected:** only the given representation visible until Reveal Answer.
+- **Actual:** the cards showed "?" for h[n], H(R), H(z) and the difference equation, while the plots below showed the full impulse response h[n] and the pole-zero map (poles/zeros fix H up to a gain).
+- **Fix:** during an unrevealed challenge the h[n] plot appears only when h[n] is the given representation, and the pole-zero map is withheld; both return on Reveal and in Explore. Test in `backend/tests/test_dt_system_representations_text.py` (fails on the old code). Browser: given h[n] → only the h[n] plot; given H(R) → no plots; revealed → both.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

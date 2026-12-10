@@ -628,6 +628,14 @@ class SystemRepresentationSimulator(BaseSimulator):
 
     def get_plots(self) -> List[Dict[str, Any]]:
         data = self._compute()
+        ch = self._challenge_state
+        if (self.parameters.get("mode") == "challenge" and ch.get("active")
+                and not ch.get("revealed")):
+            # The cards hide every representation but the given one; the
+            # plots showed h[n] and the poles/zeros anyway, which answers
+            # most targets (BUG-241). h[n] only when it is the given one.
+            return ([self._create_impulse_plot(data)]
+                    if ch.get("source_rep") == "impulse_response" else [])
         return [
             self._create_impulse_plot(data),
             self._create_pole_zero_plot(data),

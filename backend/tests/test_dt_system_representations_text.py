@@ -63,3 +63,23 @@ def test_direct_form_text_matches_the_diagram(preset):
         line = next(t for t in m["conversions"]["de_to_bd"]["steps"] if "Feedback" in t)
         vals = [eval(v.strip().replace("−", "-")) for v in line.split(":", 1)[1].split(",")]
         assert np.allclose(vals, [-c for c in a[1:]]), line
+
+
+def test_challenge_hides_plots_that_reveal_the_answer():
+    """BUG-241: during a challenge the h[n] stem plot and the pole-zero map
+    stayed visible although the h[n] card showed "?"."""
+    s = SystemRepresentationSimulator("dt_system_representations")
+    s.initialize({"mode": "challenge"})
+    seen = set()
+    for _ in range(40):
+        s.handle_action("new_challenge", {})
+        ch = s._challenge_state
+        ids = {p["id"] for p in s.get_plots()}
+        expected = {"impulse_response"} if ch["source_rep"] == "impulse_response" else set()
+        assert ids == expected, (ch["source_rep"], ids)
+        seen.add(ch["source_rep"] == "impulse_response")
+        s.handle_action("reveal_all", {})
+        assert {p["id"] for p in s.get_plots()} == {"impulse_response", "pole_zero"}
+    assert seen == {True, False}
+    s.update_parameter("mode", "explore")
+    assert {p["id"] for p in s.get_plots()} == {"impulse_response", "pole_zero"}
