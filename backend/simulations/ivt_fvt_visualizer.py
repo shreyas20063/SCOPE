@@ -231,18 +231,21 @@ class IVTFVTSimulator(BaseSimulator):
         except (ValueError, ZeroDivisionError):
             sXs_analytical = float("nan")
 
-        # IVT limit: sX(s) at large s.  FVT limit: sX(s) at small s.
+        # IVT/FVT limits. sX(s) is rational, so it reaches its limit at rate
+        # O(1/s): at s = 1e9 / 1e-9 the 4-decimal value IS the limit. It used
+        # to be sampled at the slider ends (s = 100 / 0.01) and shown as
+        # "lim": 0.9901 next to x(0⁺) = 1.0000 (BUG-248).
         ivt_limit = None
         if config["ivt_valid"]:
             try:
-                ivt_limit = round(float(config["sXs_func"](100.0)), 4)
+                ivt_limit = round(float(config["sXs_func"](1e9)), 4) + 0.0
             except (ValueError, ZeroDivisionError):
                 ivt_limit = None
 
         fvt_limit = None
         if config["fvt_valid"]:
             try:
-                fvt_limit = round(float(config["sXs_func"](0.01)), 4)
+                fvt_limit = round(float(config["sXs_func"](1e-9)), 4) + 0.0
             except (ValueError, ZeroDivisionError):
                 fvt_limit = None
 

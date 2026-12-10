@@ -787,6 +787,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** −3 < Re(s) < 2 with the pole at −1 inside the ROC.
 - **Fix:** strip between adjacent real parts, preferring the one containing the jω axis (stable two-sided), else the leftmost; two distinct real parts unchanged. Test in `backend/tests/test_laplace_roc_controls.py` (fails on the old code). Benchmarks 25/25, 0 of 12,568 differ.
 
+### BUG-248 · `ivt_fvt_visualizer` · "lim sX(s)" cards showed sX(100) and sX(0.01), not the limits
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** any signal; read the Initial/Final Value Theorem cards.
+- **Expected:** lim sX(s) = x(0⁺) and lim sX(s) = x(∞) exactly where the theorems hold (that is the point of the cards).
+- **Actual:** "x(0⁺) 1.0000 | lim sX(s), s→∞ 0.9901 ✓ VALID" and "x(∞) 0.0 | lim s→0 0.0099" — the values at the slider ends labelled as limits (damped oscillation: 0.9941 / 0.0006).
+- **Fix:** sX(s) is rational (error O(1/s)), so it is evaluated at s = 10⁹ / 10⁻⁹, where the 4-decimal value is the limit: 1.0000 / 0.0000. Test `backend/tests/test_ivt_fvt_limits.py` asserts lim = x(0⁺), lim = x(∞) for every valid signal (all fail on the old code). Browser: cards read 1.0000 / 0.0000.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
