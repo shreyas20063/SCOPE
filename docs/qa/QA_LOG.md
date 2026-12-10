@@ -1116,6 +1116,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "K = [-0, -19]" / "K = [-0, 6]" — a −0.0 from the solver printed with its sign.
 - **Fix:** gains and Kalman L formatted through one helper that maps signed zeros and 1e-12-relative noise to 0. Test added to `backend/tests/test_controller_tuning_margins.py` (fails on the old code). The gain values themselves (state_feedback_K, benchmarked in CS07/CS08) are untouched.
 
+### BUG-291 · `controller_tuning_lab` · LQG state-feedback gains shown nowhere
+
+- **Severity:** functional (missing value)
+- **Steps:** Controller Type → LQG (any plant).
+- **Expected:** the LQR gain K the LQG controller uses, as shown for LQR / pole placement, alongside the Kalman gain L.
+- **Actual:** the LQG diagram's K block reads just "K"; only L appeared (metrics strip).
+- **Fix:** a K badge in the metrics strip next to L (the diagram block is too narrow for the values). Browser, 2nd-order plant: "K 0.1029, 0.01999 | L −0.6168, 3.154".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

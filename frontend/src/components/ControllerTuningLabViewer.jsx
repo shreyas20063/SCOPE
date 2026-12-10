@@ -432,6 +432,16 @@ function PerformanceMetricsStrip({ metrics, metadata }) {
           <span className="ctl-metric-value">{metadata.plant_order}</span>
         </div>
       )}
+      {/* LQG's state-feedback gains were computed but shown nowhere: the
+          LQG diagram's K block is too narrow for them (BUG-291) */}
+      {metadata?.controller_type === 'lqg' && metadata?.state_feedback_K_str && (
+        <div className="ctl-metric-badge">
+          <span className="ctl-metric-label">K</span>
+          <span className="ctl-metric-value" style={{ fontSize: '10px' }}>
+            {metadata.state_feedback_K_str.replace('K = [', '').replace(']', '')}
+          </span>
+        </div>
+      )}
       {metadata?.controller_type === 'lqg' && metadata?.kalman_L_str && (
         <div className="ctl-metric-badge" style={{ borderColor: 'var(--accent-purple)' }}>
           <span className="ctl-metric-label">L</span>
