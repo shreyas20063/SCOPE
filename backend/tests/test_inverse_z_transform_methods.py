@@ -116,3 +116,24 @@ def test_step_text_has_no_negative_zero_or_plus_minus():
             assert "+ -" not in text and "+ −" not in text, (preset, text)
             assert "-0 " not in text and "-0·" not in text and "−0 " not in text, (preset, text)
     assert sim_for("example_1", "causal")._solution_steps[0]["equation"] == "H(z) = (z) / (z^2 − 1.3z + 0.4)"
+
+
+def eval_h_formula(text, n):
+    e = to_python(text.split("=", 1)[1])
+    e = e.replace("u[n]", "(n >= 0)").replace("u[-n-1]", "(n < 0)")
+    e = re.sub(r"δ\[n-(\d+)\]", r"(n == \1)", e).replace("δ[n]", "(n == 0)")
+    e = e.replace("ⁿ", "**n")
+    return complex(eval(e, {"n": n}))
+
+
+@pytest.mark.parametrize("preset", PRESETS)
+@pytest.mark.parametrize("roc", ["causal", "anticausal", "custom"])
+def test_assembled_formula_equals_plotted_sequence(preset, roc):
+    """BUG-234: step 4 omitted the direct terms that step 2 listed, e.g.
+    Standard PFE gave h[n] = 4.167·(−0.3)ⁿ·u[n] + 2.5·(0.5)ⁿ·u[n], so
+    h[0] = 6.667 instead of 0 (the −6.667·δ[n] term was missing)."""
+    s = sim_for(preset, roc)
+    text = s._solution_steps[4]["equation"]
+    for n, v in zip(s._n.tolist(), s._h_n.tolist()):
+        if abs(v) < s.CLAMP_VALUE * 0.999:
+            assert abs(eval_h_formula(text, n).real - v) < 1e-3 * max(1.0, abs(v)), (preset, roc, n, text)

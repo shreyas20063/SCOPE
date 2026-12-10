@@ -718,6 +718,11 @@ class InverseZTransformSimulator(BaseSimulator):
                 parts.append((r, f"·{f}({p_str})ⁿ·u[n]"))
             else:
                 parts.append((-r, f"·{f}({p_str})ⁿ·u[−n−1]"))
+        # Direct terms k·z⁻ᵏ ↔ k·δ[n−k]; step 2 listed them but the assembled
+        # h[n] left them out (BUG-234)
+        for k, d in enumerate(self._direct_terms):
+            if abs(d) > 1e-10:
+                parts.append((complex(np.real(d)), "·δ[n]" if k == 0 else f"·δ[n−{k}]"))
         terms = [self._signed_sum([pt]) for pt in parts]
 
         # Check stability for causal system

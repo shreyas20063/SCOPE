@@ -678,6 +678,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "H(z) = -1 − 1j / (1 − 0.5 + 0.5j·z⁻¹) + …" and "h[n] = -1 − 1j·(0.5 + 0.5j)ⁿ…" (by precedence different expressions); "D(z) = (z − -0.3)…", "4.167 / (1 − -0.3·z⁻¹) + … + -6.667"; "H(z) = (z) / (z^2 + -1.3z + 0.4)"; residue "-0"; direct terms "z⁻1".
 - **Fix:** precedence-safe formatting (complex values bracketed, negative reals folded into the operator, sign-aware sums, real superscripts), negative zero cleaned, polynomial signs normalised. Tests in `backend/tests/test_inverse_z_transform_methods.py` evaluate the displayed D(z) and H(z) at a test point for every preset (complex preset fails on the old code) and reject "+ -" / "-0".
 
+### BUG-234 · `inverse_z_transform` · Assembled h[n] (step 4) left out the direct terms listed in step 2
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Standard PFE (or Complex Poles) → Show All; compare step 2 and step 4.
+- **Expected:** step 2's direct term k·z⁻ᵏ appears in h[n] as k·δ[n−k].
+- **Actual:** Standard PFE: step 2 "… − 6.667", step 4 "h[n] = 4.167·(−0.3)ⁿ·u[n] + 2.5·(0.5)ⁿ·u[n]" — evaluates to h[0] = 6.667 while the plot (correctly) shows 0. Complex Poles lost its "+ 2" the same way.
+- **Fix:** step 4 includes k·δ[n−k]. Test in `backend/tests/test_inverse_z_transform_methods.py` evaluates the step-4 formula at every n and compares with the plotted sequence for all presets × causal/anti-causal/custom ROC (the two presets with direct terms fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
