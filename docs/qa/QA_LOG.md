@@ -1046,6 +1046,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** only the marker line; the label is positioned 22 px above the bar, and the bar has `overflow: hidden` (for its rounded segments), so it was clipped. It was also tangerine on paper (≈ 3.0:1).
 - **Fix:** segments sit in an inner track that keeps the clipping; the marker and label sit outside it, with room above the bar; the marker is clamped to the bar when K > K max (label shows the true K); label in --accent-deep. Browser: "K=9.0" / "K=150.0" visible between the map title and the bar, no page overflow.
 
+### BUG-282 · `nyquist_stability` · Literal \u escapes in the N = Z − P header and transport buttons
+
+- **Severity:** visual
+- **Actual:** the banner read "N=0=Z0−P0"; the step buttons read "⏪" and "⏩" (escapes in JSX text are not interpreted).
+- **Fix:** the characters themselves. Browser: "N=0=Z0−P0", buttons ⏪ ▶ ⏩; no literal escape left in the viewer text.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

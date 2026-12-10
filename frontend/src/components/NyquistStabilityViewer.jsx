@@ -37,7 +37,7 @@ function CriterionBanner({ criterion, stabilityInfo }) {
         <span>=</span>
         <span>Z</span>
         <span className="nsc-equation-value">{Z}</span>
-        <span>\u2212</span>
+        <span>−</span>
         <span>P</span>
         <span className="nsc-equation-value">{P}</span>
       </div>
@@ -267,11 +267,11 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
       {/* Animation Controls */}
       {numPoints > 0 && (
         <div className="nsc-animation-controls">
-          <button className="nsc-transport-btn" onClick={stepBack} title="Step back">\u23ea</button>
+          <button className="nsc-transport-btn" onClick={stepBack} title="Step back">⏪</button>
           <button className={`nsc-transport-btn ${isPlaying ? 'active' : ''}`} onClick={togglePlay} title={isPlaying ? 'Pause' : 'Play'}>
             {isPlaying ? '\u23f8' : '\u25b6'}
           </button>
-          <button className="nsc-transport-btn" onClick={stepForward} title="Step forward">\u23e9</button>
+          <button className="nsc-transport-btn" onClick={stepForward} title="Step forward">⏩</button>
           <input
             type="range"
             className="nsc-scrubber"
