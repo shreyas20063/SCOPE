@@ -240,10 +240,12 @@
 }
 
 .cpv-new-quiz-btn {
-  background: var(--primary-light);
+  /* Solid like the other quiz "next" buttons: tangerine text on a
+     tangerine wash was 2.7:1 (BUG-212). */
+  background: var(--primary-color);
   border: 1px solid var(--primary-color);
   border-radius: var(--radius-md);
-  color: var(--primary-color);
+  color: var(--paper);
   font-size: 0.82rem;
   font-weight: 600;
   padding: 0.45rem 1.25rem;
@@ -252,7 +254,8 @@
 }
 
 .cpv-new-quiz-btn:hover:not(:disabled) {
-  background: rgba(220, 106, 42, 0.2);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .cpv-new-quiz-btn:focus-visible {

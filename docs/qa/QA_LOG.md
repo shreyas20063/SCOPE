@@ -509,6 +509,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** plot title "Impulse Response h[n] — FIR (Finite)" plus an "FIR (Finite)" badge: for every FIR question that means "0 cycles".
 - **Fix:** the title suffix and badge are omitted while a quiz question is unanswered; both return after answering and in Explore mode. Test in `backend/tests/test_cyclic_path_presets.py` (fails on the old code). Browser: pre-answer title "Impulse Response h[n]", no badge; after answering "… — FIR (Finite)".
 
+### BUG-212 · `cyclic_path_detector` · "New Question" button text 2.7:1
+
+- **Severity:** visual
+- **Steps:** Quiz mode → answer a question → New Question button.
+- **Actual:** tangerine text on a 10 % tangerine wash, contrast 2.71.
+- **Fix:** solid tangerine with paper text, like the other quiz "next" buttons (DT/CT comparator, pole behaviour). Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
