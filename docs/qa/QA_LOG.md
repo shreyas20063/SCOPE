@@ -158,6 +158,16 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** textbook mono tabs (tangerine underline) that wrap; light-mode pill overrides removed.
 - **Re-verified:** at 375 px the three tabs wrap onto two rows, none clipped.
 
+### BUG-172 · `convolution_simulator` · Info panel showed h(t) = exp(−t)·u(t) for every preset and never the current value
+
+- **Severity:** wrong maths (displayed formula)
+- **Steps:** open the sim (default preset *Rect + Triangle*) → the "Convolution" panel reads x(t) = rect(t), h(t) = exp(−t)·u(t); the plot strip below says h(t) = tri(t).
+- **Expected:** the panel shows the signals being convolved and y(t₀).
+- **Actual:** `ConvolutionInfoPanel` read `metadata.signal_x_expr`, `signal_h_expr` and `current_y_value`, which the backend never sends (it sends `x_expr`, `h_expr`, `current_value`), so it always fell back to rect / exp and hid the value.
+- **Screenshot:** `screens/convolution_simulator-BUG-172-before.png`, `…-after.png`
+- **Fix:** read the keys the backend sends (`frontend/src/components/SimulationViewer.jsx`).
+- **Re-verified:** Rect + Triangle → "h(t) tri(t)", "y(0.0) … ≈ 0.7505" (hand: ∫ from −½ to ½ of (1−|τ|) dτ = 0.75).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

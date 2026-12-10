@@ -281,17 +281,15 @@ function ConvolutionInfoPanel({ metadata, params }) {
   const mode = params?.mode || 'continuous';
   const isContinuous = mode === 'continuous';
   const inputMode = params?.input_mode || 'preset';
-  const currentValue = metadata?.current_y_value;
+  // The backend reports the signals and value it actually computed with as
+  // x_expr / h_expr / current_value (BUG-172: this panel read keys that never
+  // existed and always showed rect(t) and exp(-t)·u(t), whatever the preset).
+  const currentValue = metadata?.current_value;
   const timeShift = params?.time_shift ?? 0;
-  const hasValue = currentValue !== undefined && currentValue !== null;
+  const hasValue = typeof currentValue === 'number' && Number.isFinite(currentValue);
 
-  // Get signal expressions
-  const signalX = inputMode === 'custom'
-    ? (params?.custom_x || 'rect(t)')
-    : (metadata?.signal_x_expr || 'rect(t)');
-  const signalH = inputMode === 'custom'
-    ? (params?.custom_h || 'exp(-t)·u(t)')
-    : (metadata?.signal_h_expr || 'exp(-t)·u(t)');
+  const signalX = metadata?.x_expr ?? (inputMode === 'custom' ? params?.custom_x : null) ?? '—';
+  const signalH = metadata?.h_expr ?? (inputMode === 'custom' ? params?.custom_h : null) ?? '—';
 
   return (
     <div className="convolution-info-panel">
