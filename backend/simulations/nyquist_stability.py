@@ -359,30 +359,30 @@ class NyquistStabilitySimulator(BaseSimulator):
         if build == "two_real_poles_stable":
             a = float(self.parameters["pole_a"])
             b = float(self.parameters["pole_b"])
-            return f"L(s) = {K:.2g} / ((s + {a:.2g})(s + {b:.2g}))"
+            return f"L(s) = {K:.6g} / ((s + {a:.6g})(s + {b:.6g}))"
         elif build == "second_order":
             w0 = float(self.parameters["omega_0"])
             z = float(self.parameters["zeta"])
-            return f"L(s) = {K * w0**2:.2g} / (s\u00b2 + {2*z*w0:.2g}s + {w0**2:.2g})"
+            return f"L(s) = {K * w0**2:.6g} / (s\u00b2 + {2*z*w0:.6g}s + {w0**2:.6g})"
         elif build == "integrator_two_poles":
             a = float(self.parameters["pole_a"])
             b = float(self.parameters["pole_b"])
-            return f"L(s) = {K:.2g} / (s(s + {a:.2g})(s + {b:.2g}))"
+            return f"L(s) = {K:.6g} / (s(s + {a:.6g})(s + {b:.6g}))"
         elif build == "conditional":
-            return f"L(s) = {K:.2g}(s\u00b2 + 2s + 4) / (s(s + 4)(s + 6)(s\u00b2 + 1.4s + 1))"
+            return f"L(s) = {K:.6g}(s\u00b2 + 2s + 4) / (s(s + 4)(s + 6)(s\u00b2 + 1.4s + 1))"
         elif build == "rhp_pole":
             z_val = float(self.parameters["zero_z"])
             b = float(self.parameters["pole_b"])
-            return f"L(s) = {K:.2g}(s + {z_val:.2g}) / ((s \u2212 1)(s + {b:.2g}))"
+            return f"L(s) = {K:.6g}(s + {z_val:.6g}) / ((s \u2212 1)(s + {b:.6g}))"
         elif build == "double_integrator":
-            return f"L(s) = {K:.2g} / s\u00b2"
+            return f"L(s) = {K:.6g} / s\u00b2"
         elif build == "time_delay":
             a = float(self.parameters["pole_a"])
             T = float(self.parameters["delay_T"])
-            return f"L(s) = {K:.2g} \u00b7 e^({{-{T:.2g}s}}) / (s + {a:.2g})  [Pad\u00e9 order 3]"
+            return f"L(s) = {K:.6g} \u00b7 e^(\u2212{T:.6g}s) / (s + {a:.6g})  [Pad\u00e9 order 3]"
         elif build == "non_minimum_phase":
             b = float(self.parameters["pole_b"])
-            return f"L(s) = {K:.2g}(s \u2212 2) / ((s + 1)(s + {b:.2g}))"
+            return f"L(s) = {K:.6g}(s \u2212 2) / ((s + 1)(s + {b:.6g}))"
         elif build == "custom":
             num_str = self._poly_to_str(self._num_coeffs)
             den_str = self._poly_to_str(self._den_coeffs)
@@ -391,20 +391,20 @@ class NyquistStabilitySimulator(BaseSimulator):
 
     @staticmethod
     def _poly_to_str(coeffs: np.ndarray) -> str:
-        """Convert polynomial coefficients to string."""
+        """[a_n, …, a_0] → "s³ + 0.2s² − 3" (signs folded into the joins,
+        unit coefficients implicit; was "s^2 + -s", BUG-286)."""
+        sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
         n = len(coeffs) - 1
-        terms = []
+        out = ""
         for i, c in enumerate(coeffs):
             power = n - i
             if abs(c) < 1e-12:
                 continue
-            coeff_str = f"{c:.3g}" if (abs(c) != 1.0 or power == 0) else ("" if c > 0 else "-")
-            if power == 0:
-                coeff_str = f"{c:.3g}"
-            var_str = f"s^{power}" if power > 1 else ("s" if power == 1 else "")
-            term = f"{coeff_str}{var_str}"
-            terms.append(term)
-        return " + ".join(terms) if terms else "0"
+            var = ("s" + str(power).translate(sup)) if power > 1 else ("s" if power == 1 else "")
+            mag = "" if (power > 0 and abs(abs(c) - 1.0) < 1e-12) else f"{abs(c):.6g}"
+            sign = ("\u2212" if c < 0 else "") if not out else (" \u2212 " if c < 0 else " + ")
+            out += f"{sign}{mag}{var}"
+        return out or "0"
 
     # =========================================================================
     # Frequency response & poles/zeros

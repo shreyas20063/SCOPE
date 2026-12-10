@@ -1076,6 +1076,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** K(s+z)/(s(s+1)(s+3)(s+4)) is stable only below a single gain limit; and the Zero z slider defaulted to 3, cancelling the pole at −3 (caption "5(s + 3)/(s(s+1)(s+3)(s+4))") while the label promised (s+6).
 - **Fix:** Ogata's example K(s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1)) as in root_locus (BUG-269); Zero z now only shows for the RHP-pole preset. Slider sweep: Stable to 15.6, Unstable to 67.5, Stable to 100; at K 40, P = 0, Z = 2, N = 2. Test added to `backend/tests/test_nyquist_stability_verdict.py` (fails on the old preset).
 
+### BUG-286 · `nyquist_stability` · L(s) caption rounded to 2 figures and showed literal braces
+
+- **Severity:** wrong value shown
+- **Steps:** Time Delay, K 12.5, T 0.25; 2nd Order, ω₀ 12.5; Conditional, K 100; Custom 1, −1, 0.
+- **Expected:** "12.5 · e^(−0.25s) / (s + 1)", "156.25 / (s² + 1.75s + 156.25)", "100(s² + 2s + 4)…", "(s² − s)".
+- **Actual:** "12 · e^({-0.25s})", "1.6e+02 / (s² + 1.8s + 1.6e+02)", "1e+02(…)", "(s^2 + -s)" — same formatter defect as BUG-276.
+- **Fix:** 6 significant figures, a real minus in the exponent without braces, signs folded into the joins with superscript powers. Test `backend/tests/test_nyquist_stability_tf_text.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
