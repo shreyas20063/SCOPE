@@ -550,7 +550,7 @@ class InverseZTransformSimulator(BaseSimulator):
         # Build factored form string
         factors = []
         for p in self._poles:
-            factors.append(f"(z − {self._fmt_complex(p)})")
+            factors.append(f"(z {self._minus(p)})")
         leading = self._den_z[0] if abs(self._den_z[0] - 1.0) > 1e-10 else ""
         leading_str = f"{leading:.4g}·" if leading else ""
         factored = f"{leading_str}{''.join(factors)}"
@@ -595,23 +595,24 @@ class InverseZTransformSimulator(BaseSimulator):
             }
 
         # Build PFE string
-        terms = []
+        parts = []
         algebra_steps = []
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
             r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
             m = self._mult[i]
             M = max(self._mult[j] for j in range(len(self._mult)) if abs(self._poles[j] - p) < 1e-9)
-            terms.append(f"{r_str} / (1 − {p_str}·z⁻¹){self._sup(m)}")
+            factor = f"(1 {self._minus(p)}·z⁻¹)"
+            parts.append((r, f" / {factor}{self._sup(m)}"))
 
             # Show algebra for computing this residue
             if M == 1:
-                how = f"Multiply H(z)·(1−{p_str}·z⁻¹), evaluate at z = {p_str}"
+                how = f"Multiply H(z)·{factor}, evaluate at z = {p_str}"
             elif m == M:
-                how = f"Multiply H(z)·(1−{p_str}·z⁻¹){self._sup(M)}, evaluate at z = {p_str}"
+                how = f"Multiply H(z)·{factor}{self._sup(M)}, evaluate at z = {p_str}"
             else:
-                how = (f"Coefficient of 1/(1−{p_str}·z⁻¹){self._sup(m)}: from the derivatives "
-                       f"of H(z)·(1−{p_str}·z⁻¹){self._sup(M)} (repeated pole)")
+                how = (f"Coefficient of 1/{factor}{self._sup(m)}: from the derivatives "
+                       f"of H(z)·{factor}{self._sup(M)} (repeated pole)")
             algebra_steps.append({
                 "index": i,
                 "residue": r_str,
@@ -621,15 +622,12 @@ class InverseZTransformSimulator(BaseSimulator):
 
         # Direct terms
         has_direct_terms = len(self._direct_terms) > 0 and any(abs(d) > 1e-10 for d in self._direct_terms)
-        direct_str = ""
         if has_direct_terms:
-            direct_parts = []
             for k, d in enumerate(self._direct_terms):
                 if abs(d) > 1e-10:
-                    direct_parts.append(f"{float(np.real(d)):.4g}·z⁻{k}" if k > 0 else f"{float(np.real(d)):.4g}")
-            direct_str = " + " + " + ".join(direct_parts)
+                    parts.append((complex(np.real(d)), f"·{self._zinv(k)}" if k > 0 else ""))
 
-        pfe_str = " + ".join(terms) + direct_str
+        pfe_str = self._signed_sum(parts)
 
         return {
             "step": 2,
@@ -663,10 +661,10 @@ class InverseZTransformSimulator(BaseSimulator):
             f, sup = self._seq_factor(m), self._sup(m)
             if is_causal:
                 zt_pair = f"R/(1−p·z⁻¹){sup} ↔ R·{f}pⁿ·u[n]  (ROC: |z| > {mag:.4f})"
-                time_term = f"{r_str}·{f}({p_str})ⁿ·u[n]"
+                time_term = self._signed_sum([(r, f"·{f}({p_str})ⁿ·u[n]")])
             else:
                 zt_pair = f"R/(1−p·z⁻¹){sup} ↔ −R·{f}pⁿ·u[−n−1]  (ROC: |z| < {mag:.4f})"
-                time_term = f"−{r_str}·{f}({p_str})ⁿ·u[−n−1]"
+                time_term = self._signed_sum([(-r, f"·{f}({p_str})ⁿ·u[−n−1]")])
 
             pairs.append({
                 "index": i,
@@ -710,17 +708,17 @@ class InverseZTransformSimulator(BaseSimulator):
                 "details": {},
             }
 
-        terms = []
+        parts = []
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
             is_causal = self._is_causal(i)
-            r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
 
             f = self._seq_factor(self._mult[i])
             if is_causal:
-                terms.append(f"{r_str}·{f}({p_str})ⁿ·u[n]")
+                parts.append((r, f"·{f}({p_str})ⁿ·u[n]"))
             else:
-                terms.append(f"(−{r_str})·{f}({p_str})ⁿ·u[−n−1]")
+                parts.append((-r, f"·{f}({p_str})ⁿ·u[−n−1]"))
+        terms = [self._signed_sum([pt]) for pt in parts]
 
         # Check stability for causal system
         stability = ""
@@ -733,7 +731,7 @@ class InverseZTransformSimulator(BaseSimulator):
         return {
             "step": 4,
             "title": "Assemble Time-Domain Signal",
-            "equation": f"h[n] = {' + '.join(terms)}",
+            "equation": f"h[n] = {self._signed_sum(parts)}",
             "description": stability,
             "details": {
                 "is_stable": self._is_stable,
@@ -1126,6 +1124,9 @@ class InverseZTransformSimulator(BaseSimulator):
     @staticmethod
     def _fmt_complex(z: complex) -> str:
         """Format a complex number for display."""
+        # round-off zeros print as "0", not "-0" (BUG-233)
+        z = complex(0.0 if abs(z.real) < 1e-12 else z.real,
+                    0.0 if abs(z.imag) < 1e-12 else z.imag)
         if abs(z.imag) < 1e-10:
             val = z.real
             if abs(val - round(val)) < 1e-10 and abs(val) < 1e6:
@@ -1135,6 +1136,40 @@ class InverseZTransformSimulator(BaseSimulator):
         real_str = f"{z.real:.4g}"
         imag_str = f"{abs(z.imag):.4g}"
         return f"{real_str} {sign} {imag_str}j"
+
+    # Precedence-safe pieces for the step text (BUG-233): complex values are
+    # bracketed and a negative real folds into the operator, so nothing
+    # prints as "1 − -0.3·z⁻¹", "+ -6.667" or "-1 − 1j / (1 − 0.5 + 0.5j·z⁻¹)".
+    @classmethod
+    def _atom(cls, z) -> str:
+        z = complex(z)
+        txt = cls._fmt_complex(z)
+        return f"({txt})" if abs(z.imag) >= 1e-10 else txt
+
+    @classmethod
+    def _minus(cls, z) -> str:
+        z = complex(z)
+        if abs(z.imag) < 1e-10 and z.real < 0:
+            return f"+ {cls._fmt_complex(complex(-z.real, 0.0))}"
+        return f"− {cls._atom(z)}"
+
+    @classmethod
+    def _signed_sum(cls, parts) -> str:
+        """Join (coefficient, body) pairs into 'a·x − b·y + (c + dj)·z'."""
+        out = ""
+        for i, (c, body) in enumerate(parts):
+            c = complex(c)
+            neg = abs(c.imag) < 1e-10 and c.real < 0
+            mag = cls._fmt_complex(complex(-c.real, 0.0)) if neg else cls._atom(c)
+            if i == 0:
+                out = f"−{mag}{body}" if neg else f"{mag}{body}"
+            else:
+                out += f" − {mag}{body}" if neg else f" + {mag}{body}"
+        return out or "0"
+
+    @staticmethod
+    def _zinv(k: int) -> str:
+        return "z⁻" + str(k).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
     @staticmethod
     def _format_poly(coeffs: List[float], var: str = "z") -> str:
@@ -1168,6 +1203,9 @@ class InverseZTransformSimulator(BaseSimulator):
         if not terms:
             return "0"
 
+        # f"{c:.4g}" writes an ASCII hyphen, which the "−" check missed:
+        # "z^2 + -1.3z + 0.4" (BUG-233)
+        terms = ["−" + t[1:] if t.startswith("-") else t for t in terms]
         result = terms[0]
         for t in terms[1:]:
             if t.startswith("−"):

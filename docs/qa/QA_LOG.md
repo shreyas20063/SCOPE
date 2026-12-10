@@ -670,6 +670,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** Method A plotted 1, 0.5, 0.25, … and assembled "h[n] = −0·(0.5)ⁿ·u[n] + 1·(0.5)ⁿ·u[n]"; step 2 showed both terms as first-order and step 3 matched them to R·pⁿ.
 - **Fix:** residuez's m-th term for a repeated pole is R/(1 − p·z⁻¹)ᵐ ↔ R·C(n+m−1, m−1)·pⁿ (or −… u[−n−1] anti-causal); steps 2–4 name the squared term and the (n+1) factor, and the residue hint uses (1 − p·z⁻¹)ᴹ. Test `backend/tests/test_inverse_z_transform_methods.py`: every preset × causal/anti-causal against an independent lfilter/polynomial-division oracle, plus A = B = C for causal ROCs (repeated-pole cases fail on the old code). Browser: A shows 1, 1, 0.75, 0.5, 0.3125; step 4 "1·(n+1)·(0.5)ⁿ·u[n]".
 
+### BUG-233 · `inverse_z_transform` · Step text: unbracketed complex values, "1 − -0.3·z⁻¹", "+ -6.667", "-0"
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Complex Poles preset → Show All; Standard PFE preset; Repeated Pole preset.
+- **Expected:** each displayed expression equals the factorisation / H(z).
+- **Actual:** "H(z) = -1 − 1j / (1 − 0.5 + 0.5j·z⁻¹) + …" and "h[n] = -1 − 1j·(0.5 + 0.5j)ⁿ…" (by precedence different expressions); "D(z) = (z − -0.3)…", "4.167 / (1 − -0.3·z⁻¹) + … + -6.667"; "H(z) = (z) / (z^2 + -1.3z + 0.4)"; residue "-0"; direct terms "z⁻1".
+- **Fix:** precedence-safe formatting (complex values bracketed, negative reals folded into the operator, sign-aware sums, real superscripts), negative zero cleaned, polynomial signs normalised. Tests in `backend/tests/test_inverse_z_transform_methods.py` evaluate the displayed D(z) and H(z) at a test point for every preset (complex preset fails on the old code) and reject "+ -" / "-0".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
