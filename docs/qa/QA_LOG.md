@@ -630,6 +630,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 17, 8.5, 4.25, … — residuez returns k = [−16, −6] and k was discarded; a pole-free H(z) (denominator 1) plotted nothing at all.
 - **Fix:** kᵢ·δ[n − i] added for any ROC; pole-free H(z) is its own FIR sequence. Tests in `backend/tests/test_z_transform_roc_inverse.py` with an oracle independent of residuez (polynomial division + lfilter, time-reversed for anti-causal): 4 improper cases fail without the fix.
 
+### BUG-228 · `z_transform_roc` · Convergence panel's H(z₀) evaluated in powers of z instead of z⁻¹
+
+- **Severity:** wrong maths
+- **Steps:** Show Convergence (default a = 0.7, causal).
+- **Expected:** the partial sums approach H(e^{jπ/4}) = 1/(1 − 0.7e^{−jπ/4}) = 1.010 − 0.990j.
+- **Actual:** target drawn at 0.014 − 1.414j = 1/(z₀ − 0.7): np.polyval on coefficients stored in powers of z⁻¹ (only right when num and den have equal length). The partial sums visibly converged somewhere else (1.038 − 0.961j after 10 terms).
+- **Fix:** evaluate Σ b_k w^k / Σ a_k w^k at w = 1/z₀. Test `backend/tests/test_z_transform_roc_convergence.py` (right-sided, left-sided, improper custom; all fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

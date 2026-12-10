@@ -453,9 +453,13 @@ class ZTransformROCSimulator(BaseSimulator):
             partial_sums_imag.append(float(running_sum.imag))
             k_values.append(k)
 
-        # Closed form H(z_eval)
+        # Closed form H(z_eval). The coefficients are in powers of z⁻¹, so
+        # evaluate Σ b_k w^k / Σ a_k w^k at w = 1/z; polyval(b, z) treated them
+        # as powers of z and gave 1/(z − a) for 1/(1 − a z⁻¹) (BUG-228).
         try:
-            hz_val = np.polyval(self._num_coeffs, z_eval) / np.polyval(self._den_coeffs, z_eval)
+            w = 1.0 / z_eval
+            hz_val = (np.polyval(self._num_coeffs[::-1], w)
+                      / np.polyval(self._den_coeffs[::-1], w))
         except Exception:
             hz_val = 0.0 + 0.0j
 
