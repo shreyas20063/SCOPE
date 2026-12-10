@@ -1084,6 +1084,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "12 · e^({-0.25s})", "1.6e+02 / (s² + 1.8s + 1.6e+02)", "1e+02(…)", "(s^2 + -s)" — same formatter defect as BUG-276.
 - **Fix:** 6 significant figures, a real minus in the exponent without braces, signs folded into the joins with superscript powers. Test `backend/tests/test_nyquist_stability_tf_text.py` (fails on the old code).
 
+### BUG-287 · `nyquist_stability` · NMP preset unreachable; preset labels/descriptions wrong
+
+- **Severity:** functional (missing case) / wrong text
+- **Steps:** open the System Preset dropdown.
+- **Expected:** the non-minimum-phase loop the simulator defines; labels that match the systems built.
+- **Actual:** NMP: K(s−2)/((s+1)(s+b)) defined but not in the catalog (same pattern as BUG-277); Time Delay labelled "/(s+1)" though Pole a is adjustable; Double Integrator described as "Always unstable (2 encirclements)" — L(jω) = −K/ω² passes through −1 for every K and the CL poles are ±j√K (marginal).
+- **Fix:** NMP added with its Pole b slider (description: stable only for K < b/2, where L(0) = −2K/b reaches −1); Time Delay label "/(s+a)"; double-integrator description corrected. Verdicts at b = 2: K 0.5 Stable (GM 6.02 dB at ω = 0), K 1 Marginally Stable, K 1.5 Unstable (Z = N = 1). Test added to `backend/tests/test_nyquist_stability_verdict.py`.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

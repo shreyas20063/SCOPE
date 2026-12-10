@@ -92,3 +92,16 @@ def test_conditionally_stable_preset_has_a_stable_island():
     cat = next(x for x in SIMULATION_CATALOG if x["id"] == "nyquist_stability")
     zero = next(c for c in cat["controls"] if c["name"] == "zero_z")
     assert zero["visible_when"] == {"preset": "rhp_pole_stable"}   # no inert slider
+
+
+def test_nmp_preset_is_offered_and_limited_by_b_over_2():
+    # BUG-287: defined in the simulator but missing from the catalog dropdown.
+    from simulations.catalog import SIMULATION_CATALOG
+    cat = next(x for x in SIMULATION_CATALOG if x["id"] == "nyquist_stability")
+    preset = next(c for c in cat["controls"] if c["name"] == "preset")
+    assert "non_minimum_phase" in [o["value"] for o in preset["options"]]
+    pole_b = next(c for c in cat["controls"] if c["name"] == "pole_b")
+    assert "non_minimum_phase" in pole_b["visible_when"]["preset"]
+    # CL: s² + (3 + K)s + 2 − 2K  →  stable K < 1, marginal at 1 (b = 2)
+    base = dict(preset="non_minimum_phase", pole_b=2)
+    assert [_status(**base, gain_K=K) for K in (0.5, 1.0, 1.5)] == ["Stable", "Marginally Stable", "Unstable"]

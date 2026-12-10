@@ -74,17 +74,19 @@ class NyquistStabilitySimulator(BaseSimulator):
         },
         "double_integrator": {
             "name": "Double Integrator: K/s²",
-            "description": "Always unstable (2 encirclements)",
+            # L(jω) = −K/ω² runs along the negative real axis through −1 for
+            # every K: CL poles ±j√K (not "2 encirclements", BUG-287)
+            "description": "Marginally stable for every K: L(j\u03c9) passes through \u22121, CL poles \u00b1j\u221aK",
             "build": "double_integrator",
         },
         "time_delay": {
-            "name": "Time Delay: Ke⁻ˢᵀ/(s+1) (Padé)",
+            "name": "Time Delay: Ke⁻ˢᵀ/(s+a) (Padé)",
             "description": "Delay-induced instability via Padé approximation",
             "build": "time_delay",
         },
         "non_minimum_phase": {
-            "name": "NMP: K(s−2)/((s+1)(s+3))",
-            "description": "Non-minimum phase zero causes initial undershoot",
+            "name": "NMP: K(s−2)/((s+1)(s+b))",
+            "description": "RHP zero: stable only for K < b/2, where L(0) = \u22122K/b reaches \u22121",
             "build": "non_minimum_phase",
         },
         "custom": {
