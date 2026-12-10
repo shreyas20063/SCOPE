@@ -1239,6 +1239,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the scene is built once and parameter changes only rescale meshes: the ball was scaled about its centre at the old height (a 3.3× bigger ball cut into the beam), and the end caps and groove stayed at the 1 m beam's ends while the beam body stretched to 2 m.
 - **Fix:** each frame places the ball at beam surface + its display radius, moves the caps to ±L/2 and stretches the groove. Browser screenshot: radius 0.05 on a 2 m beam — ball tangent to the beam, caps at the ends.
 
+### BUG-307 · `ball_beam_3d` · Ball modelled as a sliding point mass, not a rolling ball
+
+- **Severity:** wrong physics
+- **Steps:** any controller; compare the ball's acceleration with the rolling-ball model.
+- **Expected:** a solid ball rolling without slipping: (J_b/R² + m) r̈ = m r α̇² − m g sin α with J_b = 2/5 m R², i.e. r̈ = (5/7)(r α̇² − g sin α), and J_b in the beam's inertia (Hauser, Sastry & Kokotović 1992; the standard ball-and-beam model).
+- **Actual:** r̈ = r α̇² − g sin α — a frictionless sliding mass, accelerating 40 % faster than the "ball rolling on a tilting beam" the sim describes.
+- **Fix:** rolling-ball equations (R cancels in the ball equation; J_b = 2/5 m R² added to the beam inertia). Linearisation/LQR/pole placement/LQG follow automatically and all still balance the ball from 0.2 m (PID cannot stabilise this 4th-order loop with no s³/s² damping, before or after — unchanged). Test `backend/tests/test_ball_beam_rolling.py` (5/7 factor, beam inertia; fails on the old model). Not benchmarked.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -1281,6 +1289,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 18. Layout (all sims): internal two-column layouts switch on viewport media queries, but the controls sidebar takes ~300 px, so between ~768 and ~1100 px windows a sim's main plot can be squeezed (phase_portrait: 110 px plot area, fixed in BUG-298 with a container query). The QA width check measures overflow only, not squeeze — a pass over the other viewers' internal breakpoints (or a shared container-query convention) is worth doing.
 
 19. nonlinear_control_lab: the default phase-plane projection (x₁ vs x₃ = cart position vs angle; ball-and-beam r vs θ) is a position–position slice with the velocities held at their equilibrium value 0, so the vector field there is identically zero and 'Show Vector Field' draws nothing for the two 4-state presets. Options: default to (θ, θ̇) / (r, ṙ) per preset, or explain the empty field in the UI.
+
+20. ball_beam_3d: the ball is integrated past the beam end (No Control reaches r ≈ 325 m, beam ≈ 94°) — the 3D view clamps it at the end cap but the plots show the unphysical continuation. Options: stop the simulation (and mark 'ball fell off') when |r| > L/2, or keep the idealised infinite track and say so.
 
 ## Benchmarks
 

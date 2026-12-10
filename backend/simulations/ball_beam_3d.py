@@ -223,12 +223,19 @@ class BallBeam3DSimulator(BaseSimulator):
         sin_a = np.sin(alpha)
         cos_a = np.cos(alpha)
 
-        # Ball equation: m(r_ddot - r * alpha_dot^2) = -mg sin(alpha)
-        r_ddot = r * alpha_dot**2 - g * sin_a
+        # Rolling solid ball (Hauser, Sastry & Kokotović 1992), J_b = 2/5·m·R²:
+        #   (J_b/R² + m) r_ddot = m r alpha_dot² − m g sin(alpha)
+        #   → r_ddot = (5/7)(r alpha_dot² − g sin alpha)
+        # The previous model was a sliding point mass (no 5/7): the ball
+        # accelerated 40 % faster than a rolling one (BUG-307). R cancels in
+        # the ball equation; J_b also adds to the beam's inertia.
+        R_b = self.parameters.get("ball_radius", 0.015)
+        J_b = 0.4 * m * R_b**2
+        r_ddot = (m * r * alpha_dot**2 - m * g * sin_a) / (m + J_b / R_b**2)
 
-        # Beam equation: (J + m*r^2) alpha_ddot + 2*m*r*r_dot*alpha_dot
+        # Beam equation: (J + J_b + m*r^2) alpha_ddot + 2*m*r*r_dot*alpha_dot
         #                + m*g*r*cos(alpha) = tau
-        J_eff = J + m * r**2
+        J_eff = J + J_b + m * r**2
         alpha_ddot = (tau - 2 * m * r * r_dot * alpha_dot
                       - m * g * r * cos_a) / J_eff
 
