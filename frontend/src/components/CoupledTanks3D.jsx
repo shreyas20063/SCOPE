@@ -16,7 +16,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -66,41 +65,48 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     refLine: 0x34d399,
     overflow: 0xf59e0b,
     unstableRim: 0xef4444,
+    rim1: 0x3b82f6,
+    rim2: 0x8b5cf6,
+    couplingRing: 0x94a3b8,
     ambientIntensity: 0.35,
     hemiIntensity: 0.25,
     keyIntensity: 1.0,
-    bloomStrength: 0.2,
     fogNear: 10,
     fogFar: 25,
     glassOpacity: 0.08,
     groundRoughness: 0.85,
     toneExposure: 1.3,
   } : {
-    tank1Water: 0x2563eb,
-    tank2Water: 0x7c3aed,
-    tankGlass: 0x94a3b8,
-    pipe: 0x78909c,
-    pipeEmissive: 0x607d8b,
-    inflow1: 0x2563eb,
-    inflow2: 0x7c3aed,
-    droplet1: 0x3b82f6,
-    droplet2: 0x8b5cf6,
-    ground: 0xe8ecf1,
-    gridMain: 0xb0bec5,
-    gridSecondary: 0xcfd8dc,
-    background: 0xf0f4f8,
-    refLine: 0x059669,
-    overflow: 0xd97706,
-    unstableRim: 0xdc2626,
-    ambientIntensity: 0.6,
-    hemiIntensity: 0.4,
-    keyIntensity: 1.4,
-    bloomStrength: 0.05,
+    // Textbook paper palette (the app is pinned to data-theme="light").
+    // Water matches the h1/h2 traces (steel, berry), inflow pipes the pump
+    // traces q1/q2 (navy, orchid); slate rims and pipes, one paper sheet.
+    tank1Water: 0x4d7fb3,    // Steel  = h1 trace
+    tank2Water: 0xa8456f,    // Berry  = h2 trace
+    tankGlass: 0xc8ccd6,     // Rule grey: the glass wall reads on paper
+    pipe: 0x3a4252,          // Ink-2 (slate)
+    pipeEmissive: 0x000000,
+    inflow1: 0x1d3f6e,       // Navy   = q1 trace
+    inflow2: 0x8e4f9e,       // Orchid = q2 trace
+    droplet1: 0x7fa3c9,
+    droplet2: 0xc77b9b,
+    ground: 0xebe5d2,        // Paper floor; background and fog use the same colour
+    gridMain: 0x9aa0ad,
+    gridSecondary: 0xc8ccd6,
+    background: 0xebe5d2,
+    refLine: 0x2f7a4b,       // Forest
+    overflow: 0xb5810f,      // Ochre
+    unstableRim: 0xb8372f,   // Brick
+    rim1: 0x3a4252,
+    rim2: 0x3a4252,
+    couplingRing: 0x6a7080,  // Ink-3
+    ambientIntensity: 0.35,
+    hemiIntensity: 0.35,
+    keyIntensity: 1.0,
     fogNear: 14,
     fogFar: 30,
-    glassOpacity: 0.12,
+    glassOpacity: 0.1,
     groundRoughness: 0.6,
-    toneExposure: 1.1,
+    toneExposure: 1.0,
   }, [isDark]);
 
   const initScene = useCallback(() => {
@@ -110,14 +116,15 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
 
     // Scene
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(COLORS.background);
-    scene.fog = new THREE.Fog(COLORS.background, COLORS.fogNear, COLORS.fogFar);
+    scene.background = new THREE.Color(COLORS.ground);
+    scene.fog = new THREE.Fog(COLORS.ground, COLORS.fogNear, COLORS.fogFar);
     sceneRef.current = scene;
 
     // Camera
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 100);
-    camera.position.set(3.0, 2.5, 3.5);
-    camera.lookAt(0, 0.8, 0);
+    // Framed so the full 2.5 m tanks and the inflow pipes above them fit.
+    camera.position.set(3.4, 2.8, 4.2);
+    camera.lookAt(0, 1.15, 0);
     cameraRef.current = camera;
 
     // Renderer
@@ -128,19 +135,17 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // No tone mapping on paper: ACES filmic bleaches paper and printed inks.
+    renderer.toneMapping = isDark ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
     renderer.toneMappingExposure = COLORS.toneExposure;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Post-processing: bloom
+    // No bloom: on a paper background (luminance ~0.94, above the 0.85
+    // threshold) it washed the whole frame. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height), COLORS.bloomStrength, 0.3, 0.85
-    );
-    composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composerRef.current = composer;
 
@@ -153,7 +158,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     controls.minDistance = 1.5;
     controls.maxDistance = 8.0;
     controls.maxPolarAngle = Math.PI * 0.85;
-    controls.target.set(0, 0.8, 0);
+    controls.target.set(0, 1.15, 0);
     controls.update();
     controlsRef.current = controls;
 
@@ -226,8 +231,8 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
   const setupLighting = (scene) => {
     scene.add(new THREE.AmbientLight(0xffffff, COLORS.ambientIntensity));
     scene.add(new THREE.HemisphereLight(
-      isDark ? 0xb0d0ff : 0xf0f4ff,
-      isDark ? 0x404040 : 0xc8cdd3,
+      isDark ? 0xb0d0ff : 0xfffaf0,
+      isDark ? 0x404040 : 0xddd5b8,
       COLORS.hemiIntensity
     ));
 
@@ -251,15 +256,25 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
 
   // ── Environment ───────────────────────────────────────────────────
   const setupEnvironment = (scene) => {
-    const groundGeo = new THREE.PlaneGeometry(10, 10);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: COLORS.ground, roughness: COLORS.groundRoughness, metalness: isDark ? 0.15 : 0.02,
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    // One continuous sheet: the floor is unlit and exactly the background
+    // colour, so there is no horizon; a shadow catcher keeps contact shadows.
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(40, 64),
+      new THREE.MeshBasicMaterial({ color: COLORS.ground })
+    );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
-    ground.receiveShadow = true;
+    ground.position.y = -0.006;
     scene.add(ground);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 10),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    // 5 mm below the water's base: coplanar with it, the shadow map acned.
+    shadowCatcher.position.y = -0.005;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
 
     // Grid lines
     const gridGroup = new THREE.Group();
@@ -269,7 +284,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
         color: i === 0 ? COLORS.gridMain : COLORS.gridSecondary,
-        transparent: true, opacity: i === 0 ? (isDark ? 0.25 : 0.35) : (isDark ? 0.08 : 0.15),
+        transparent: true, opacity: i === 0 ? (isDark ? 0.25 : 0.45) : (isDark ? 0.08 : 0.2),
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -277,7 +292,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
       const pts = [new THREE.Vector3(-5, 0, i * 0.5), new THREE.Vector3(5, 0, i * 0.5)];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: COLORS.gridSecondary, transparent: true, opacity: isDark ? 0.06 : 0.12,
+        color: COLORS.gridSecondary, transparent: true, opacity: isDark ? 0.06 : 0.18,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -295,7 +310,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     const tankGeo = new THREE.CylinderGeometry(TANK_RADIUS, TANK_RADIUS, MAX_TANK_HEIGHT, 32, 1, true);
 
     const glassMat1 = new THREE.MeshPhysicalMaterial({
-      color: isDark ? 0xddeeff : 0xc8ddf0,
+      color: isDark ? 0xddeeff : COLORS.tankGlass,
       transparent: true,
       opacity: COLORS.glassOpacity,
       roughness: 0.05,
@@ -318,8 +333,8 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     const ringGeo = new THREE.TorusGeometry(TANK_RADIUS, 0.025, 12, 32);
 
     const rimMat1 = new THREE.MeshStandardMaterial({
-      color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: isDark ? 0.3 : 0.1,
-      roughness: 0.2, metalness: isDark ? 0.6 : 0.4,
+      color: COLORS.rim1, emissive: COLORS.rim1, emissiveIntensity: isDark ? 0.3 : 0.1,
+      roughness: isDark ? 0.2 : 0.45, metalness: isDark ? 0.6 : 0.15,
     });
     const topRing1 = new THREE.Mesh(ringGeo, rimMat1);
     topRing1.rotation.x = Math.PI / 2;
@@ -335,8 +350,8 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     obj.botRing1 = botRing1;
 
     const rimMat2 = new THREE.MeshStandardMaterial({
-      color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: isDark ? 0.3 : 0.1,
-      roughness: 0.2, metalness: isDark ? 0.6 : 0.4,
+      color: COLORS.rim2, emissive: COLORS.rim2, emissiveIntensity: isDark ? 0.3 : 0.1,
+      roughness: isDark ? 0.2 : 0.45, metalness: isDark ? 0.6 : 0.15,
     });
     const topRing2 = new THREE.Mesh(ringGeo.clone(), rimMat2);
     topRing2.rotation.x = Math.PI / 2;
@@ -405,7 +420,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     obj.surfMat2 = surfMat2;
 
     // Reference level markers
-    const refGeo = new THREE.TorusGeometry(TANK_RADIUS * 1.02, 0.008, 8, 32);
+    const refGeo = new THREE.TorusGeometry(TANK_RADIUS * 1.02, 0.012, 10, 48);
     const refMat = new THREE.MeshBasicMaterial({
       color: COLORS.refLine, transparent: true, opacity: 0.6,
     });
@@ -434,23 +449,23 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     const pipeY = 0.15;
     const pipeMat = new THREE.MeshStandardMaterial({
       color: COLORS.pipe, emissive: COLORS.pipeEmissive, emissiveIntensity: isDark ? 0.3 : 0.05,
-      roughness: isDark ? 0.2 : 0.35, metalness: isDark ? 0.8 : 0.5,
+      roughness: isDark ? 0.2 : 0.45, metalness: isDark ? 0.8 : 0.15,
     });
     obj.pipeMat = pipeMat;
 
     // Horizontal connecting pipe
     const pipeLen = TANK_GAP - TANK_RADIUS * 2;
-    const pipeGeo = new THREE.CylinderGeometry(0.04, 0.04, pipeLen, 12);
+    const pipeGeo = new THREE.CylinderGeometry(0.045, 0.045, pipeLen, 20);
     const connPipe = new THREE.Mesh(pipeGeo, pipeMat);
     connPipe.rotation.z = Math.PI / 2;
     connPipe.position.set(0, pipeY, 0);
     scene.add(connPipe);
 
     // Pipe connection rings
-    const cRingGeo = new THREE.TorusGeometry(0.05, 0.01, 8, 16);
+    const cRingGeo = new THREE.TorusGeometry(0.06, 0.014, 12, 24);
     const cRingMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8, emissive: 0x94a3b8, emissiveIntensity: isDark ? 0.15 : 0.03,
-      roughness: 0.3, metalness: isDark ? 0.7 : 0.4,
+      color: COLORS.couplingRing, emissive: COLORS.couplingRing, emissiveIntensity: isDark ? 0.15 : 0,
+      roughness: isDark ? 0.3 : 0.45, metalness: isDark ? 0.7 : 0.15,
     });
     [tankX1 + TANK_RADIUS, tankX2 - TANK_RADIUS].forEach(xPos => {
       const ring = new THREE.Mesh(cRingGeo, cRingMat);
@@ -462,7 +477,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     // Flow indicator spheres
     const flowSpheres = [];
     for (let i = 0; i < 5; i++) {
-      const sGeo = new THREE.SphereGeometry(0.02, 8, 8);
+      const sGeo = new THREE.SphereGeometry(0.026, 12, 12);
       const sMat = new THREE.MeshBasicMaterial({
         color: COLORS.tank1Water, transparent: true, opacity: 0.6,
       });
@@ -476,10 +491,10 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     obj.pipeY = pipeY;
 
     // Top inflow pipes
-    const inflowGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.6, 12);
+    const inflowGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.6, 20);
     const inflowMat1 = new THREE.MeshStandardMaterial({
       color: COLORS.inflow1, emissive: COLORS.inflow1, emissiveIntensity: isDark ? 0.15 : 0.03,
-      roughness: 0.3, metalness: isDark ? 0.6 : 0.3,
+      roughness: isDark ? 0.3 : 0.45, metalness: isDark ? 0.6 : 0.1,
     });
     const inflow1 = new THREE.Mesh(inflowGeo, inflowMat1);
     inflow1.position.set(tankX1, MAX_TANK_HEIGHT + 0.3, 0);
@@ -488,7 +503,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
 
     const inflowMat2 = new THREE.MeshStandardMaterial({
       color: COLORS.inflow2, emissive: COLORS.inflow2, emissiveIntensity: isDark ? 0.15 : 0.03,
-      roughness: 0.3, metalness: isDark ? 0.6 : 0.3,
+      roughness: isDark ? 0.3 : 0.45, metalness: isDark ? 0.6 : 0.1,
     });
     const inflow2 = new THREE.Mesh(inflowGeo.clone(), inflowMat2);
     inflow2.position.set(tankX2, MAX_TANK_HEIGHT + 0.3, 0);
@@ -496,10 +511,10 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     obj.inflowMat2 = inflowMat2;
 
     // Drain pipe from tank 2
-    const drainGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.3, 12);
+    const drainGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.3, 20);
     const drainMat = new THREE.MeshStandardMaterial({
-      color: COLORS.pipe, emissive: COLORS.pipeEmissive, emissiveIntensity: isDark ? 0.2 : 0.03,
-      roughness: 0.3, metalness: isDark ? 0.7 : 0.4,
+      color: COLORS.pipe, emissive: COLORS.pipeEmissive, emissiveIntensity: isDark ? 0.2 : 0,
+      roughness: isDark ? 0.3 : 0.45, metalness: isDark ? 0.7 : 0.15,
     });
     const drain = new THREE.Mesh(drainGeo, drainMat);
     drain.position.set(tankX2, -0.15, 0);
@@ -515,7 +530,7 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
     const droplets1 = [];
     const droplets2 = [];
 
-    const dropletGeoTemplate = new THREE.SphereGeometry(0.015, 6, 6);
+    const dropletGeoTemplate = new THREE.SphereGeometry(0.02, 10, 10);
     for (let i = 0; i < NUM_DROPLETS; i++) {
       const dMat1 = new THREE.MeshBasicMaterial({
         color: COLORS.droplet1, transparent: true, opacity: 0.7,
@@ -637,11 +652,11 @@ function CoupledTanks3D({ animation, isStable, isDark = true }) {
         obj.rimMat2.emissive.setHex(COLORS.unstableRim);
         obj.rimMat2.emissiveIntensity = flash;
       } else {
-        obj.rimMat1.color.setHex(0x3b82f6);
-        obj.rimMat1.emissive.setHex(0x3b82f6);
+        obj.rimMat1.color.setHex(COLORS.rim1);
+        obj.rimMat1.emissive.setHex(COLORS.rim1);
         obj.rimMat1.emissiveIntensity = baseEmissive;
-        obj.rimMat2.color.setHex(0x8b5cf6);
-        obj.rimMat2.emissive.setHex(0x8b5cf6);
+        obj.rimMat2.color.setHex(COLORS.rim2);
+        obj.rimMat2.emissive.setHex(COLORS.rim2);
         obj.rimMat2.emissiveIntensity = baseEmissive;
       }
     }
