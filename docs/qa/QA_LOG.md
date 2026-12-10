@@ -585,6 +585,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "s₁ = -0.00+3.16j" (σ = −0.0) and real poles "s₁ = -1.13+0.00j", while the info panel next to it was already clean.
 - **Fix:** round, then normalise −0.0; real poles print without an imaginary part. Test in `backend/tests/test_complex_poles_modes_labels.py` (fails on the old code). Browser: "s₁ = 0.00+10.00j" at b = 0.
 
+### BUG-222 · shared SimulationViewer header (seen in `complex_poles_modes`) · Hub sims overflow the header on phones
+
+- **Severity:** visual (mobile)
+- **Steps:** any hub-connected sim (Push to Hub + "Hub Synced" badge + Share) at 320 or 375 px.
+- **Expected:** no horizontal scroll.
+- **Actual:** page scrollWidth 385 at both widths: the breadcrumb (80 px) and ~270 px of actions were forced onto one non-wrapping row (my earlier mobile header rule), pushing Share to x = 386.
+- **Fix:** the header bar wraps; actions keep right alignment and drop to a second row only when they don't fit. Browser: scrollWidth = viewport at 320/375 for complex_poles_modes and root_locus; Share-only headers (rc_lowpass_filter) stay on one row; one row again at 768.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
