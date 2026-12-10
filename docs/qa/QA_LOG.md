@@ -229,6 +229,16 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** CI01 reads only metadata (unchanged); full run 0 of 12,568 values changed.
 - **Re-verified:** β = 0.01 → CL rises at ~10 µs to 99.95 V (right axis), OL at ~25 ms to 200 kV (left). Corners K₀ 5e5 / α 200 / A 2 → CL 99.98, 1.00 M rad/s, 2.20 µs, 199.96 V; K₀ 1e4 / α 10 / A 0.1 → 99.01, 1.01 k rad/s, 2.18 ms, 9.90 V (hand-checked).
 
+### BUG-179 · `fourier_phase_vs_magnitude` · An untouched FFT → IFFT round trip reported MSE 0.0089, SSIM 0.958
+
+- **Severity:** wrong maths (quality metrics)
+- **Steps:** Image Analysis, both modes *Original* → Image 1 Quality: MSE 0.008868, Corr 1.0000, SSIM 0.9580.
+- **Expected:** the identity round trip is perfect: MSE 0, Corr 1, SSIM 1.
+- **Actual:** reconstructions are min-max normalized to [0, 1] for display, but the metrics compared them with the *unnormalized* originals, so an affine rescale counted as error (perfect correlation with non-zero MSE gives it away).
+- **Screenshot:** `screens/fourier_phase_vs_magnitude-BUG-179-before.png`, `…-after.png`
+- **Fix:** metrics compare against the originals normalized the same way. Tests: `backend/tests/test_fourier_phase_image_metrics.py` (round trip perfect; uniform magnitude degrades; hybrid correlations equal by Parseval, which is why both hybrids read 0.5991, a correct result).
+- **Re-verified:** Original → MSE 0.000000, Corr 1.0000, SSIM 1.0000; Uniform Magnitude/Phase → degraded (e.g. MSE 0.062, SSIM 0.38).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
