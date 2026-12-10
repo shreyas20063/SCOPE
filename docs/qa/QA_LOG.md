@@ -959,6 +959,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "K ∈ [0.0, ∞] — Stable": the analysis stopped at the slider maximum and the viewer printed any range ending at K max as "∞"; the conditionally stable preset likewise hid its return to instability at K = 163.6.
 - **Fix:** crossings above K max are solved analytically (real ω with Im(D(jω)·N̄(jω)) = 0, K = −D/N > 0) and appended; the last range is unbounded (end null) and only then shown as ∞; the bar is clipped to the [0, K max] window. In-window crossings are untouched. Test `backend/tests/test_root_locus_stability_ranges.py` (each range checked against brute-force closed-loop roots; fails on the old code). 123 root-locus tests pass; benchmarks 25/25, 0 of 12,568 differ; MATLAB comparison passes. Browser: "[0.0, 126.0] Stable | [126.0, ∞] Unstable"; conditional preset shows the K = 163.56 crossing.
 
+### BUG-272 · `root_locus` (+ `block_diagram_builder`) · "Import BDB" could never import anything
+
+- **Severity:** functional
+- **Steps:** Block Diagram Builder → First-Order CT → Export to Signal Scope; Root Locus → Import BDB.
+- **Expected:** G(s) = 1/(s + 2) loaded into the root locus.
+- **Actual:** "No diagram found. Export from Block Diagram Builder first." — Root Locus read localStorage key `blockDiagram_export`, which nothing in the codebase writes (BDB writes `sfs_diagram`, without a transfer function).
+- **Fix:** BDB's export adds `transfer_function.expression` (H(s)/H(z) from its SISO result; Signal Scope ignores the extra key); Root Locus reads `sfs_diagram`, parses the expression with the shared parser, and explains when the diagram is discrete-time. Browser: "Imported H(s) = (1) / (s + 2)", numerator 1, denominator 1, 2; a DT export gets "The exported diagram is discrete-time (H(z)); this root locus works on H(s)."
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

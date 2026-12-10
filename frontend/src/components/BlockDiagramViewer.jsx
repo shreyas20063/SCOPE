@@ -3015,6 +3015,11 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
       blocks,
       connections,
       system_type: systemType,
+      // H(s)/H(z) for consumers that need the transfer function itself
+      // (Root Locus "Import BDB" read a key nothing wrote — BUG-272)
+      transfer_function: tfResult && !tfResult.mimo && tfResult.domain_expression
+        ? { expression: tfResult.domain_expression }
+        : null,
     });
     try {
       localStorage.setItem('sfs_diagram', diagramData);
@@ -3026,7 +3031,7 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
       setToastMessage('Export failed');
       setTimeout(() => setToastMessage(null), 2000);
     }
-  }, [blocks, connections, systemType, ioCounts, domainError]);
+  }, [blocks, connections, systemType, ioCounts, domainError, tfResult]);
 
   // ========================================================================
   // Render

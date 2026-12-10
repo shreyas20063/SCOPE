@@ -664,25 +664,32 @@ export default function RootLocusViewer({
   // Import from Block Diagram Builder
   // ====================================================================
   const handleImport = useCallback(() => {
+    const toast = (msg, ms = 3500) => { setToastMessage(msg); setTimeout(() => setToastMessage(null), ms); };
     try {
-      const stored = localStorage.getItem('blockDiagram_export');
+      // Block Diagram Builder's "Export to Signal Scope" writes 'sfs_diagram';
+      // this used to read 'blockDiagram_export', which nothing writes, so the
+      // import always said "No diagram found" (BUG-272).
+      const stored = localStorage.getItem('sfs_diagram') || localStorage.getItem('blockDiagram_export');
       if (!stored) {
-        setToastMessage('No diagram found. Export from Block Diagram Builder first.');
-        setTimeout(() => setToastMessage(null), 3000);
+        toast('No diagram found. Use "Export to Signal Scope" in Block Diagram Builder first.');
         return;
       }
       const data = JSON.parse(stored);
-      let num = data.numerator || data.overall_tf?.numerator;
-      let den = data.denominator || data.overall_tf?.denominator;
-      if (!num || !den) {
-        setToastMessage('No transfer function found in exported diagram.');
-        setTimeout(() => setToastMessage(null), 3000);
+      if (data.system_type === 'dt') {
+        toast('The exported diagram is discrete-time (H(z)); this root locus works on H(s).', 4500);
         return;
       }
-      if (onButtonClick) {
+      const expr = data.transfer_function?.expression;
+      const num = data.numerator || data.overall_tf?.numerator;
+      const den = data.denominator || data.overall_tf?.denominator;
+      if (expr && onButtonClick) {
+        onButtonClick('parse_expression', { expression: expr });
+        toast(`Imported H(s) = ${expr}`, 2500);
+      } else if (num && den && onButtonClick) {
         onButtonClick('import_tf', { numerator: num, denominator: den });
-        setToastMessage('Transfer function imported!');
-        setTimeout(() => setToastMessage(null), 2000);
+        toast('Transfer function imported!', 2000);
+      } else {
+        toast('The saved diagram has no transfer function — re-export it from Block Diagram Builder.');
       }
     } catch (e) {
       setToastMessage('Import failed: ' + e.message);
