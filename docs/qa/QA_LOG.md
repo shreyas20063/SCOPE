@@ -862,6 +862,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 12px tangerine (--primary-color) on its tangerine wash, 2.71:1 ("Complex System").
 - **Fix:** --accent-deep. Browser: no contrast findings for single pole, complex and custom.
 
+### BUG-258 · `audio_freq_response` · Square test signal aliased: spurious spectral lines between the odd harmonics
+
+- **Severity:** wrong maths (spectrum)
+- **Steps:** Test Signal → Square; open Time Domain & Spectrum.
+- **Expected:** lines only at odd multiples of 440 Hz, amplitude 4/(kπ).
+- **Actual:** sign(sin(2π·440t)) sampled at 16 kHz folds every harmonic above 8 kHz into the band: extra lines at 280, 600, 1160, 1480, 2040 Hz … (37·440 = 16280 → 280 Hz); near 7.5 kHz the aliases (0.033) were as strong as the true harmonics (0.037).
+- **Fix:** band-limited square (4/π)·Σ sin(2πkf₀t)/k over odd k with kf₀ < fs/2 — what an ideal anti-alias filter + sampler produces (no oversampling needed: the signal is defined at the audio rate). Test `backend/tests/test_audio_freq_square.py`: energy only at odd harmonics, fundamental 4/π (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

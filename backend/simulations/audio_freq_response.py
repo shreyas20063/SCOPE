@@ -679,8 +679,15 @@ class AudioFreqResponseSimulator(BaseSimulator):
                 t, f0=20, f1=4000, t1=duration, method="logarithmic"
             )
         elif sig_type == "square":
+            # Band-limited square: (4/π)·Σ sin(2πkf₀t)/k over odd k below
+            # Nyquist. sign(sin) sampled at 16 kHz folded every harmonic above
+            # 8 kHz back into the band — spurious lines at 280, 600, 1160 Hz …
+            # beside the odd harmonics of 440 Hz (BUG-258).
             freq = float(self.parameters.get("signal_freq", 440))
-            self._input_signal = np.sign(np.sin(2 * np.pi * freq * t))
+            ks = np.arange(1, int((sr / 2) // freq) + 1, 2)
+            ks = ks[ks * freq < sr / 2]
+            self._input_signal = (4 / np.pi) * np.sum(
+                np.sin(2 * np.pi * np.outer(ks, t) * freq) / ks[:, None], axis=0)
         elif sig_type == "white_noise":
             rng = np.random.default_rng(42)
             self._input_signal = rng.standard_normal(N) * 0.5
