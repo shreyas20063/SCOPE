@@ -905,6 +905,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** headers "ωn (rad/s)" and "ζ"; error icon "⚠" — JSX text does not process escapes (same pattern as BUG-223).
 - **Fix:** real ω, ζ, ⚠ characters. Browser: "ωn (rad/s)", "ζ".
 
+### BUG-264 · `state_space_analyzer` (shared `core/ss_utils`) · "Modal" form of a repeated pole: B ≈ ±1e8 and a Bode plot off by 7 dB
+
+- **Severity:** wrong maths
+- **Steps:** Preset → Critically Damped Mass-Spring (1/(s+1)²), Canonical Form → Modal (Diagonal); look at the matrices and the Bode tab.
+- **Expected:** a defective A (double eigenvalue, one eigenvector) has no diagonal modal form; whatever is shown must still realise 1/(s+1)².
+- **Actual:** A = diag(−0.99999999, −1.00000001), B = [1.06e8, −1.06e8], C ≈ [0.707, 0.707]; scipy.signal.bode of that realisation was wrong at every frequency (worst −18.3 dB vs −10.9 dB at ω = 1.59). The existing Schur fallback only triggered if inv(T) raised.
+- **Fix:** an eigenvector matrix with cond > 1e8 is treated as defective → real Schur (Jordan-like) form; the derivation explains why. Test `backend/tests/test_state_space_modal_defective.py` (defective case fails on the old code; a diagonalisable system keeps its diagonal form). 310 state-space/MIMO tests pass; benchmarks 25/25, 0 of 12,568 differ.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

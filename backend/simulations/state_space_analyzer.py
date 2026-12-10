@@ -891,6 +891,13 @@ class StateSpaceAnalyzerSimulator(BaseSimulator):
                 "Modal form decouples each natural mode. Each diagonal entry (or 2×2 block) "
                 "corresponds to one eigenvalue, making mode contributions transparent."
             )
+            if A.size and np.linalg.cond(np.linalg.eig(A)[1]) > 1e8:
+                # tf2ss_canonical fell back to the Schur form (BUG-264)
+                form_explain_text += (
+                    " This system has a repeated eigenvalue without a full set of "
+                    "eigenvectors, so no diagonal modal form exists; the matrices below "
+                    "are the real Schur (Jordan-like) form instead."
+                )
         else:  # jordan
             form_explain = (
                 "\\begin{aligned}"

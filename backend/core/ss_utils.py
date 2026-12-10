@@ -205,6 +205,14 @@ def _to_modal_form(
         col += 2
         j += 2  # Skip conjugate pair
 
+    # A repeated eigenvalue without a full set of eigenvectors (defective A)
+    # has no diagonal modal form. np.linalg.eig still returns nearly parallel
+    # vectors, so T is "invertible" — diagonalising anyway gave B ≈ ±1e8 for
+    # 1/(s+1)² and broke scipy's Bode (BUG-264). Treat an ill-conditioned T as
+    # defective and use the real Schur (Jordan-like) form.
+    if np.linalg.cond(T) > 1e8:
+        return _to_jordan_form(A, B, C, D)
+
     # Apply similarity transformation
     try:
         T_inv = np.linalg.inv(T)
