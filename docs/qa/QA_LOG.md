@@ -138,6 +138,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** unchanged (0 of 12,568 values; 99/99 vs MATLAB). Note: SP03 does not exercise this sim at all, see Needs decision.
 - **Re-verified:** ×4 AA off → "Aliasing"; AA on → "Anti-aliased"; ×1–×3 → "Safe".
 
+### BUG-170 · `aliasing_quantization` · "N-bit" audio quantizer had 2^N + 1 levels; 1 bit gave SNR = 0.0 dB
+
+- **Severity:** wrong maths
+- **Steps:** Audio Quantization tab → Bit Depth 1 → banner "1 bits, Levels: 2, SNR 0.0 dB".
+- **Expected:** a 1-bit quantizer has 2 levels (±0.5) and a negative SNR for this quiet clip.
+- **Actual:** `_uniform_quantize` (documented as "mid-rise") computed `round(x/Δ)·Δ`, a mid-tread rule with 2^N + 1 levels: 1 bit = {−1, 0, +1}, so the quiet audio rounded to all zeros, error = signal, SNR exactly 0 dB. Dither and Robert's shared the defect; the staircase plot drew the same wrong levels. (The image quantizer was already correct.)
+- **Screenshot:** `screens/aliasing_quantization-BUG-170-before.png`, `…-after.png`
+- **Fix:** one true N-bit mid-rise core (cells clipped to 2^N, outputs at the cell centres ±Δ/2 … ±(1−Δ/2)) shared by standard, non-subtractive and subtractive dither. New SNRs match the noise models: Robert's 1-bit −9.68 dB = 10·log10(P/(Δ²/12)); non-subtractive dither ≈3 dB worse (Δ²/6). Tests: `backend/tests/test_quantizer_levels.py` (fail 25/26 on the old code).
+- **Benchmarks:** unchanged (no benchmark reads quantization).
+- **Re-verified:** 1 bit → 2 levels, SNR −13.1 dB; 4/8/16 bits → 8.2 / 32.4 / 80.6 dB (6.0 dB per bit).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

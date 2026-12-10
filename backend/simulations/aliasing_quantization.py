@@ -358,29 +358,37 @@ class AliasingQuantizationSimulator(BaseSimulator):
             self._psd_err_db = np.array([-100])
 
     @staticmethod
-    def _uniform_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Mid-rise uniform quantizer for [-1, 1] range."""
-        levels = 2 ** bits
-        step = 2.0 / levels
-        quantized = np.round(sig / step) * step
-        return np.clip(quantized, -1.0, 1.0).astype(np.float32)
+    def _midrise(x: np.ndarray, bits: int) -> np.ndarray:
+        """N-bit mid-rise quantizer on [-1, 1]: exactly 2**N output levels.
 
-    @staticmethod
-    def _dither_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Quantizer with additive dither."""
+        Step D = 2 / 2**N; cell k = floor(x / D) clipped to [-2**(N-1), 2**(N-1) - 1];
+        output at the cell centre D*(k + 1/2), i.e. the levels +-D/2, ..., +-(1 - D/2).
+        (The previous round(x/D)*D was mid-tread with 2**N + 1 levels, so "1 bit"
+        meant {-1, 0, +1} and quiet audio rounded to all zeros, SNR = 0 dB: BUG-170.)
+        """
         levels = 2 ** bits
         step = 2.0 / levels
-        dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
-        quantized = np.round((sig + dither) / step) * step
-        return np.clip(quantized, -1.0, 1.0).astype(np.float32)
+        k = np.clip(np.floor(x / step), -levels // 2, levels // 2 - 1)
+        return (k + 0.5) * step
 
-    @staticmethod
-    def _roberts_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Robert's subtractive dither method."""
-        levels = 2 ** bits
-        step = 2.0 / levels
+    @classmethod
+    def _uniform_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Standard N-bit mid-rise uniform quantizer for the [-1, 1] range."""
+        return cls._midrise(sig, bits).astype(np.float32)
+
+    @classmethod
+    def _dither_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Non-subtractive dither: quantize x + d, d ~ U(-D/2, D/2)."""
+        step = 2.0 / 2 ** bits
         dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
-        quantized = np.round((sig + dither) / step) * step - dither
+        return cls._midrise(sig + dither, bits).astype(np.float32)
+
+    @classmethod
+    def _roberts_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Robert's subtractive dither: quantize x + d, then subtract d."""
+        step = 2.0 / 2 ** bits
+        dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
+        quantized = cls._midrise(sig + dither, bits) - dither
         return np.clip(quantized, -1.0, 1.0).astype(np.float32)
 
     # =========================================================================
