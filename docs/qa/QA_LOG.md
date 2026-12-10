@@ -493,6 +493,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Functions: u(t), rect(t), tri(t), exp(t), sin(t)" under every expression input — R-operator polynomials, coefficient lists, N(s)/D(s) — although only the convolution sim's x(t)/h(t) accept those functions.
 - **Fix:** the signal hints show only for signal fields (label contains "(t)" or "[n]"); otherwise a catalog `hint` if given, else none. Browser: operator_algebra shows no hint; convolution_simulator custom x(t)/h(t) keep theirs.
 
+### BUG-210 · `cyclic_path_detector` · Quiz System A: h[n] and operator label did not match the drawn diagram
+
+- **Severity:** wrong maths
+- **Steps:** Diagram Preset → *Quiz — System A* (also reached at random in Quiz mode).
+- **Expected:** the diagram as drawn — X → (+₁) → R → (+₂) → Y with an R loop on (+₁) — is Y = R·X/(1−R), h[n] = {0, 1, 1, 1, …}.
+- **Actual:** three different systems on one screen: the label said Y = R·X/(1−R) + X/(1−R) = (1+R)/(1−R) (h = {1, 2, 2, …}); the coefficients plotted 1/(1−R) (h = {1, 1, 1, …}); the code comment said "y[n] = x[n] + 2y[n−1]".
+- **Fix:** label and coefficients now describe the drawn diagram (cycle count, the quiz answer, unchanged at 1). Test `backend/tests/test_cyclic_path_presets.py` solves each preset's drawn graph for H(R) independently and checks both the plotted h[n] and the operator label for all 7 presets (System A fails both on the old code; the other six pass). Browser: System A shows "Y = R·X / (1 − R)" and h = 0, 1, 1, 1, ….
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -515,6 +523,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 8. ~~modulation_techniques (BUG-191): carriers / FDM bands above 22.05 kHz alias at the 44.1 kHz audio rate (FDM defaults: channels 2-3 at 0.84 correlation; AM 20 kHz 0.85; PM 25 kHz 0.10; all 1.000 when oversampled). Oversample internally and decimate for display/audio (recommended), or cap the sliders below Nyquist.~~ **Resolved 2026-12-10: oversample internally (implemented, BUG-191 fixed).**
 
 9. second_order_system / paper: benchmarks CS01 and CS01b report a metric named "bandwidth" that is ω₀/Q (= 2ζω₀, the resonance half-power width) in both SCOPE and MATLAB. The numbers agree, but for this low-pass the −3 dB bandwidth is different (12.7 vs 10 rad/s at Q = 1). If the paper table says "bandwidth", consider relabelling it "resonance width ω₀/Q" (the UI now shows both).
+
+10. cyclic_path_detector Quiz System A: the drawn diagram (+₂ has one input) was taken as ground truth for BUG-210. If the source slide 48 has a W → +₂ feed-forward wire, add that edge and use (1+R)/(1−R) instead; the quiz answer (1 cycle) is the same either way.
 
 ## Benchmarks
 

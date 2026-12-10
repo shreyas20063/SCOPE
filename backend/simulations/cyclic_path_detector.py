@@ -265,13 +265,14 @@ class CyclicPathDetectorSimulator(BaseSimulator):
 
         # ── 4. Quiz System A (top-left): feedback on first adder ──
         # X → (+₁) → R₁ → (+₂) → Y, with R₂ feedback: (+₁) out → R₂ → (+₁) in
-        # Equation: Let W = X + R·W → W = X/(1-R), Y = R·W + W = W(1+R)
-        # Simplified: y[n] = x[n] + 2y[n-1] (effectively)
+        # As drawn: W = X + R·W → W = X/(1−R); (+₂) has the single input R·W,
+        # so Y = R·X/(1−R): y[n] = x[n−1] + y[n−1], h = {0, 1, 1, …}.
+        # (Label and coeffs used to say (1+R)/(1−R) and 1/(1−R): BUG-210.)
         presets["slide48_a"] = {
             "name": "Quiz — System A",
             "equation": "Feedback on first adder",
-            "operator_form": "Y = R·X/(1−R) + X/(1−R)",
-            "coeffs": {"b": [1.0], "a": [1.0]},
+            "operator_form": "Y = R·X / (1 − R)",
+            "coeffs": {"b": [0.0, 1.0], "a": [1.0]},
             "nodes": [
                 {"id": "in", "type": "input", "label": "X", "x": 30, "y": 130},
                 {"id": "a1", "type": "adder", "label": "+", "x": 170, "y": 130},
