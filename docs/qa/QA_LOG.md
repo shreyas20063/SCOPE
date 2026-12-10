@@ -763,6 +763,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** Custom showed Pole 1 (Re/Im) and Pole 2 (Im) although it reads only the coefficients; Second-order showed Pole 2 (Re/Im) although it builds the conjugate pair from pole 1; Pole 2 (Im) was read by no family; the ROC selector was forced for right/left/two-sided.
 - **Fix:** catalog `visible_when` per family; Pole 2 (Im) removed. Test `backend/tests/test_laplace_roc_controls.py`: each control is visible exactly where changing it changes poles/H(s)/ROC (fails on the old catalog). Browser: Custom → ROC Region only; Second-order → Pole 1 (Re/Im) + ROC; Two-sided → Pole 1/2 (Re).
 
+### BUG-246 · `laplace_roc` · Second-order with ω = 0 collapsed to a single pole
+
+- **Severity:** wrong maths
+- **Steps:** Signal Type → Second-order, Pole 1 (Im) → 0.
+- **Expected:** the ω → 0 limit of H(s) = 1/((s − σ)² + ω²): the double pole 1/(s − σ)², x(t) = t·e^(σt)u(t) (the code's own comment said "two real poles at same location").
+- **Actual:** H(s) = 1/(s − σ) with x(t) = e^(σt)u(t) — a jump from ≈ t·e^(σt) at ω = 0.1 to e^(σt) at ω = 0; H(s) and title showed the first-order system.
+- **Fix:** double pole, H(s) "1 / (s + 1)²", title "t·e^(σt) u(t)" (or "−t·e^(σt) u(−t)" anti-causal). Test in `backend/tests/test_laplace_roc_inverse.py`: ω = 0 equals ω = 10⁻⁴ and the impulse oracle, both ROCs (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

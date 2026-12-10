@@ -260,11 +260,14 @@ class LaplaceROCSimulator(BaseSimulator):
             sigma = float(self.parameters["pole1_real"])
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
-                # Degenerate: two real poles at same location
+                # Degenerate: the double pole of 1/((s − σ)² + ω²) at ω = 0,
+                # i.e. 1/(s − σ)² → t·e^(σt). It was built as the single pole
+                # 1/(s − σ), so x(t) jumped from ≈ t·e^(σt) to e^(σt) as ω → 0
+                # (BUG-246).
                 p1 = sigma
-                self._poles = np.array([p1], dtype=complex)
+                self._poles = np.array([p1, p1], dtype=complex)
                 self._num_coeffs = np.array([1.0])
-                self._den_coeffs = np.array([1.0, -p1])
+                self._den_coeffs = np.array([1.0, -2.0 * p1, p1 * p1])
             else:
                 p1 = complex(sigma, omega)
                 p2 = complex(sigma, -omega)
@@ -520,9 +523,9 @@ class LaplaceROCSimulator(BaseSimulator):
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
                 if sigma >= 0:
-                    return f"1 / (s - {sigma:.3g})"
+                    return f"1 / (s - {sigma:.3g})\u00b2"
                 else:
-                    return f"1 / (s + {-sigma:.3g})"
+                    return f"1 / (s + {-sigma:.3g})\u00b2"
             else:
                 # 1 / (s² - 2σs + σ² + ω²)
                 a = -2 * sigma
@@ -583,7 +586,9 @@ class LaplaceROCSimulator(BaseSimulator):
             sigma = float(self.parameters["pole1_real"])
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
-                return f"x(t) = e^({sigma:.2g}t) u(t)  (causal)"
+                if self._is_causal:
+                    return f"x(t) = t·e^({sigma:.2g}t) u(t)  (causal)"
+                return f"x(t) = -t·e^({sigma:.2g}t) u(-t)  (anti-causal)"
             else:
                 causality = "causal" if self._is_causal else "anti-causal"
                 return f"x(t) = e^({sigma:.2g}t)cos({abs(omega):.2g}t) u(t)  ({causality})"
