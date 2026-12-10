@@ -622,6 +622,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 1, 0.5, 0.25, … — residuez returns r/(1 − pz⁻¹)ᵐ terms for a repeated pole and every one was inverted as r·pⁿ.
 - **Fix:** the m-th term inverts to C(n+m−1, m−1)·pⁿ (right-sided) or −C(n+m−1, m−1)·pⁿ (left-sided). Test `backend/tests/test_z_transform_roc_inverse.py` compares against an lfilter oracle (time-reversed for anti-causal ROCs): double/triple-pole cases fail on the old code, simple-pole controls pass on both.
 
+### BUG-227 · `z_transform_roc` · Direct (FIR) term of an improper H(z) dropped from x[n]
+
+- **Severity:** wrong maths
+- **Steps:** Custom Rational, numerator 1, 2, 3, denominator 1, -0.5, causal ROC.
+- **Expected:** x[n] = 1, 2.5, 4.25, 2.125, … (impulse response).
+- **Actual:** 17, 8.5, 4.25, … — residuez returns k = [−16, −6] and k was discarded; a pole-free H(z) (denominator 1) plotted nothing at all.
+- **Fix:** kᵢ·δ[n − i] added for any ROC; pole-free H(z) is its own FIR sequence. Tests in `backend/tests/test_z_transform_roc_inverse.py` with an oracle independent of residuez (polynomial division + lfilter, time-reversed for anti-causal): 4 improper cases fail without the fix.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

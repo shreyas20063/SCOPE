@@ -1,8 +1,9 @@
 """Inverse z-transform shown by z_transform_roc vs an lfilter oracle.
 
-Causal ROC:      x[n] = impulse response of b(z⁻¹)/a(z⁻¹).
-Anti-causal ROC: x[−n] ↔ X(1/z), so reversing both coefficient arrays gives a
-                 causal problem whose impulse response is x[0], x[−1], x[−2], …
+Oracle (independent of residuez): polynomial division in w = z⁻¹ splits off
+the FIR part; the proper remainder is the impulse response of r(w)/a(w) for a
+causal ROC, or — since x[−n] ↔ X(1/z) — the time-reversed impulse response of
+the coefficient-reversed remainder for an anti-causal ROC.
 
 BUG-226: repeated poles were inverted as simple poles: 1/(1 − 0.5z⁻¹)² gave
 0.5ⁿ instead of (n + 1)·0.5ⁿ.
@@ -24,16 +25,28 @@ def shown(num, den, roc):
 
 
 def oracle(num, den, roc):
+    """Independent of residuez: divide b(w)/a(w) in w = z⁻¹ into an FIR
+    quotient (k_i·δ[n − i] for any ROC) plus a proper remainder, inverted
+    with lfilter (time-reversed for an anti-causal ROC)."""
     b = np.array([float(v) for v in num.split(",")])
     a = np.array([float(v) for v in den.split(",")])
     imp = np.zeros(N); imp[0] = 1.0
-    if roc == "auto_causal":
-        return dict(enumerate(lfilter(b, a, imp)))
-    L = max(len(a), len(b))
-    br = np.pad(b, (0, L - len(b)))[::-1]
-    ar = np.pad(a, (0, L - len(a)))[::-1]
-    g = lfilter(br, ar, imp)
-    return {-k: g[k] for k in range(N)}
+    q_desc, r_desc = np.polydiv(b[::-1], a[::-1])
+    q, r = q_desc[::-1], r_desc[::-1]            # ascending powers of w
+    out = {n: 0.0 for n in (range(N) if roc == "auto_causal" else range(-N + 1, N))}
+    for i, qi in enumerate(q):
+        out[i] = out.get(i, 0.0) + qi
+    if len(a) > 1 and np.any(np.abs(r) > 1e-14):
+        if roc == "auto_causal":
+            for n_, v in enumerate(lfilter(r, a, imp)):
+                out[n_] = out.get(n_, 0.0) + v
+        else:
+            La = len(a) - 1
+            rr = np.pad(r, (0, La + 1 - len(r)))[::-1]
+            g = lfilter(rr, a[::-1], imp)            # g[0] = 0: strictly left-sided
+            for k_ in range(1, N):
+                out[-k_] = out.get(-k_, 0.0) + g[k_]
+    return out
 
 
 def compare(num, den, roc):
@@ -53,3 +66,15 @@ def compare(num, den, roc):
 ])
 def test_repeated_and_simple_poles_invert_correctly(den, roc):
     compare("1", den, roc)
+
+
+@pytest.mark.parametrize("num,den,roc", [
+    ("1, 2, 3", "1, -0.5", "auto_causal"),       # improper: k = [−16, −6]
+    ("1, 2, 3", "1, -2", "auto_anticausal"),     # improper, left-sided pole
+    ("2, 1", "1, 0.5", "auto_causal"),           # equal degree: k₀ term
+    ("1, 2, 1", "1", "auto_causal"),             # no poles: pure FIR
+])
+def test_direct_term_of_improper_transforms_is_kept(num, den, roc):
+    """BUG-227: residuez's direct term k was discarded: (1 + 2z⁻¹ + 3z⁻²)/
+    (1 − 0.5z⁻¹) plotted 17, 8.5, 4.25, … instead of 1, 2.5, 4.25, …"""
+    compare(num, den, roc)

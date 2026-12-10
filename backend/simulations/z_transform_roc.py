@@ -329,6 +329,8 @@ class ZTransformROCSimulator(BaseSimulator):
         if len(self._poles) == 0:
             self._residues = np.array([])
             self._residue_poles = np.array([])
+            # No poles: H(z) is the polynomial b(z⁻¹) itself
+            self._direct = np.array(self._num_coeffs, dtype=float) / float(self._den_coeffs[0])
             return
 
         try:
@@ -336,10 +338,14 @@ class ZTransformROCSimulator(BaseSimulator):
             r, p, k = sp_signal.residuez(self._num_coeffs, self._den_coeffs)
             self._residues = r
             self._residue_poles = p
+            # Direct (FIR) part k₀ + k₁z⁻¹ + … of an improper H(z); it inverts
+            # to k_i·δ[n − i] for any ROC and used to be dropped (BUG-227).
+            self._direct = np.real_if_close(np.atleast_1d(k))
         except Exception:
             # Fallback: simple residues for first-order poles
             self._residues = np.ones(len(self._poles))
             self._residue_poles = self._poles.copy()
+            self._direct = np.array([])
 
     def _compute_time_domain(self) -> None:
         """Compute inverse Z-transform based on ROC selection."""
@@ -387,6 +393,10 @@ class ZTransformROCSimulator(BaseSimulator):
                 # Default anti-causal: left-sided
                 contribution = -residue * binom_poly(n_neg, mult) * np.power(pole, n_neg)
                 x_neg += np.real(contribution)
+
+        for i, k_i in enumerate(getattr(self, "_direct", np.array([]))):
+            if i < N:
+                x_pos[i] += float(np.real(k_i))
 
         # Combine
         has_left = np.any(np.abs(x_neg) > 1e-12)
