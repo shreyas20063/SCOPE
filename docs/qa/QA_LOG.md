@@ -199,6 +199,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** no benchmark reads dc_motor; full run unchanged.
 - **Re-verified:** pole −0.05 → window 120 s, y(120) = 4.988 of 5.
 
+### BUG-176 · `dc_motor` (+5 more: ball_beam_3d, coupled_tanks_3d, furuta_pendulum, inverted_pendulum_3d, mass_spring_system) · "Hub data not compatible" warning whenever the Hub holds a system
+
+- **Severity:** broken control (spurious error on a cross-sim flow)
+- **Steps:** DC Motor → *Push to Hub* → reload the page (or open any of the five others).
+- **Expected:** producer-only sims never import and stay silent.
+- **Actual:** these six document `from_hub_data` as "Producer-only" and always return False, but never set `HUB_PRODUCER_ONLY`, so on mount they tried to import, were rejected, and showed the warning, even for the sim's own export (BUG-091 flagged six other sims and missed these).
+- **Fix:** `HUB_PRODUCER_ONLY = True` on the six; invariant test `backend/tests/test_hub_producer_only_flags.py` (any sim documenting producer-only must be flagged; fails 6× on the old code).
+- **Re-verified:** with the Hub holding dc_motor's system, dc_motor and mass_spring_system load with no banner. Hub panel contents checked: G(s) = 0.25/(s + 0.05) = αγ/(s + αβγ), A = −0.05, B = 1, C = 0.25.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -209,6 +218,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
    loading cover. Restore from git history if wanted.
 
 3. **Benchmark SP03_sampling is hollow.** It passes parameters `aliasing_quantization` does not have (`signal_freq`, `sample_rate`, `num_bits`), reads a `time_domain` plot that does not exist (its traces come back `None`), and hard-codes `nyquist_freq: 10.0`, `is_aliased: False`. It is SKIPPED by compare.py (no MATLAB result), so the 99 metrics are unaffected, but '25 benchmarks' counts it. Rewrite it against the real sim (e.g. downsampled-signal samples vs MATLAB `downsample`), or drop it from the count.
+
+4. **Hub semantics of dc_motor.** It pushes its *closed-loop* H(s) = αγ/(s+αβγ) into the 'control' slot shown as G(s). A consumer (e.g. root locus) then closes a second loop around an already-closed loop. Decide whether producers of closed-loop systems should push the open-loop plant (γ/s for the first-order motor) or label the payload as closed-loop.
 
 ## Benchmarks
 
