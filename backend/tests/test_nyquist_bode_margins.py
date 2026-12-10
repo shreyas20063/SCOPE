@@ -70,3 +70,21 @@ def test_gain_margin_is_the_crossing_nearest_0_db():
     w_ref, gm_ref = min(gms, key=lambda g: abs(g[1]))
     assert abs(si["phase_crossover_freq"] - w_ref) < 1e-3
     assert abs(si["gain_margin_db"] - gm_ref) < 0.05
+
+
+def _status(**params):
+    return _info(**params)[1]["stability_status"]
+
+
+def test_stability_verdict_is_the_closed_loop_one():
+    # BUG-275: the verdict was inferred from the margins.
+    # 2(s+1)/(s(s−1)): GM −6 dB, yet CL s² + s + 2 is stable.
+    assert _status(preset="custom", gain_K=2, custom_num="1, 1", custom_den="1, -1, 0") == "Stable"
+    # 0.5(s+1)/(s(s−1)): CL s² − 0.5s + 0.5, unstable.
+    assert _status(preset="custom", gain_K=0.5, custom_num="1, 1", custom_den="1, -1, 0") == "Unstable"
+    # K/(s(s+1)(s+2)): s³+3s²+2s+K is stable for K < 6, marginal at 6.
+    assert _status(preset="marginally_stable", gain_K=5.5) == "Stable"
+    assert _status(preset="marginally_stable", gain_K=6.0) == "Marginally Stable"
+    assert _status(preset="marginally_stable", gain_K=6.5) == "Unstable"
+    # 1/s²: CL s² + 1, poles ±j.
+    assert _status(preset="custom", gain_K=1, custom_num="1", custom_den="1, 0, 0") == "Marginally Stable"

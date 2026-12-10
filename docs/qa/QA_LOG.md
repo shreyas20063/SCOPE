@@ -990,6 +990,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** PM 171.8° at 3.55 rad/s, the rising crossing. Likewise only the first −180° crossing was used for GM, and crossings of −540° etc. were never looked at (Ogata's conditionally stable loop at K 40: GM −8.2 dB instead of +4.6 dB).
 - **Fix:** all 0 dB crossings and all crossings of odd multiples of 180° are collected; the reported PM/GM are the ones with the smallest magnitude (python-control `margin` convention). Matches python-control on every case checked. Tests added to `backend/tests/test_nyquist_bode_margins.py` (2 fail on the previous code).
 
+### BUG-275 · `nyquist_bode_comparison` · Stability verdict guessed from the margins
+
+- **Severity:** wrong maths (verdict)
+- **Steps:** Custom, numerator 1, 1, denominator 1, −1, 0, K 2 → badge; Integrator-style preset K/(s(s+1)(s+2)) at K 6.5 (backend preset) or any loop with |GM| < 1 dB.
+- **Expected:** closed-loop verdict: 2(s+1)/(s(s−1)) is stable (CL s² + s + 2); K = 6.5 on K/(s(s+1)(s+2)) is unstable; 1/s² is marginal.
+- **Actual:** "Unstable", "Marginally Stable", "Unstable" — the badge applied GM > 0 ∧ PM > 0 rules that only hold for open-loop-stable loops with single crossovers, and called anything within 1 dB / 1° "Marginally Stable" either side of the boundary.
+- **Fix:** the verdict comes from the closed-loop poles (roots of D + N; marginal within 1e-7·|p|); the margins are still shown as robustness measures. Test added to `backend/tests/test_nyquist_bode_margins.py` (fails on the previous code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

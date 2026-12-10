@@ -395,34 +395,26 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         if phase_at_gc is not None:
             phase_margin_deg = float(180.0 + phase_at_gc)
 
-        # Determine stability
-        if gain_margin_db is not None and phase_margin_deg is not None:
-            if gain_margin_db > 1.0 and phase_margin_deg > 1.0:
-                status = "Stable"
-                is_stable = True
-            elif abs(gain_margin_db) < 1.0 or abs(phase_margin_deg) < 1.0:
-                status = "Marginally Stable"
-                is_stable = False
-            else:
-                status = "Unstable"
-                is_stable = False
-        elif gain_margin_db is None and phase_margin_deg is None:
-            # No crossovers — check if all poles are in LHP
-            if len(self._poles) > 0 and np.all(np.real(self._poles) < 0):
-                status = "Stable"
-                is_stable = True
-            else:
-                status = "Unstable"
-                is_stable = False
+        # Closed-loop stability from the closed-loop poles (roots of D + N).
+        # Margins alone cannot decide it: they assume an open-loop-stable,
+        # once-crossing loop, so 2(s+1)/(s(s−1)) (GM −6 dB, CL poles −0.5±j1.3)
+        # read "Unstable" and K=6.5 on K/(s(s+1)(s+2)) read "Marginally
+        # Stable" while unstable (BUG-275). The margins stay as robustness
+        # measures; the verdict is the Nyquist criterion's answer, computed
+        # directly.
+        n = max(len(self._num_coeffs), len(self._den_coeffs))
+        char_poly = np.trim_zeros(
+            np.pad(self._den_coeffs, (n - len(self._den_coeffs), 0))
+            + np.pad(self._num_coeffs, (n - len(self._num_coeffs), 0)), "f")
+        cl_poles = np.roots(char_poly) if len(char_poly) > 1 else np.array([])
+        max_re = float(np.max(cl_poles.real)) if len(cl_poles) else -np.inf
+        tol = 1e-7 * max(1.0, float(np.max(np.abs(cl_poles)))) if len(cl_poles) else 0.0
+        if max_re < -tol:
+            status, is_stable = "Stable", True
+        elif max_re <= tol:
+            status, is_stable = "Marginally Stable", False
         else:
-            # One margin exists, one doesn't — partial info
-            if gain_margin_db is not None:
-                is_stable = gain_margin_db > 0
-            elif phase_margin_deg is not None:
-                is_stable = phase_margin_deg > 0
-            else:
-                is_stable = False
-            status = "Stable" if is_stable else "Unstable"
+            status, is_stable = "Unstable", False
 
         self._stability_info = {
             "gain_margin_db": round(gain_margin_db, 2) if gain_margin_db is not None else None,
