@@ -1052,6 +1052,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the banner read "N=0=Z0−P0"; the step buttons read "⏪" and "⏩" (escapes in JSX text are not interpreted).
 - **Fix:** the characters themselves. Browser: "N=0=Z0−P0", buttons ⏪ ▶ ⏩; no literal escape left in the viewer text.
 
+### BUG-283 · `nyquist_stability` · "Marginally Stable" whenever the curve came within 0.02 of −1
+
+- **Severity:** wrong maths (verdict)
+- **Steps:** Type-1 K/(s(s+1)(s+2)); Gain K 5.9, then 6.1.
+- **Expected:** Stable at 5.9 (CL poles −3.0, −0.0046 ± 1.41j), Unstable at 6.1 (+0.0045 ± 1.42j); marginal only at exactly 6.
+- **Actual:** "Marginally Stable" for both — the verdict used |L(jω) + 1| < 0.02 instead of the closed-loop poles the sim already computes.
+- **Fix:** "passes through (−1, 0)" is now exactly "closed-loop pole on the jω axis" (relative tolerance 1e-7); marginal requires that and Z = 0. Test `backend/tests/test_nyquist_stability_verdict.py` (every preset × 8 gains against the roots; fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

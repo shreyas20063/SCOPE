@@ -461,10 +461,13 @@ class NyquistStabilitySimulator(BaseSimulator):
 
         L_valid = L_contour[valid]
 
-        # Check if curve passes through or very near (-1, 0)
-        dist_to_critical = np.abs(L_valid + 1.0)
-        min_dist = float(np.min(dist_to_critical))
-        self._passes_through_critical = min_dist < 0.02
+        # The curve passes through (−1, 0) exactly when 1 + L(s) has a root on
+        # the jω axis, i.e. a closed-loop pole there. Decided from those poles:
+        # "within 0.02 of −1" called K = 5.9 (stable) and K = 6.1 (unstable) on
+        # K/(s(s+1)(s+2)) "Marginally Stable" (BUG-283).
+        cl = np.asarray(self._cl_poles) if self._cl_poles is not None else np.array([])
+        tol = 1e-7 * max(1.0, float(np.max(np.abs(cl)))) if len(cl) else 0.0
+        self._passes_through_critical = bool(len(cl)) and bool(np.any(np.abs(cl.real) <= tol))
 
         # Numerical winding number via unwrapped phase
         w = L_valid + 1.0
@@ -530,20 +533,14 @@ class NyquistStabilitySimulator(BaseSimulator):
         Z = self._Z
         N = self._N
 
-        # Check for marginal stability (CL poles on jω axis)
-        marginal = False
-        if len(self._cl_poles) > 0:
-            for p in self._cl_poles:
-                if abs(np.real(p)) < 1e-6 and abs(np.imag(p)) > 1e-10:
-                    marginal = True
-                    break
-
-        # When curve passes through (-1,0), encirclement count is unreliable
+        # Marginal: closed-loop poles on the jω axis (origin included) and none
+        # in the RHP; the curve then passes through (−1, 0) and N is undefined.
         passes_critical = getattr(self, '_passes_through_critical', False)
+        marginal = passes_critical and Z == 0
 
         equation_holds = (N == Z - P)
 
-        if marginal or passes_critical:
+        if marginal:
             status = "Marginally Stable"
             is_stable = False
         elif Z == 0:
@@ -554,7 +551,7 @@ class NyquistStabilitySimulator(BaseSimulator):
             is_stable = False
 
         # Build explanation
-        if passes_critical:
+        if marginal:
             explanation = f"Nyquist curve passes through (\u22121, 0) \u2192 CL poles on j\u03c9 axis. Marginally stable."
         elif is_stable:
             if P == 0:
