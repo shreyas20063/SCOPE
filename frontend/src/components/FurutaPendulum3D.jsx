@@ -69,17 +69,17 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
   // Color palette - refined, non-neon
   const COLORS = useMemo(() => ({
     // Primary elements
-    arm: 0x1d3f6e,           // Navy (textbook accent-2)
+    arm: 0xdc6a2a,           // Tangerine (textbook accent)
     armEmissive: 0x000000,
-    pendulum: 0x3a4252,      // Ink-2
+    pendulum: 0x1d3f6e,      // Navy (textbook accent-2)
     pendulumEmissive: 0x000000,
     pivot: 0x0e1626,         // Ink
-    pivotMetal: 0x9aa0ad,    // Ink-4
+    pivotMetal: 0x3a4252,    // Ink-2 (base plate)
 
     // Mass - dynamic (energy reactive)
-    mass: 0xdc6a2a,          // Tangerine
-    massEmissive: 0x9e4a19,
-    massGlow: 0xe08a52,
+    mass: 0xb5810f,          // Golden ochre
+    massEmissive: 0x000000,
+    massGlow: 0xcf9e3a,
     massHighEnergy: 0xb8372f, // Brick when high energy
     massLowEnergy: 0x2f7a4b, // Forest when stabilized
 
@@ -317,11 +317,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
   // Premium pendulum with ultra-vibrant materials
   const buildPremiumPendulum = (scene) => {
     // Base plate - metallic with cyan edge glow
-    const basePlateGeometry = new THREE.CylinderGeometry(0.048, 0.052, 0.014, 32);
+    const basePlateGeometry = new THREE.CylinderGeometry(0.066, 0.072, 0.016, 40);
     const basePlateMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.pivotMetal,
-      roughness: 0.15,
-      metalness: 0.95,
+      roughness: 0.55,
+      metalness: 0.1,
     });
     const basePlate = new THREE.Mesh(basePlateGeometry, basePlateMaterial);
     basePlate.position.y = 0.007;
@@ -330,7 +330,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     scene.add(basePlate);
 
     // Base glow ring
-    const baseRingGeometry = new THREE.TorusGeometry(0.05, 0.004, 16, 48);
+    const baseRingGeometry = new THREE.TorusGeometry(0.069, 0.005, 16, 56);
     const baseRingMaterial = new THREE.MeshBasicMaterial({
       color: COLORS.gridMain,
       transparent: true,
@@ -343,11 +343,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     scene.add(baseRing);
 
     // Motor housing
-    const motorGeometry = new THREE.CylinderGeometry(0.032, 0.036, 0.032, 28);
+    const motorGeometry = new THREE.CylinderGeometry(0.042, 0.047, 0.032, 32);
     const motorMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.pivot,
-      roughness: 0.2,
-      metalness: 0.8,
+      roughness: 0.5,
+      metalness: 0.15,
     });
     const motor = new THREE.Mesh(motorGeometry, motorMaterial);
     motor.position.y = 0.03;
@@ -355,11 +355,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     scene.add(motor);
 
     // Shaft with chrome finish
-    const shaftGeometry = new THREE.CylinderGeometry(0.008, 0.008, 0.022, 20);
+    const shaftGeometry = new THREE.CylinderGeometry(0.013, 0.013, 0.022, 20);
     const shaftMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.05,
-      metalness: 1.0,
+      color: 0x9aa0ad,
+      roughness: 0.35,
+      metalness: 0.3,
     });
     const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
     shaft.position.y = 0.057;
@@ -373,11 +373,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     scene.add(armGroup);
 
     // Arm hub with intense magenta glow
-    const hubGeometry = new THREE.CylinderGeometry(0.016, 0.016, 0.014, 24);
+    const hubGeometry = new THREE.CylinderGeometry(0.026, 0.026, 0.018, 28);
     const hubMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.arm,
-      roughness: 0.2,
-      metalness: 0.6,
+      roughness: 0.45,
+      metalness: 0.08,
       emissive: COLORS.armEmissive,
       emissiveIntensity: 0.15,
     });
@@ -388,11 +388,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
 
     // Arm rod - hot magenta with glow
     const armLength = 0.2;
-    const armGeometry = new THREE.CylinderGeometry(0.006, 0.008, armLength, 14);
+    const armGeometry = new THREE.CylinderGeometry(0.013, 0.015, armLength, 20);
     const armMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.arm,
-      roughness: 0.15,
-      metalness: 0.7,
+      roughness: 0.45,
+      metalness: 0.08,
     });
     const arm = new THREE.Mesh(armGeometry, armMaterial);
     arm.rotation.z = Math.PI / 2;
@@ -403,11 +403,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     armGroup.add(arm);
 
     // Joint sphere - bright white
-    const jointGeometry = new THREE.SphereGeometry(0.012, 24, 24);
+    const jointGeometry = new THREE.SphereGeometry(0.021, 28, 28);
     const jointMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.pivot,
-      roughness: 0.1,
-      metalness: 0.9,
+      roughness: 0.4,
+      metalness: 0.2,
     });
     const joint = new THREE.Mesh(jointGeometry, jointMaterial);
     joint.position.set(armLength, 0, 0);
@@ -416,7 +416,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     armGroup.add(joint);
 
     // Decorative joint ring - cyan glow
-    const jointRingGeometry = new THREE.TorusGeometry(0.016, 0.003, 12, 28);
+    const jointRingGeometry = new THREE.TorusGeometry(0.027, 0.004, 12, 32);
     const jointRingMaterial = new THREE.MeshBasicMaterial({
       color: COLORS.gridMain,
       transparent: true,
@@ -436,11 +436,11 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
 
     // Pendulum rod - electric cyan
     const pendulumLength = 0.3;
-    const pendulumGeometry = new THREE.CylinderGeometry(0.005, 0.006, pendulumLength, 14);
+    const pendulumGeometry = new THREE.CylinderGeometry(0.010, 0.012, pendulumLength, 20);
     const pendulumMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.pendulum,
-      roughness: 0.12,
-      metalness: 0.6,
+      roughness: 0.45,
+      metalness: 0.08,
     });
     const pendulum = new THREE.Mesh(pendulumGeometry, pendulumMaterial);
     pendulum.position.y = pendulumLength / 2;
@@ -450,7 +450,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     pendulumGroup.add(pendulum);
 
     // Mass bob - ENERGY REACTIVE (changes color with speed/energy)
-    const massGeometry = new THREE.SphereGeometry(0.024, 36, 36);
+    const massGeometry = new THREE.SphereGeometry(0.038, 40, 40);
     const massMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.mass,
       roughness: 0.45,
@@ -466,7 +466,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     pendulumGroup.add(mass);
 
     // Status ring (inner)
-    const statusRingGeometry = new THREE.TorusGeometry(0.032, 0.004, 16, 48);
+    const statusRingGeometry = new THREE.TorusGeometry(0.05, 0.005, 16, 56);
     const statusRingMaterial = new THREE.MeshBasicMaterial({
       color: isStable ? COLORS.stable : COLORS.unstable,
       transparent: true,
@@ -479,7 +479,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     pendulumGroup.add(statusRing);
 
     // Outer pulsing ring
-    const outerStatusGeometry = new THREE.TorusGeometry(0.042, 0.002, 12, 48);
+    const outerStatusGeometry = new THREE.TorusGeometry(0.064, 0.0025, 12, 56);
     const outerStatusMaterial = new THREE.MeshBasicMaterial({
       color: isStable ? COLORS.stable : COLORS.unstable,
       transparent: true,
