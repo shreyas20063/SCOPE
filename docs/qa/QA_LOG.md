@@ -419,6 +419,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** preset names used inputs × outputs, the badge used the transfer-matrix size outputs × inputs, so the MISO preset read "2×1" in the menu and "1×2 MIMO" on the result.
 - **Fix:** presets named by direction ("MISO (2 in → 1 out)", "SIMO (1 in → 2 out)"); the badge names the class and the direction: "1×2 MISO · 2 in → 1 out", "2×1 SIMO · 1 in → 2 out", "2×2 MIMO · 2 in → 2 out".
 
+### BUG-201 · `block_diagram_builder` · On phones the page scrolled sideways (action toolbar 489 px wide)
+
+- **Severity:** visual
+- **Steps:** open the sim at 320 or 375 px width.
+- **Expected:** page width = viewport.
+- **Actual:** scrollWidth 513 px: the action buttons (Undo, Redo, Clear, Presets, SVG, PNG, Export to Signal Scope) sit in a `nowrap` toolbar section.
+- **Fix:** toolbar sections wrap at ≤ 768 px. scrollWidth = viewport at 320 / 375 / 768 on both mobile tabs.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

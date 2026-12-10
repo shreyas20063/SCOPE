@@ -1261,6 +1261,13 @@
   .bd-toolbar-actions {
     margin-left: 0;
   }
+
+  /* Sections are nowrap rows; on a phone the seven action buttons (Undo …
+     Export to Signal Scope) ran 489 px wide and the page scrolled sideways
+     (BUG-201). */
+  .bd-toolbar-section {
+    flex-wrap: wrap;
+  }
 }
 
 /* ============================================================================
