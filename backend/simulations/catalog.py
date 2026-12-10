@@ -1069,7 +1069,7 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "animation_speed", "label": "Animation Speed", "min": 0.5, "max": 3.0, "step": 0.5, "default": 1.0, "unit": "x", "group": "Playback"},
             {"type": "button", "name": "step_forward", "label": "Step Forward", "group": "Playback"},
             {"type": "button", "name": "step_backward", "label": "Step Back", "group": "Playback"},
-            {"type": "button", "name": "reset", "label": "Reset", "group": "Playback"},
+            {"type": "button", "name": "restart", "label": "Rewind", "group": "Playback"},  # rewind, keep settings (BUG-207)
             {"type": "button", "name": "play_pause", "label": "Play", "group": "Playback"},
         ],
         "default_params": {

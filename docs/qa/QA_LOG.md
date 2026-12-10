@@ -469,6 +469,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** hint drawn in ink-3 at 60 % opacity directly on the scene: 1.65:1.
 - **Fix:** one shared rule gives all four hints the Furuta camera-hint paper chip (ink-2 on paper, rule border, mono). Contrast linter 0.
 
+### BUG-207 · `dt_difference_equation` · Playback "Reset" wiped the chosen equation and input
+
+- **Severity:** broken control
+- **Steps:** Difference Equation *Accumulator*, Input *Step*, step forward ×3 → Playback group *Reset*.
+- **Expected:** rewind to the first sample, keeping the equation, input and y[−1].
+- **Actual:** the button called the full reset: equation back to Difference Machine, input back to Impulse (same defect as BUG-174 in convolution_simulator). The viewer's own ⏮ Restart already rewound correctly.
+- **Fix:** the Playback button calls the existing `restart` action and is labelled "Rewind". Browser: after ×3 steps, Rewind clears the output and keeps Accumulator / Step. Test: `backend/tests/test_dt_difference_rewind.py` (fails on the old catalog).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
