@@ -140,7 +140,7 @@
 
 .di-stability-badge.marginal {
   background: rgba(181, 129, 15, 0.12);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(181, 129, 15, 0.25);
 }
 

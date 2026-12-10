@@ -162,7 +162,7 @@
 
 .sr-quality--excellent { color: var(--c-forest); }
 .sr-quality--good      { color: var(--accent-2); }
-.sr-quality--fair       { color: var(--c-ochre); }
+.sr-quality--fair       { color: var(--c-ochre-deep); }
 .sr-quality--poor       { color: var(--c-brick); }
 
 /* -----------------------------------------------------------------------

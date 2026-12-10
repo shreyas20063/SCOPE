@@ -50,7 +50,7 @@
 
 .lens-tab-button:hover {
   background: rgba(106, 112, 128, 0.1);
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .lens-tab-button.active {
@@ -110,13 +110,13 @@
 }
 
 .lens-status-value {
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
 }
 
 .lens-status-item.seeing .lens-status-value {
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
 }
 
 .lens-quality-badge {
@@ -143,7 +143,7 @@
 
 .lens-quality-badge.moderate {
   background: rgba(181, 129, 15, 0.15);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(181, 129, 15, 0.3);
 }
 
@@ -183,7 +183,7 @@
 .lens-image-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .lens-image-fnumber {
@@ -282,7 +282,7 @@
 
 .lens-psf-metric-label {
   font-size: 11px;
-  color: var(--c-plum-light);
+  color: var(--c-plum);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: 500;
@@ -291,7 +291,7 @@
 .lens-psf-metric-value {
   font-size: 15px;
   font-weight: 700;
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-family: var(--font-mono);
 }
 
@@ -375,7 +375,7 @@
 .lens-metric-card-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .lens-metric-card-content {
@@ -399,7 +399,7 @@
 .lens-metric-value {
   font-size: 13px;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-family: var(--font-mono);
 }
 
@@ -429,7 +429,7 @@
 .lens-mtf-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .lens-mtf-description {
@@ -460,7 +460,7 @@
 .lens-assessment-text {
   font-size: 14px;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 /* ========================================

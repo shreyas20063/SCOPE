@@ -108,7 +108,7 @@
 }
 
 .aq-status-value {
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -122,7 +122,7 @@
 }
 
 .aq-status-value.highlight {
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
 }
 
 /* Badges */
@@ -142,7 +142,7 @@
 
 .aq-aliasing-badge.warning {
   background: rgba(181, 129, 15, 0.15);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(181, 129, 15, 0.3);
 }
 
@@ -199,7 +199,7 @@
 
 .aq-audio-btn.processed {
   background: rgba(181, 129, 15, 0.15);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(181, 129, 15, 0.3);
 }
 

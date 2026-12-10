@@ -55,7 +55,7 @@
   font-size: 14px;
   font-weight: 600;
   font-family: var(--font-mono);
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .conv-info-value.x {
@@ -160,7 +160,7 @@
 }
 
 .conv-formula {
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-size: 15px;
   font-family: var(--font-mono);
   font-weight: 500;

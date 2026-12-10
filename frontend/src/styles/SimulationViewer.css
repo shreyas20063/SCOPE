@@ -404,7 +404,7 @@
 .reset-button:hover {
   background: rgba(181, 129, 15, 0.15);
   border-color: rgba(181, 129, 15, 0.3);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
 }
 
 .reset-button.resetting svg {
@@ -831,7 +831,7 @@
 }
 
 .info-section-title svg {
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .block-diagram-container {
@@ -866,7 +866,7 @@
 }
 
 .system-info-section .info-section-title svg {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 /* Info Cards */
@@ -901,7 +901,7 @@
   font-size: 0.875rem;
   font-weight: 700;
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .info-card-label {
@@ -940,7 +940,7 @@
 
 .transfer-function-card .info-card-icon {
   background: rgba(29, 63, 110, 0.2);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
   font-style: italic;
 }
 
@@ -983,12 +983,12 @@
 }
 
 .tf-numerator {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-weight: 600;
 }
 
 .tf-denominator {
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .tf-line {
@@ -1023,7 +1023,7 @@
 /* Poles Card */
 .poles-card .info-card-icon {
   background: rgba(184, 55, 47, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   font-size: 1rem;
 }
 
@@ -1033,7 +1033,7 @@
 
 .poles-card.stable .info-card-badge {
   background: rgba(47, 122, 75, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .poles-card.oscillatory {
@@ -1042,7 +1042,7 @@
 
 .poles-card.oscillatory .info-card-badge {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 /* Steady State Card */
@@ -1052,11 +1052,11 @@
 
 .steady-state-card .info-card-icon {
   background: rgba(109, 74, 156, 0.15);
-  color: var(--c-plum-light);
+  color: var(--c-plum);
 }
 
 .steady-state-card .info-card-value {
-  color: var(--c-plum-light);
+  color: var(--c-plum);
 }
 
 /* Current Parameters Display */
@@ -1079,32 +1079,32 @@
   font-weight: 500;
   font-family: var(--font-mono);
   background: rgba(106, 112, 128, 0.1);
-  color: var(--rule-2);
+  color: var(--ink-2);
   border: 1px solid rgba(106, 112, 128, 0.15);
 }
 
 .param-chip.alpha {
   background: rgba(184, 55, 47, 0.1);
   border-color: rgba(184, 55, 47, 0.2);
-  color: var(--c-brick-pale);
+  color: var(--c-brick);
 }
 
 .param-chip.beta {
   background: rgba(29, 63, 110, 0.1);
   border-color: rgba(29, 63, 110, 0.2);
-  color: var(--c-steel-pale);
+  color: var(--c-steel);
 }
 
 .param-chip.gamma {
   background: rgba(47, 122, 75, 0.1);
   border-color: rgba(47, 122, 75, 0.2);
-  color: var(--c-forest-pale);
+  color: var(--c-forest);
 }
 
 .param-chip.p {
   background: rgba(207, 158, 58, 0.1);
   border-color: rgba(207, 158, 58, 0.2);
-  color: var(--c-ochre-pale);
+  color: var(--c-ochre-deep);
 }
 
 /* Light mode overrides for DC Motor panel */
@@ -1250,13 +1250,13 @@
 
 .second-order-info-panel .omega-card .info-card-icon {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .second-order-info-panel .omega-card .info-card-value {
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .second-order-info-panel .q-card {
@@ -1265,12 +1265,12 @@
 
 .second-order-info-panel .q-card .info-card-icon {
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
   font-weight: 700;
 }
 
 .second-order-info-panel .q-card .info-card-value {
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .second-order-info-panel .zeta-card {
@@ -1290,7 +1290,7 @@
 /* Damping type badges */
 .second-order-info-panel .info-card-badge.underdamped {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .second-order-info-panel .info-card-badge.critical {
@@ -1300,7 +1300,7 @@
 
 .second-order-info-panel .info-card-badge.overdamped {
   background: rgba(47, 122, 75, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .second-order-info-panel .bandwidth-card {
@@ -1309,12 +1309,12 @@
 
 .second-order-info-panel .bandwidth-card .info-card-icon {
   background: rgba(199, 123, 155, 0.15);
-  color: var(--c-berry-light);
+  color: var(--c-berry);
   font-size: 0.7rem;
 }
 
 .second-order-info-panel .bandwidth-card .info-card-value {
-  color: var(--c-berry-light);
+  color: var(--c-berry);
 }
 
 .second-order-info-panel .resonance-card {
@@ -1323,12 +1323,12 @@
 
 .second-order-info-panel .resonance-card .info-card-icon {
   background: rgba(92, 156, 114, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-size: 0.7rem;
 }
 
 .second-order-info-panel .resonance-card .info-card-value {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 /* Light mode for Second-Order panel */
@@ -1366,7 +1366,7 @@
 
 .feedback-system-info-panel .tf-card .info-card-icon {
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
   font-style: italic;
   font-weight: 600;
 }
@@ -1393,7 +1393,7 @@
 .feedback-system-info-panel .tf-formula {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: var(--rule-2);
+  color: var(--ink-2);
   background: rgba(14, 22, 38, 0.6);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -1406,14 +1406,14 @@
 
 .feedback-system-info-panel .ol-metrics-card .info-card-icon {
   background: rgba(210, 106, 98, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   font-size: 0.6875rem;
   font-weight: 700;
 }
 
 .feedback-system-info-panel .ol-metrics-card .info-card-icon.open-loop {
   background: rgba(210, 106, 98, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 /* Closed-Loop Metrics Card */
@@ -1453,12 +1453,12 @@
 
 .feedback-system-info-panel .metric-value {
   font-family: var(--font-mono);
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-weight: 500;
 }
 
 .feedback-system-info-panel .ol-metrics-card .metric-value {
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 .feedback-system-info-panel .cl-metrics-card .metric-value {
@@ -1472,11 +1472,11 @@
 
 .feedback-system-info-panel .speedup-card .info-card-icon {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .feedback-system-info-panel .speedup-card .info-card-value {
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .feedback-system-info-panel .speedup-card.highlight {
@@ -1485,7 +1485,7 @@
 }
 
 .feedback-system-info-panel .speedup-card.highlight .info-card-value {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -1498,13 +1498,13 @@
 .feedback-system-info-panel .param-chip.beta {
   background: rgba(210, 106, 98, 0.1);
   border-color: rgba(210, 106, 98, 0.3);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 .feedback-system-info-panel .param-chip.k0 {
   background: rgba(29, 63, 110, 0.1);
   border-color: rgba(29, 63, 110, 0.3);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .feedback-system-info-panel .param-chip.alpha {
@@ -1516,7 +1516,7 @@
 .feedback-system-info-panel .param-chip.input {
   background: rgba(207, 158, 58, 0.1);
   border-color: rgba(207, 158, 58, 0.3);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 /* Light mode for Feedback System panel */
@@ -1591,13 +1591,13 @@
 
 .status-chip.stable {
   background: rgba(92, 156, 114, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   border: 1px solid rgba(92, 156, 114, 0.3);
 }
 
 .status-chip.unstable {
   background: rgba(210, 106, 98, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   border: 1px solid rgba(210, 106, 98, 0.3);
 }
 
@@ -1616,13 +1616,13 @@
 .stability-banner.stable {
   background: linear-gradient(135deg, rgba(92, 156, 114, 0.15), rgba(47, 122, 75, 0.1));
   border: 1px solid rgba(92, 156, 114, 0.3);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .stability-banner.unstable {
   background: linear-gradient(135deg, rgba(210, 106, 98, 0.15), rgba(184, 55, 47, 0.1));
   border: 1px solid rgba(210, 106, 98, 0.3);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   animation: pulse-warning 2s ease-in-out infinite;
 }
 
@@ -1698,13 +1698,13 @@
 
 .furuta-pendulum-info-panel .torque-card .info-card-icon {
   background: rgba(199, 123, 155, 0.15);
-  color: var(--c-berry-light);
+  color: var(--c-berry);
   font-weight: 700;
   font-style: italic;
 }
 
 .furuta-pendulum-info-panel .torque-card .info-card-value {
-  color: var(--c-berry-light);
+  color: var(--c-berry);
 }
 
 .furuta-pendulum-info-panel .torque-card.zero .info-card-value {
@@ -1718,13 +1718,13 @@
 
 .furuta-pendulum-info-panel .height-card .info-card-icon {
   background: rgba(92, 156, 114, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-weight: 700;
   font-style: italic;
 }
 
 .furuta-pendulum-info-panel .height-card .info-card-value {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 /* PID Gains Display */
@@ -1750,13 +1750,13 @@
 .pid-chip.kp {
   background: rgba(29, 63, 110, 0.1);
   border-color: rgba(29, 63, 110, 0.25);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .pid-chip.kd {
   background: rgba(207, 158, 58, 0.1);
   border-color: rgba(207, 158, 58, 0.25);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .pid-chip.ki {
@@ -1787,7 +1787,7 @@
 }
 
 .prop-chip.mass {
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 .prop-chip.length {
@@ -1921,13 +1921,13 @@
 .status-badge.stable {
   background: rgba(92, 156, 114, 0.2);
   border: 1px solid rgba(92, 156, 114, 0.4);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .status-badge.unstable {
   background: rgba(210, 106, 98, 0.2);
   border: 1px solid rgba(210, 106, 98, 0.4);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   animation: pulse-badge 1.5s ease-in-out infinite;
 }
 
@@ -2048,7 +2048,7 @@
 .control-btn.play-btn.playing {
   background: linear-gradient(135deg, rgba(207, 158, 58, 0.2), rgba(207, 158, 58, 0.1));
   border-color: rgba(207, 158, 58, 0.3);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .control-btn.play-btn.playing:hover {
@@ -2065,7 +2065,7 @@
 .control-btn.reset-btn:hover {
   background: rgba(106, 112, 128, 0.2);
   border-color: rgba(106, 112, 128, 0.3);
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 /* Time Display */
@@ -2116,7 +2116,7 @@
   border-radius: var(--radius-sm, 4px);
   border: 1px solid rgba(106, 112, 128, 0.2);
   background: rgba(14, 22, 38, 0.6);
-  color: var(--rule-2);
+  color: var(--ink-2);
   font-size: 0.8125rem;
   font-family: var(--font-mono);
   cursor: pointer;
@@ -2302,12 +2302,12 @@
 
 .fourier-phase-mag-info-panel .source2-card .info-card-icon {
   background: rgba(210, 106, 98, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   font-weight: 700;
 }
 
 .fourier-phase-mag-info-panel .source2-card .info-card-value {
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 /* Metrics Cards */
@@ -2326,7 +2326,7 @@
 
 .fourier-phase-mag-info-panel .metrics2-card .info-card-icon {
   background: rgba(210, 106, 98, 0.1);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 /* Metrics Grid */
@@ -2364,11 +2364,11 @@
 }
 
 .fourier-phase-mag-info-panel .metric-value.ssim {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .fourier-phase-mag-info-panel .metric-value.snr {
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 /* Hybrid Metrics Card */
@@ -2379,7 +2379,7 @@
 
 .fourier-phase-mag-info-panel .hybrid-metrics-card .info-card-icon {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .fourier-phase-mag-info-panel .hybrid-metrics-row {
@@ -2397,7 +2397,7 @@
 .fourier-phase-mag-info-panel .hybrid-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--rule-2);
+  color: var(--ink-2);
   background: rgba(106, 112, 128, 0.1);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -2413,11 +2413,11 @@
 }
 
 .fourier-phase-mag-info-panel .hybrid-corr1 {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
 }
 
 .fourier-phase-mag-info-panel .hybrid-corr2 {
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 /* Insight Banner */
@@ -2439,7 +2439,7 @@
 
 .fourier-phase-mag-info-panel .insight-text {
   font-size: 0.8125rem;
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   line-height: 1.5;
   font-weight: 500;
 }
@@ -2520,7 +2520,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .convolution-info-panel .info-section-title svg {
@@ -2540,13 +2540,13 @@
 
 .convolution-info-panel .mode-chip.continuous {
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
   border: 1px solid rgba(29, 63, 110, 0.3);
 }
 
 .convolution-info-panel .mode-chip.discrete {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(207, 158, 58, 0.3);
 }
 
@@ -2586,7 +2586,7 @@
 
 .convolution-info-panel .info-card-icon.result-y {
   background: rgba(92, 156, 114, 0.15);
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   padding: 0.25rem 0.5rem;
@@ -2597,7 +2597,7 @@
 .convolution-info-panel .signal-expression {
   font-family: var(--font-mono);
   font-size: 0.9375rem;
-  color: var(--rule-2);
+  color: var(--ink-2);
   padding: 0.25rem 0;
 }
 
@@ -2617,11 +2617,11 @@
   flex-wrap: wrap;
   font-family: var(--font-mono);
   font-size: 1rem;
-  color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 .convolution-formula-display .formula-lhs {
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   font-weight: 600;
 }
 
@@ -2666,7 +2666,7 @@
 .convolution-formula-display .formula-result {
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--c-forest-light);
+  color: var(--c-forest);
   padding: 0.25rem 0.625rem;
   background: rgba(92, 156, 114, 0.1);
   border-radius: 6px;
@@ -2796,7 +2796,7 @@
 
 .amplifier-info-panel .mode-chip.simple {
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .amplifier-info-panel .mode-chip.feedback {
@@ -2806,7 +2806,7 @@
 
 .amplifier-info-panel .mode-chip.crossover {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .amplifier-info-panel .mode-chip.compensated {
@@ -2870,13 +2870,13 @@
 
 .amplifier-info-panel .k-param-card .info-card-icon.param-k {
   background: rgba(29, 63, 110, 0.15);
-  color: var(--c-steel-light);
+  color: var(--c-steel);
   font-weight: 700;
   font-style: italic;
 }
 
 .amplifier-info-panel .k-param-card .info-card-value {
-  color: var(--c-steel-light);
+  color: var(--c-steel);
 }
 
 .amplifier-info-panel .f0-param-card {
@@ -2900,13 +2900,13 @@
 
 .amplifier-info-panel .beta-param-card .info-card-icon.param-beta {
   background: rgba(207, 158, 58, 0.15);
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
   font-weight: 700;
   font-style: italic;
 }
 
 .amplifier-info-panel .beta-param-card .info-card-value {
-  color: var(--c-ochre-light);
+  color: var(--c-ochre-deep);
 }
 
 .amplifier-info-panel .vt-param-card {
@@ -2915,13 +2915,13 @@
 
 .amplifier-info-panel .vt-param-card .info-card-icon.param-vt {
   background: rgba(184, 55, 47, 0.15);
-  color: var(--c-brick-light);
+  color: var(--c-brick);
   font-weight: 600;
   font-size: 0.75rem;
 }
 
 .amplifier-info-panel .vt-param-card .info-card-value {
-  color: var(--c-brick-light);
+  color: var(--c-brick);
 }
 
 /* Input source chip */
@@ -3239,3 +3239,94 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* ==========================================================================
+   Textbook theme: shared analysis panels (info cards, chips, diagram panels)
+   Used by several sims' inline info panels. Later in the file + attribute
+   selector = wins over the legacy dark / light-mode card styles above.
+   ========================================================================== */
+
+[data-theme] .block-diagram-section,
+[data-theme] .system-info-section,
+[data-theme] .amplifier-info-panel .info-card,
+[data-theme] .info-panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-theme] .info-section-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+[data-theme] .info-section-title svg { color: var(--ink-3); }
+
+[data-theme] .info-card {
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: 0;
+}
+
+[data-theme] .info-card:hover {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+[data-theme] .info-card-icon {
+  border-radius: 0;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+[data-theme] .info-card-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+
+[data-theme] .info-card-value {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+[data-theme] .info-card-subtext {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+[data-theme] .mode-chip,
+[data-theme] .param-chip,
+[data-theme] .amplifier-info-panel .mode-chip {
+  border-radius: 1px;
+  background: var(--paper);
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+/* Diagram images drawn on white: multiply makes the white take the paper colour */
+[data-theme] .block-diagram-image,
+[data-theme] .amplifier-circuit-diagram img {
+  mix-blend-mode: multiply;
+}
+
+[data-theme] .amplifier-info-panel .amplifier-circuit-diagram {
+  background: var(--paper);
+}
+

@@ -69,7 +69,7 @@
 
 .fc-status-badge.marginal {
   background: rgba(181, 129, 15, 0.15);
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   border: 1px solid rgba(181, 129, 15, 0.3);
 }
 

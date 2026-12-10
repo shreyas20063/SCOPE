@@ -192,7 +192,7 @@
 }
 
 .ef-verdict.at-pole .ef-verdict-icon {
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   background: rgba(181, 129, 15, 0.15);
 }
 

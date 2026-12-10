@@ -1584,7 +1584,7 @@
 
 .bd-tf-dialog-hint {
   font-size: 11px;
-  color: var(--c-ochre);
+  color: var(--c-ochre-deep);
   margin-top: 6px;
   padding: 4px 8px;
   background: rgba(181, 129, 15, 0.1);
