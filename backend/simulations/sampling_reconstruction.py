@@ -97,6 +97,7 @@ class SamplingReconstructionSimulator(BaseSimulator):
         self._max_signal_freq: float = 0.0
         self._num_samples: int = 0
         self._is_above_nyquist: bool = False
+        self._is_critical: bool = False
         # Spectrum data
         self._freq_display: Optional[np.ndarray] = None
         self._mag_original: Optional[np.ndarray] = None
@@ -139,7 +140,9 @@ class SamplingReconstructionSimulator(BaseSimulator):
                     "max_signal_frequency": round(fmax, 2),
                     "num_samples": self._num_samples,
                     "is_above_nyquist": self._is_above_nyquist,
-                    "status": "FAITHFUL" if self._is_above_nyquist else "ALIASING",
+                    "is_critical": self._is_critical,
+                    "status": ("FAITHFUL" if self._is_above_nyquist
+                               else "CRITICAL" if self._is_critical else "ALIASING"),
                     "nyquist_ratio": round(ratio, 2),
                     "margin_hz": round(nyquist - fmax, 2),
                 },
@@ -349,7 +352,12 @@ class SamplingReconstructionSimulator(BaseSimulator):
         # 5. Nyquist metrics
         self._nyquist_freq = fs / 2.0
         self._max_signal_freq = self._get_max_frequency(signal_type, f0)
-        self._is_above_nyquist = fs >= 2.0 * self._max_signal_freq
+        # The sampling theorem needs fs > 2 fmax strictly: at fs = 2 fmax a sine
+        # can be sampled at its zero crossings (f0 = 10 Hz, fs = 20 Hz gives all
+        # zeros), which the >= test called "safe" (BUG-204).
+        margin = fs / 2.0 - self._max_signal_freq
+        self._is_critical = abs(margin) < 1e-9
+        self._is_above_nyquist = margin > 1e-9
 
         # 6. Frequency spectrum
         self._compute_spectrum()

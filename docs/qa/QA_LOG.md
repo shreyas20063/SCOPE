@@ -444,6 +444,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** partial sums from the exact terms, clipped only for display. Browser: 1, −1, 3, −5, 11, −21, 43, −85, 100 (clip). Tests: `backend/tests/test_feedback_convergence_partial_sums.py` (closed form, 10 gains; −2 and −1.3 fail on the old code).
 - **Benchmarks:** none use feedback_convergence.
 
+### BUG-204 · `sampling_reconstruction` · fs = 2·fmax reported "SAFE" while the samples were all zero
+
+- **Severity:** wrong maths (verdict)
+- **Steps:** Signal Preset *sine*, Primary Frequency 10 Hz, Sampling Frequency 20 Hz.
+- **Expected:** the sampling theorem needs fs > 2·fmax; at fs = 2·fmax a sine can be sampled at its zero crossings.
+- **Actual:** "SAFE: 0.0 Hz margin above Nyquist" and "fs/2 > fmax (safe)" (they are equal) while all 41 samples were ~1e-14 and the sinc reconstruction rated "Poor": the test was fs ≥ 2·fmax.
+- **Fix:** strict fs > 2·fmax; a separate critical state at fs = 2·fmax (`is_critical`, status "CRITICAL"): gauge "CRITICAL: fs = 2·fmax exactly; samples can miss the signal (needs fs > 2·fmax)", card "fs/2 = fmax (critical)" in deep ochre. Tests: `backend/tests/test_sampling_nyquist_boundary.py` (4 / 4 fail on the old code).
+- **Benchmarks:** none use sampling_reconstruction.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

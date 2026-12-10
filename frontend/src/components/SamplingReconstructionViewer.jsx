@@ -54,6 +54,7 @@ function NyquistGauge({ samplingInfo, theme }) {
     nyquist_frequency: nyquist,
     max_signal_frequency: fmax,
     is_above_nyquist: isSafe,
+    is_critical: isCritical,
     margin_hz: margin,
   } = samplingInfo;
 
@@ -71,11 +72,13 @@ function NyquistGauge({ samplingInfo, theme }) {
   // If fmax and nyquist markers are too close, stagger labels
   const tooClose = Math.abs(fmaxX - nyquistX) < 55;
 
-  const statusColor = isSafe ? '#2f7a4b' : '#b8372f';
+  const statusColor = isSafe ? '#2f7a4b' : isCritical ? '#a06f0c' : '#b8372f';
   const absMargin = Math.abs(margin ?? 0).toFixed(1);
   const statusText = isSafe
     ? `SAFE: ${absMargin} Hz margin above Nyquist`
-    : `ALIASING: fmax exceeds fs/2 by ${absMargin} Hz`;
+    : isCritical
+      ? 'CRITICAL: fs = 2·fmax exactly; samples can miss the signal (needs fs > 2·fmax)'
+      : `ALIASING: fmax exceeds fs/2 by ${absMargin} Hz`;
 
   return (
     <div className="sr-nyquist-gauge">
@@ -185,9 +188,10 @@ function SamplingInfoCards({ samplingInfo }) {
     nyquist_ratio: ratio,
     num_samples,
     is_above_nyquist: isSafe,
+    is_critical: isCritical,
   } = samplingInfo;
 
-  const ratioColor = isSafe ? '#2f7a4b' : '#b8372f';
+  const ratioColor = isSafe ? '#2f7a4b' : isCritical ? '#a06f0c' : '#b8372f';
   const ratioText = ratio >= 10 ? `${ratio.toFixed(0)}x` : `${ratio.toFixed(1)}x`;
 
   return (
@@ -216,7 +220,7 @@ function SamplingInfoCards({ samplingInfo }) {
         <span className="sr-card-label">Nyquist Ratio</span>
         <span className="sr-card-value" style={{ color: ratioColor }}>{ratioText}</span>
         <span className="sr-card-note">
-          {isSafe ? 'fs/2 > fmax (safe)' : 'fs/2 < fmax (aliased!)'}
+          {isSafe ? 'fs/2 > fmax (safe)' : isCritical ? 'fs/2 = fmax (critical)' : 'fs/2 < fmax (aliased!)'}
         </span>
       </div>
     </div>
