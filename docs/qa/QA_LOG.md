@@ -1140,6 +1140,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the slider is shown and nothing changes — the custom plant is built from its coefficients only.
 - **Fix:** Plant Gain K shown for the five preset plants only (the custom numerator already carries any gain). Test added to `backend/tests/test_lead_lag_margins.py`.
 
+### BUG-294 · `steady_state_error` · Non-unity feedback: plotted error contradicted the reported e_ss
+
+- **Severity:** wrong maths (inconsistent definitions)
+- **Steps:** Plant Type-1 standard (10/(s(s+5))), Feedback Path Custom H = 2, Input Step.
+- **Expected:** one error definition throughout. The panel uses E(s) = R − HY = R/(1+GH) (error constants of L = GH): e_ss = 0.
+- **Actual:** the panel said e_ss = 0 (and the plot annotated "e(t) → 0") while the plotted curve was r − y, which settles at 0.50 (y → T(0) = 1/2).
+- **Fix:** for non-unity H the error plot simulates the actuating error through E/R = D_G·D_H/(D_G·D_H + N_G·N_H) and is labelled "Actuating error r − h∗y"; unity feedback keeps e = r − y (identical signal). H = 2: step → 0, ramp → 0.2499 (panel 0.25). Test `backend/tests/test_sse_nonunity_error.py` (fails on the old code). Benchmarks CS05/CS06 unchanged.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

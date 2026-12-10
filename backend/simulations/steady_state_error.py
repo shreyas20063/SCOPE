@@ -515,8 +515,15 @@ class SteadyStateErrorSimulator(BaseSimulator):
     @staticmethod
     def _simulate(num_cl: np.ndarray, den_cl: np.ndarray,
                   input_type: str, A: float, t_end: float,
-                  is_stable: bool) -> Dict[str, Any]:
-        """Simulate closed-loop time response."""
+                  is_stable: bool, err_tf: Optional[Tuple[np.ndarray, np.ndarray]] = None
+                  ) -> Dict[str, Any]:
+        """Simulate closed-loop time response.
+
+        ``err_tf`` = E(s)/R(s) = 1/(1+GH) for non-unity feedback: the error
+        shown is then the actuating error r − (h∗y), the E(s) the error
+        constants and the FVT panel use. Plotting r − y there contradicted
+        them (H = 2 on a Type-1 loop: panel "e_ss = 0", curve → 0.5; BUG-294).
+        """
         n_pts = 500
         t = np.linspace(0, t_end, n_pts)
         diverged = False
@@ -539,7 +546,11 @@ class SteadyStateErrorSimulator(BaseSimulator):
             if np.any(np.abs(y) > 1e4):
                 diverged = True
                 y = np.clip(y, -1e4, 1e4)
-            e = r - y
+            if err_tf is not None:
+                _, e, _ = signal.lsim(signal.TransferFunction(*err_tf), U=r, T=t)
+                e = np.clip(e, -1e4, 1e4)
+            else:
+                e = r - y
         except Exception:
             y = np.zeros_like(t)
             r = np.full_like(t, A) if input_type == "step" else (
@@ -843,6 +854,8 @@ class SteadyStateErrorSimulator(BaseSimulator):
         """Plot 2: Error signal(s)."""
         data: List[Dict] = []
         annotations: List[Dict] = []
+        unity = str(self.parameters.get("feedback_type", "unity")) == "unity"
+        e_name = "Error e(t)" if unity else "Actuating error r \u2212 h\u2217y"
 
         if input_type == "all":
             colors = {"step": "#3b82f6", "ramp": "#ef4444", "parabolic": "#10b981"}
@@ -859,7 +872,7 @@ class SteadyStateErrorSimulator(BaseSimulator):
             sim = sims[input_type]
             t = sim["t"].tolist()
             data.append({"x": t, "y": sim["e"].tolist(), "type": "scatter",
-                         "mode": "lines", "name": "Error e(t)",
+                         "mode": "lines", "name": e_name,
                          "line": {"color": "#f59e0b", "width": 2}})
             ess = ss_errors.get(input_type, 0)
             if 0 < ess < float("inf") and is_stable:
@@ -1145,6 +1158,8 @@ class SteadyStateErrorSimulator(BaseSimulator):
 
         # CL TF for time simulation
         cl_num, cl_den = self._cl_tf(g_num, g_den, h_num, h_den)
+        # Actuating-error TF E/R = 1/(1+GH) when H ≠ 1 (BUG-294)
+        err_tf = None if is_unity else (np.polymul(g_den, h_den), cl_den)
 
         # Time simulation
         t_end = self._estimate_t_end(cl_poles, is_stable)
@@ -1152,9 +1167,9 @@ class SteadyStateErrorSimulator(BaseSimulator):
         if input_type == "all":
             sims = {}
             for it in ["step", "ramp", "parabolic"]:
-                sims[it] = self._simulate(cl_num, cl_den, it, A, t_end, is_stable)
+                sims[it] = self._simulate(cl_num, cl_den, it, A, t_end, is_stable, err_tf)
         else:
-            sim = self._simulate(cl_num, cl_den, input_type, A, t_end, is_stable)
+            sim = self._simulate(cl_num, cl_den, input_type, A, t_end, is_stable, err_tf)
             sims = {input_type: sim}
 
         # Performance metrics (from step response)
