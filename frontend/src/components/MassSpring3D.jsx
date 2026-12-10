@@ -15,7 +15,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -48,45 +47,38 @@ function MassSpring3D({ visualization2D, systemInfo }) {
   useEffect(() => { playingRef.current = isPlaying; }, [isPlaying]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
 
-  // Subdued color palette
+  // Textbook palette, matching the k / b / m labels: navy spring, plum
+  // damper, tangerine mass, slate structure, all on one paper sheet.
   const COLORS = useMemo(() => ({
-    // Spring - blue
-    spring: 0x3b82f6,
-    springEmissive: 0x2563eb,
+    spring: 0x1d3f6e,          // Navy (accent-2), like the "k" label
+    springEmissive: 0x000000,
 
-    // Damper - purple
-    damper: 0xa855f7,
-    damperEmissive: 0x7c3aed,
-    damperPiston: 0xc0c0c0,
+    damper: 0x6d4a9c,          // Plum, like the "b" label
+    damperEmissive: 0x000000,
+    damperPiston: 0x3a4252,    // Ink-2 (slate)
 
-    // Mass - softer orange
-    mass: 0xf97316,
-    massEmissive: 0xea580c,
-    massGlow: 0xfb923c,
-    massHighEnergy: 0xef4444,
-    massLowEnergy: 0x10b981,
+    mass: 0xdc6a2a,            // Tangerine (textbook accent)
+    massEmissive: 0x000000,
+    massGlow: 0xe08a52,
+    massEdge: 0x0e1626,        // Ink
+    massHighEnergy: 0xb8372f,  // Brick
+    massLowEnergy: 0x2f7a4b,   // Forest
 
-    // Ceiling - chrome metallic
-    ceiling: 0xc0c0c0,
-    ceilingAccent: 0x94a3b8,
+    ceiling: 0x9aa0ad,         // Ink-4 steel: the mount recedes behind the spring
+    ceilingAccent: 0x6a7080,   // Ink-3
+    hatch: 0x6a7080,           // Ink-3
 
-    // Mounting - bright white/silver
-    mount: 0xffffff,
-    mountMetal: 0xe0e0e0,
+    mount: 0x0e1626,           // Ink
+    mountMetal: 0x3a4252,      // Ink-2
 
-    // Trail - gradient
-    trailStart: 0x3b82f6,
-    trailMid: 0x8b5cf6,
-    trailEnd: 0xf97316,
+    trailStart: 0x1d3f6e,
+    trailMid: 0x6d4a9c,
+    trailEnd: 0xdc6a2a,
 
-    // Environment
-    ground: 0x080e1a,
-    groundAccent: 0x1a2744,
-    gridMain: 0x334155,
-    gridSecondary: 0x2a3f5f,
-
-    // Background — deep dark
-    background: 0x060c18,
+    ground: 0xebe5d2,          // Paper floor; background and fog use the same colour
+    gridMain: 0x9aa0ad,
+    gridSecondary: 0xc8ccd6,
+    reference: 0x6a7080,       // Ink-3: equilibrium line
   }), []);
 
   // 3D coordinate mapping (compact scale)
@@ -123,7 +115,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     points.push(new THREE.Vector3(0, bottomY, 0));
 
     const curve = new THREE.CatmullRomCurve3(points, false);
-    return new THREE.TubeGeometry(curve, totalPts + 10, 0.005, 8, false);
+    return new THREE.TubeGeometry(curve, totalPts + 10, 0.008, 10, false);
   }, []);
 
   // --- Scene setup ---
@@ -134,8 +126,8 @@ function MassSpring3D({ visualization2D, systemInfo }) {
 
     // Scene with fog
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(COLORS.background);
-    scene.fog = new THREE.Fog(COLORS.background, 5, 12);
+    scene.background = new THREE.Color(COLORS.ground);
+    scene.fog = new THREE.Fog(COLORS.ground, 5, 12);
     sceneRef.current = scene;
 
     // Camera — pulled back so the system looks compact
@@ -154,19 +146,17 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    // No tone mapping: ACES filmic bleaches paper and printed inks.
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Post-processing: bloom
+    // No bloom: on a paper background (luminance ~0.94, above the 0.85
+    // threshold) it washed the whole frame. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height), 0.2, 0.3, 0.85
-    );
-    composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composerRef.current = composer;
 
@@ -240,7 +230,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const obj = objectsRef.current;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    scene.add(new THREE.HemisphereLight(0xb0d0ff, 0x404040, 0.25));
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xddd5b8, 0.35));
 
     const key = new THREE.DirectionalLight(0xffffff, 1.0);
     key.position.set(3, 6, 4);
@@ -267,18 +257,24 @@ function MassSpring3D({ visualization2D, systemInfo }) {
   const FLOOR_Y = -0.35;
 
   const setupEnvironment = (scene) => {
-    // Ground disc
-    const groundGeo = new THREE.CircleGeometry(2.0, 64);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: COLORS.ground,
-      roughness: 0.85,
-      metalness: 0.15,
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    // One continuous sheet: the floor is unlit and exactly the background
+    // colour, so there is no horizon; a shadow catcher keeps contact shadows.
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(40, 64),
+      new THREE.MeshBasicMaterial({ color: COLORS.ground })
+    );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = FLOOR_Y;
-    ground.receiveShadow = true;
+    ground.position.y = FLOOR_Y - 0.001;
     scene.add(ground);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.CircleGeometry(2.0, 64),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = FLOOR_Y;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
 
     // Radial grid lines
     const gridGroup = new THREE.Group();
@@ -296,7 +292,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
       const mat = new THREE.LineBasicMaterial({
         color: idx === 0 ? COLORS.gridMain : COLORS.gridSecondary,
         transparent: true,
-        opacity: idx === 0 ? 0.35 : 0.15,
+        opacity: idx === 0 ? 0.5 : 0.25,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     });
@@ -312,7 +308,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
       const mat = new THREE.LineBasicMaterial({
         color: COLORS.gridSecondary,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.2,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -324,7 +320,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const glowRingMat = new THREE.MeshBasicMaterial({
       color: COLORS.gridMain,
       transparent: true,
-      opacity: 0.05,
+      opacity: 0.15,
     });
     const glowRing = new THREE.Mesh(glowRingGeo, glowRingMat);
     glowRing.rotation.x = Math.PI / 2;
@@ -341,8 +337,8 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const ceilGeo = new THREE.BoxGeometry(0.36, 0.028, 0.2);
     const ceilMat = new THREE.MeshStandardMaterial({
       color: COLORS.ceiling,
-      roughness: 0.15,
-      metalness: 0.95,
+      roughness: 0.5,
+      metalness: 0.15,
     });
     const ceiling = new THREE.Mesh(ceilGeo, ceilMat);
     ceiling.position.y = CEILING_REST_Y;
@@ -353,11 +349,11 @@ function MassSpring3D({ visualization2D, systemInfo }) {
 
     // Support rod going UP from ceiling — long enough to vanish into fog
     const supportRodLen = 2.5;
-    const supportRodGeo = new THREE.CylinderGeometry(0.008, 0.008, supportRodLen, 12);
+    const supportRodGeo = new THREE.CylinderGeometry(0.012, 0.012, supportRodLen, 16);
     const supportRodMat = new THREE.MeshStandardMaterial({
       color: COLORS.ceiling,
-      roughness: 0.15,
-      metalness: 0.95,
+      roughness: 0.5,
+      metalness: 0.15,
     });
     const supportRod = new THREE.Mesh(supportRodGeo, supportRodMat);
     supportRod.position.y = 0.014 + supportRodLen / 2;
@@ -387,9 +383,9 @@ function MassSpring3D({ visualization2D, systemInfo }) {
       ];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: 0x666666,
+        color: COLORS.hatch,
         transparent: true,
-        opacity: 0.3,
+        opacity: 0.5,
       });
       hatchGroup.add(new THREE.Line(geo, mat));
     }
@@ -407,11 +403,11 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     // ═══════════════════════════════════
     // MOUNTING BRACKETS — chrome pivots
     // ═══════════════════════════════════
-    const mountGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.02, 12);
+    const mountGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.02, 16);
     const mountMat = new THREE.MeshStandardMaterial({
       color: COLORS.mount,
-      roughness: 0.05,
-      metalness: 1.0,
+      roughness: 0.4,
+      metalness: 0.2,
     });
 
     // Spring mount
@@ -451,15 +447,15 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const springMat = new THREE.MeshStandardMaterial({
       color: COLORS.spring,
       emissive: COLORS.springEmissive,
-      emissiveIntensity: 0.2,
-      roughness: 0.12,
-      metalness: 0.6,
+      emissiveIntensity: 0,
+      roughness: 0.45,
+      metalness: 0.1,
     });
     const springGeo = createSpringGeometry(
       CEILING_REST_Y - 0.04,
       MASS_REST_Y + 0.06,
       10,
-      0.035,
+      0.04,
     );
     const spring = new THREE.Mesh(springGeo, springMat);
     spring.position.x = -0.07;
@@ -479,6 +475,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     });
     const springGlow = new THREE.Mesh(springGlowGeo, springGlowMat);
     springGlow.position.set(-0.07, (CEILING_REST_Y + MASS_REST_Y) / 2, 0);
+    springGlow.visible = false;  // a halo on dark; reads as a smudge on paper
     obj.springGlow = springGlow;
     scene.add(springGlow);
 
@@ -491,11 +488,11 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     obj.damperGroup = damperGroup;
 
     // Piston rod (top)
-    const pistonRodGeo = new THREE.CylinderGeometry(0.004, 0.004, 0.2, 12);
+    const pistonRodGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.2, 16);
     const pistonRodMat = new THREE.MeshStandardMaterial({
       color: COLORS.damperPiston,
-      roughness: 0.1,
-      metalness: 0.95,
+      roughness: 0.45,
+      metalness: 0.15,
     });
     const pistonRod = new THREE.Mesh(pistonRodGeo, pistonRodMat);
     pistonRod.position.y = CEILING_REST_Y - 0.2;
@@ -504,11 +501,11 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     obj.pistonRod = pistonRod;
 
     // Piston head disc
-    const pistonHeadGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.005, 20);
+    const pistonHeadGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.006, 24);
     const pistonHeadMat = new THREE.MeshStandardMaterial({
       color: COLORS.damperPiston,
-      roughness: 0.1,
-      metalness: 0.95,
+      roughness: 0.45,
+      metalness: 0.15,
     });
     const pistonHead = new THREE.Mesh(pistonHeadGeo, pistonHeadMat);
     pistonHead.position.y = CEILING_REST_Y - 0.35;
@@ -517,15 +514,15 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     obj.pistonHead = pistonHead;
 
     // Cylinder body - hot magenta with glow
-    const cylGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.16, 20, 1, true);
+    const cylGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.16, 28, 1, true);
     const cylMat = new THREE.MeshStandardMaterial({
       color: COLORS.damper,
       emissive: COLORS.damperEmissive,
-      emissiveIntensity: 0.15,
-      roughness: 0.2,
-      metalness: 0.6,
+      emissiveIntensity: 0,
+      roughness: 0.45,
+      metalness: 0.1,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.88,
       side: THREE.DoubleSide,
     });
     const cylinder = new THREE.Mesh(cylGeo, cylMat);
@@ -535,7 +532,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     obj.damperCylMat = cylMat;
 
     // Cylinder glow rings - top & bottom
-    const cylRingGeo = new THREE.TorusGeometry(0.026, 0.002, 12, 32);
+    const cylRingGeo = new THREE.TorusGeometry(0.033, 0.003, 12, 40);
     const cylRingMat = new THREE.MeshBasicMaterial({
       color: COLORS.damper,
       transparent: true,
@@ -554,7 +551,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     obj.damperBotRing = botRing;
 
     // Bottom rod (from cylinder to mass)
-    const bottomRodGeo = new THREE.CylinderGeometry(0.004, 0.004, 0.18, 12);
+    const bottomRodGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.18, 16);
     const bottomRod = new THREE.Mesh(bottomRodGeo, pistonRodMat.clone());
     bottomRod.position.y = MASS_REST_Y + 0.2;
     bottomRod.castShadow = true;
@@ -568,9 +565,9 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const massMat = new THREE.MeshStandardMaterial({
       color: COLORS.mass,
       emissive: COLORS.massEmissive,
-      emissiveIntensity: 0.2,
-      roughness: 0.08,
-      metalness: 0.5,
+      emissiveIntensity: 0,
+      roughness: 0.45,
+      metalness: 0.08,
     });
     const mass = new THREE.Mesh(massGeo, massMat);
     mass.position.y = MASS_REST_Y;
@@ -583,7 +580,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     // Mass wireframe edges
     const massEdgeGeo = new THREE.EdgesGeometry(massGeo);
     const massEdgeMat = new THREE.LineBasicMaterial({
-      color: COLORS.massGlow,
+      color: COLORS.massEdge,
       transparent: true,
       opacity: 0.35,
     });
@@ -633,11 +630,11 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     // Mass connection bars (spring and damper to mass top)
     const barMat = new THREE.MeshStandardMaterial({
       color: COLORS.mountMetal,
-      roughness: 0.2,
-      metalness: 0.9,
+      roughness: 0.45,
+      metalness: 0.15,
     });
     // left bar (spring side)
-    const leftBarGeo = new THREE.CylinderGeometry(0.003, 0.003, 0.08, 8);
+    const leftBarGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.08, 12);
     const leftBar = new THREE.Mesh(leftBarGeo, barMat);
     leftBar.rotation.z = Math.PI / 2;
     leftBar.position.set(-0.03, 0.035, 0);
@@ -650,7 +647,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     mass.add(rightBar);
 
     // Connection point glow dots on mass top
-    const dotGeo = new THREE.SphereGeometry(0.006, 12, 12);
+    const dotGeo = new THREE.SphereGeometry(0.009, 14, 14);
     const dotMatCyan = new THREE.MeshBasicMaterial({
       color: COLORS.spring,
       transparent: true,
@@ -680,9 +677,9 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     ];
     const refGeo = new THREE.BufferGeometry().setFromPoints(refPts);
     const refMat = new THREE.LineDashedMaterial({
-      color: 0x94a3b8,
+      color: COLORS.reference,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.55,
       dashSize: 0.02,
       gapSize: 0.02,
     });
@@ -873,7 +870,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     const springBottomY = massY + 0.04;
     if (springTopY - springBottomY > 0.05 && obj.spring) {
       obj.spring.geometry.dispose();
-      obj.spring.geometry = createSpringGeometry(springTopY, springBottomY, 10, 0.035);
+      obj.spring.geometry = createSpringGeometry(springTopY, springBottomY, 10, 0.04);
     }
 
     // Spring ambient glow
