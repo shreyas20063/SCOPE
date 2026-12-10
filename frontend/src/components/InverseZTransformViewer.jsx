@@ -44,7 +44,7 @@ function fmtComplex(real, imag) {
 
 // ── SystemInfoBadge ──────────────────────────────────────────────────────────
 
-function SystemInfoBadge({ systemInfo }) {
+function SystemInfoBadge({ systemInfo, hideResidues }) {
   if (!systemInfo) return null;
 
   const { poles, zeros, residues, is_stable, roc_regions } = systemInfo;
@@ -100,7 +100,10 @@ function SystemInfoBadge({ systemInfo }) {
         <div className="izt-badge-row">
           <span className="izt-badge-label">Residues</span>
           <span className="izt-badge-value">
-            {residues.map((r, i) => `R${i + 1}=${fmtComplex(r.real, r.imag)}`).join(', ')}
+            {/* The quiz asks for exactly these values (BUG-236) */}
+            {hideResidues
+              ? 'hidden until answers are checked'
+              : residues.map((r, i) => `R${i + 1}=${fmtComplex(r.real, r.imag)}`).join(', ')}
           </span>
         </div>
       )}
@@ -499,7 +502,7 @@ export default function InverseZTransformViewer({
   return (
     <div className="izt-viewer" data-theme={theme}>
       {/* System Info */}
-      <SystemInfoBadge systemInfo={systemInfo} />
+      <SystemInfoBadge systemInfo={systemInfo} hideResidues={!!quiz && !quiz.checked} />
 
       {/* Method Tabs */}
       <MethodTabs activeMethod={activeMethod} onMethodChange={onParamChange} />

@@ -694,6 +694,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** `_annular_shape` ignored its inner radius: a filled disc of radius 2 covered the origin and every pole; custom rings were drawn as full discs.
 - **Fix:** rings are drawn as a path (outer circle + reversed inner circle, a hole under the nonzero rule); discs stay discs. Test `backend/tests/test_inverse_z_transform_roc_shading.py` does a winding-number point-in-shape check (causal and mixed cases fail on the old code). Browser: SVG isPointInFill — causal: origin and |z| = 0.6 unshaded, 0.9 and 1.2 shaded; anti-causal disc unchanged.
 
+### BUG-236 · `inverse_z_transform` · Quiz answers (the residues) shown in the info badge
+
+- **Severity:** functional (quiz gives the answer away)
+- **Steps:** Mode → Quiz → Start Quiz.
+- **Expected:** "Guess the residue for each pole" with the residues hidden until Check Answers.
+- **Actual:** the badge directly above read "Residues R1=-3.3333, R2=3.3333".
+- **Fix:** the badge shows "hidden until answers are checked" while a quiz is unanswered. Browser: hidden when active and after New Quiz; shown after Check Answers (both rows marked correct) and in Solve mode.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
