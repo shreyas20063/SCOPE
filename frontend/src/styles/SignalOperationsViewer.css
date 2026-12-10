@@ -36,7 +36,7 @@
 
 .sig-ops-chain-formula {
   color: var(--text-secondary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.95rem;
 }
 
@@ -51,7 +51,7 @@
   align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 600;
   white-space: nowrap;
@@ -72,7 +72,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-glow);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .sig-ops-formula-eq {
@@ -129,7 +129,7 @@
 
 .sig-ops-toggle-btn.active {
   background: var(--primary-color);
-  color: #fff;
+  color: var(--paper);
 }
 
 .sig-ops-plots-stacked {
@@ -202,7 +202,7 @@
 }
 
 .sig-ops-metric-value {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -304,53 +304,53 @@
 /* ── Light Mode Overrides ────────────────────────────────── */
 
 [data-theme="light"] .sig-ops-chain-bar {
-  background: rgba(241, 245, 249, 0.8);
-  border-color: #e2e8f0;
+  background: rgba(235, 229, 210, 0.8);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sig-ops-formula-display {
-  background: rgba(241, 245, 249, 0.8);
-  border-color: #e2e8f0;
-  box-shadow: 0 0 20px rgba(20, 184, 166, 0.1);
+  background: rgba(235, 229, 210, 0.8);
+  border-color: var(--rule-2);
+  box-shadow: none;
 }
 
 [data-theme="light"] .sig-ops-formula-expr {
-  color: #0d9488;
+  color: var(--accent-deep);
 }
 
 [data-theme="light"] .sig-ops-plot-card {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: #e2e8f0;
+  background: rgba(244, 240, 227, 0.95);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sig-ops-metrics {
-  background: rgba(241, 245, 249, 0.8);
-  border-color: #e2e8f0;
+  background: rgba(235, 229, 210, 0.8);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sig-ops-metric-card {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: #e2e8f0;
+  background: rgba(244, 240, 227, 0.9);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sig-ops-view-toggle {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  background: var(--paper-2);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sig-ops-toggle-btn.active {
   background: var(--primary-color);
-  color: #fff;
+  color: var(--paper);
 }
 
 [data-theme="light"] .sig-ops-preset-btn {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: #e2e8f0;
-  color: #475569;
+  background: rgba(244, 240, 227, 0.9);
+  border-color: var(--rule-2);
+  color: var(--ink-2);
 }
 
 [data-theme="light"] .sig-ops-preset-btn:hover {
   border-color: var(--primary-color);
   color: var(--primary-color);
-  background: rgba(20, 184, 166, 0.08);
+  background: rgba(220, 106, 42, 0.08);
 }

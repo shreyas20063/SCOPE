@@ -1,0 +1,80 @@
+{
+  "_comment": "Old (Tailwind dark/light) palette -> SCOPE textbook palette. Single source of truth for the reskin codemod (docs/qa/tools/reskin_colors.py) and the runtime Plotly theme (src/theme/plotTheme.js). Neutrals map monotonically (light -> paper family, dark -> ink family) so any pair that had contrast before keeps it. Hue families map to distinct printed-ink colours.",
+  "map": {
+    "#ffffff": "#f4f0e3", "#fff": "#f4f0e3", "#f8fafc": "#f4f0e3", "#f3f6fb": "#f4f0e3", "#f8f9fb": "#f4f0e3",
+    "#f1f5f9": "#ebe5d2", "#f0f4fa": "#ebe5d2", "#eaf0f8": "#ebe5d2", "#eef2f8": "#ebe5d2", "#f0f9ff": "#ebe5d2",
+    "#f0fdfa": "#ebe5d2", "#e5ecf5": "#ebe5d2", "#e3eaf4": "#ebe5d2", "#e1e9f4": "#ebe5d2", "#e4e9f0": "#ebe5d2",
+    "#e8eef6": "#ebe5d2",
+    "#d5deec": "#ddd5b8",
+    "#e2e8f0": "#dde0e7", "#e5e5e5": "#dde0e7",
+    "#cbd5e1": "#c8ccd6", "#d1d5db": "#c8ccd6", "#c8d0dc": "#c8ccd6", "#bec9db": "#c8ccd6",
+    "#a8b6cc": "#9aa0ad",
+    "#94a3b8": "#6a7080", "#9ca3af": "#6a7080", "#64748b": "#6a7080", "#6b7280": "#6a7080", "#5a6478": "#6a7080",
+    "#4a5d78": "#6a7080", "#808080": "#6a7080",
+    "#475569": "#3a4252", "#4b5563": "#3a4252", "#334155": "#3a4252", "#3b4963": "#3a4252", "#2d3f5a": "#3a4252",
+    "#3a4258": "#3a4252",
+    "#1e293b": "#0e1626", "#0f172a": "#0e1626", "#111827": "#0e1626", "#0a0e27": "#0e1626", "#131b2e": "#0e1626",
+    "#0c1425": "#0e1626", "#0d142d": "#0e1626", "#2a3248": "#0e1626", "#252d42": "#0e1626", "#1c2235": "#0e1626",
+    "#1a2035": "#0e1626", "#181e2c": "#0e1626", "#151d30": "#0e1626", "#151c2c": "#0e1626", "#131927": "#0e1626",
+    "#0f1629": "#0e1626", "#0e1420": "#0e1626", "#020508": "#0e1626", "#040810": "#0e1626", "#000000": "#0e1626",
+    "#000": "#0e1626",
+
+    "#14b8a6": "#dc6a2a", "#0d9488": "#b9561e", "#0f766e": "#9e4a19", "#128680": "#b9561e",
+    "#2dd4bf": "#e08a52", "#5eead4": "#e9a979",
+
+    "#3b82f6": "#1d3f6e", "#2563eb": "#1d3f6e", "#2c7be5": "#1d3f6e", "#007acc": "#1d3f6e", "#1e3a5f": "#1d3f6e",
+    "#1d4ed8": "#183660", "#1e40af": "#183660",
+    "#60a5fa": "#7fa3c9", "#93c5fd": "#a9c0da",
+
+    "#00d9ff": "#4d7fb3", "#22d3ee": "#4d7fb3", "#00a0ff": "#4d7fb3", "#00e5ff": "#4d7fb3", "#00ffff": "#4d7fb3",
+    "#38bdf8": "#4d7fb3", "#0284c7": "#3d6f9f", "#0082c8": "#3d6f9f", "#0369a1": "#2f5d8a", "#67e8f9": "#a9c0da",
+    "#06b6d4": "#2f7c8a", "#0891b2": "#2f7c8a",
+
+    "#6366f1": "#4b4f9a", "#818cf8": "#7c80b8",
+
+    "#ef4444": "#b8372f", "#e74c3c": "#b8372f", "#e11d48": "#b8372f",
+    "#dc2626": "#9e2f28", "#b91c1c": "#8e2a24",
+    "#f87171": "#d26a62", "#fca5a5": "#e2a39d",
+
+    "#f97316": "#8b4a26", "#ff5733": "#8b4a26", "#ff8c00": "#8b4a26", "#fb923c": "#b06a3e",
+
+    "#f59e0b": "#b5810f", "#ffaa00": "#b5810f", "#ffc300": "#b5810f",
+    "#d97706": "#a06f0c", "#ca8a04": "#a06f0c", "#b45309": "#8a5e0a",
+    "#fbbf24": "#cf9e3a", "#facc15": "#cf9e3a", "#fcd34d": "#d9b25a",
+
+    "#10b981": "#2f7a4b", "#22c55e": "#2f7a4b", "#27ae60": "#2f7a4b", "#00ff88": "#2f7a4b",
+    "#059669": "#2a6b42", "#16a34a": "#2a6b42", "#047857": "#2a6b42", "#065f46": "#22573a",
+    "#34d399": "#5c9c72", "#4ade80": "#5c9c72", "#6ee7b7": "#a4c9ae",
+    "#84cc16": "#7a8b2a",
+
+    "#8b5cf6": "#6d4a9c", "#7c3aed": "#5a3a8a", "#6d28d9": "#5a3a8a",
+    "#a855f7": "#8e4f9e", "#a78bfa": "#9278bd", "#c084fc": "#9278bd", "#bf7fff": "#9278bd",
+    "#c4b5fd": "#c2b3da",
+
+    "#ec4899": "#a8456f", "#ff006e": "#a8456f", "#db2777": "#a8456f", "#ff00ff": "#a8456f",
+    "#be185d": "#8a3559",
+    "#f472b6": "#c77b9b", "#e879f9": "#c77b9b", "#ff6fff": "#c77b9b",
+    "#f9a8d4": "#ddb1c4"
+  },
+  "tokens": {
+    "#f4f0e3": "--paper", "#ebe5d2": "--paper-2", "#ddd5b8": "--paper-3",
+    "#0e1626": "--ink", "#3a4252": "--ink-2", "#6a7080": "--ink-3", "#9aa0ad": "--ink-4",
+    "#c8ccd6": "--rule", "#dde0e7": "--rule-2",
+    "#dc6a2a": "--accent", "#f3d6bd": "--accent-soft", "#b9561e": "--accent-deep", "#9e4a19": "--accent-deeper",
+    "#e08a52": "--accent-light", "#e9a979": "--accent-pale",
+    "#1d3f6e": "--accent-2", "#c8d3e3": "--accent-2-soft", "#183660": "--accent-2-deep",
+    "#4d7fb3": "--c-steel", "#3d6f9f": "--c-steel-deep", "#2f5d8a": "--c-steel-deeper", "#7fa3c9": "--c-steel-light",
+    "#a9c0da": "--c-steel-pale", "#2f7c8a": "--c-petrol",
+    "#4b4f9a": "--c-indigo", "#7c80b8": "--c-indigo-light",
+    "#b8372f": "--c-brick", "#9e2f28": "--c-brick-deep", "#8e2a24": "--c-brick-deeper", "#d26a62": "--c-brick-light",
+    "#e2a39d": "--c-brick-pale",
+    "#8b4a26": "--c-sienna", "#b06a3e": "--c-sienna-light",
+    "#b5810f": "--c-ochre", "#a06f0c": "--c-ochre-deep", "#8a5e0a": "--c-ochre-deeper", "#cf9e3a": "--c-ochre-light",
+    "#d9b25a": "--c-ochre-pale",
+    "#2f7a4b": "--c-forest", "#2a6b42": "--c-forest-deep", "#22573a": "--c-forest-deeper", "#5c9c72": "--c-forest-light",
+    "#a4c9ae": "--c-forest-pale", "#7a8b2a": "--c-olive",
+    "#6d4a9c": "--c-plum", "#5a3a8a": "--c-plum-deep", "#8e4f9e": "--c-orchid", "#9278bd": "--c-plum-light",
+    "#c2b3da": "--c-plum-pale",
+    "#a8456f": "--c-berry", "#8a3559": "--c-berry-deep", "#c77b9b": "--c-berry-light", "#ddb1c4": "--c-berry-pale"
+  }
+}

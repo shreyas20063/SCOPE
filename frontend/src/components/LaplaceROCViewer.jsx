@@ -66,7 +66,7 @@ function LaplaceROCViewer({ metadata, plots, currentParams, onParamChange, onBut
           </div>
 
           {/* Poles card */}
-          <div className="lt-info-card" style={{ borderLeftColor: '#ef4444' }}>
+          <div className="lt-info-card" style={{ borderLeftColor: '#b8372f' }}>
             <span className="lt-card-label">Poles</span>
             <span className="lt-card-value">
               {metadata?.poles?.map((p, i) => (

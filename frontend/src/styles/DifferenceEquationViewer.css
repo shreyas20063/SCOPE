@@ -22,7 +22,7 @@
 }
 
 .diff-eq-controls__step-info {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--text-primary);
   padding: 4px 10px;
@@ -72,7 +72,7 @@
 .diff-eq-controls__btn--primary {
   background: var(--primary-color);
   border-color: var(--primary-color);
-  color: white;
+  color: var(--paper);
 }
 
 .diff-eq-controls__btn--primary:hover:not(:disabled) {
@@ -116,7 +116,7 @@
 }
 
 .diff-eq-equation-panel__header {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
   color: var(--primary-color);
   font-weight: 600;
@@ -143,7 +143,7 @@
 }
 
 .diff-eq-step {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--text-secondary);
   padding: 5px 8px;
@@ -257,14 +257,14 @@
 
 .diff-eq-diagram-svg .block-label {
   fill: var(--text-primary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   text-anchor: middle;
   dominant-baseline: central;
 }
 
 .diff-eq-diagram-svg .wire-value {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
   text-anchor: middle;
@@ -273,11 +273,11 @@
 }
 
 .diff-eq-diagram-svg .wire-value--input {
-  fill: #3b82f6;
+  fill: var(--accent-2);
 }
 
 .diff-eq-diagram-svg .wire-value--output {
-  fill: #ef4444;
+  fill: var(--c-brick);
 }
 
 .diff-eq-diagram-svg .wire-value--internal {
@@ -294,7 +294,7 @@
 
 .diff-eq-diagram-svg .signal-label {
   fill: var(--text-secondary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
 }
@@ -466,7 +466,7 @@
 
 .diff-eq-diagram-svg .register-badge__text {
   fill: var(--diff-eq-ic-ink);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
   text-anchor: middle;

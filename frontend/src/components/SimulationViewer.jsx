@@ -86,9 +86,17 @@ function Breadcrumb({ simulation }) {
     <nav className="breadcrumb" aria-label="Breadcrumb">
       <ol>
         <li>
-          <Link to="/">Home</Link>
+          <Link to="/#contents" className="back-button" aria-label="Back to the contents">
+            ← Contents
+          </Link>
         </li>
-        <li className="separator">/</li>
+        {simulation?.category && (
+          <>
+            <li className="separator" aria-hidden="true">›</li>
+            <li>{simulation.category}</li>
+          </>
+        )}
+        <li className="separator" aria-hidden="true">›</li>
         <li className="current" aria-current="page">
           {simulation?.name || 'Simulation'}
         </li>
@@ -183,38 +191,13 @@ function SimulationHeader({ simulation, currentParams, hubSlot, onPushToHub, isP
       ? 'Pushed \u2713'
       : 'Push to Hub';
 
+  const controlCount = simulation?.controls?.length || 0;
+  const plotCount = simulation?.plots?.length || 0;
+
   return (
-    <div className="simulation-header">
-      <div className="header-content">
-        <Link to="/" className="back-button" aria-label="Go back">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
-        </Link>
-        <div className="header-text">
-          <Breadcrumb simulation={simulation} />
-          <h1 className="simulation-title">
-            {simulation?.thumbnail && (
-              <span className="title-icon">{simulation.thumbnail}</span>
-            )}
-            {simulation?.name || 'Simulation'}
-          </h1>
-          {simulation?.description && (
-            <p className="simulation-description">{simulation.description}</p>
-          )}
-        </div>
-      </div>
+    <header className="simulation-header">
+      <div className="sim-head__bar">
+        <Breadcrumb simulation={simulation} />
       <div className="header-actions">
         {hubSlot && (
           <button
@@ -243,13 +226,25 @@ function SimulationHeader({ simulation, currentParams, hubSlot, onPushToHub, isP
           </span>
         )}
         <ShareButton params={currentParams} />
-        <div className="header-meta">
+      </div>
+      </div>
+      <div className="header-text">
+        <div className="sim-head__eyebrow">
           {simulation?.category && (
             <span className="category-badge">{simulation.category}</span>
           )}
+          {controlCount > 0 && <span className="sim-head__meta">· {controlCount} {controlCount === 1 ? 'control' : 'controls'}</span>}
+          {plotCount > 0 && <span className="sim-head__meta">· {plotCount} {plotCount === 1 ? 'figure' : 'figures'}</span>}
         </div>
+        <h1 className="simulation-title">
+          {simulation?.name || 'Simulation'}<span className="stop">.</span>
+        </h1>
+        {simulation?.description && (
+          <p className="simulation-description">{simulation.description}</p>
+        )}
+        <div className="title-rule" aria-hidden="true" />
       </div>
-    </div>
+    </header>
   );
 }
 
@@ -1371,8 +1366,8 @@ function BlockDiagramTFPanel({ metadata }) {
           padding: '0.4rem 0.6rem',
           borderRadius: '6px',
           fontSize: '0.78rem',
-          background: 'rgba(239, 68, 68, 0.1)',
-          border: '1px solid rgba(239, 68, 68, 0.25)',
+          background: 'rgba(184, 55, 47, 0.1)',
+          border: '1px solid rgba(184, 55, 47, 0.25)',
           color: 'var(--error-color)',
           marginBottom: '0.5rem',
         }}>{error}</div>
@@ -1382,9 +1377,9 @@ function BlockDiagramTFPanel({ metadata }) {
           <div style={{
             padding: '0.5rem 0.6rem',
             borderRadius: '8px',
-            background: 'rgba(0, 217, 255, 0.06)',
-            border: '1px solid rgba(0, 217, 255, 0.12)',
-            fontFamily: "'Fira Code', monospace",
+            background: 'rgba(77, 127, 179, 0.06)',
+            border: '1px solid rgba(77, 127, 179, 0.12)',
+            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
             fontSize: '0.85rem',
             color: 'var(--text-primary)',
             marginBottom: '0.4rem',
@@ -1396,7 +1391,7 @@ function BlockDiagramTFPanel({ metadata }) {
             <div style={{
               padding: '0.35rem 0.6rem',
               fontSize: '0.78rem',
-              fontFamily: "'Fira Code', monospace",
+              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
               color: 'var(--text-muted)',
               marginBottom: '0.4rem',
             }}>
@@ -1420,7 +1415,7 @@ function BlockDiagramTFPanel({ metadata }) {
             {tf.poles && tf.poles.length > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Poles</span>
-                <span style={{ color: 'var(--text-secondary)', fontFamily: "'Fira Code', monospace", fontSize: '0.75rem', textAlign: 'right' }}>
+                <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '0.75rem', textAlign: 'right' }}>
                   {tf.poles.map((p, i) => (
                     <span key={i} style={{ display: 'block' }}>
                       {p.imag !== 0 ? `${p.real.toFixed(3)} \u00B1 ${Math.abs(p.imag).toFixed(3)}j` : p.real.toFixed(3)}
@@ -1429,14 +1424,14 @@ function BlockDiagramTFPanel({ metadata }) {
                 </span>
               </div>
             )}
-            <div style={{ height: '1px', background: 'rgba(148,163,184,0.1)', margin: '0.15rem 0' }} />
+            <div style={{ height: '1px', background: 'rgba(106, 112, 128,0.1)', margin: '0.15rem 0' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Connections</span>
-              <span style={{ color: 'var(--text-secondary)', fontFamily: "'Fira Code', monospace" }}>{connections.length}</span>
+              <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>{connections.length}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Paths / Loops</span>
-              <span style={{ color: 'var(--text-secondary)', fontFamily: "'Fira Code', monospace" }}>{tf.num_forward_paths} / {tf.num_loops}</span>
+              <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>{tf.num_forward_paths} / {tf.num_loops}</span>
             </div>
           </div>
         </div>
@@ -1449,7 +1444,7 @@ function BlockDiagramTFPanel({ metadata }) {
           Add blocks to see the transfer function
         </div>
       )}
-      <div style={{ height: '1px', background: 'rgba(0, 217, 255, 0.08)', margin: '0.75rem 0 0.5rem' }} />
+      <div style={{ height: '1px', background: 'rgba(77, 127, 179, 0.08)', margin: '0.75rem 0 0.5rem' }} />
     </div>
   );
 }
@@ -1554,13 +1549,13 @@ function SimulationViewer({
 
       {hubMismatch && (
         <div className="hub-mismatch-banner" style={{
-          background: 'rgba(245, 158, 11, 0.12)',
-          border: '1px solid rgba(245, 158, 11, 0.3)',
+          background: 'rgba(181, 129, 15, 0.12)',
+          border: '1px solid rgba(181, 129, 15, 0.3)',
           borderRadius: 'var(--radius-md, 8px)',
           padding: '8px 14px',
           margin: '0 16px 8px',
           fontSize: '13px',
-          color: '#f59e0b',
+          color: '#b5810f',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',

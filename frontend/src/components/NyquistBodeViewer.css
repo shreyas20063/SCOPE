@@ -16,24 +16,24 @@
   padding: 10px 16px;
   border-radius: var(--radius-md);
   font-size: 0.85rem;
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-family: var(--font-mono);
 }
 
 .nbc-stability-banner.stable {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(47, 122, 75, 0.12);
+  border: 1px solid rgba(47, 122, 75, 0.3);
   color: var(--success-color);
 }
 
 .nbc-stability-banner.unstable {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(184, 55, 47, 0.12);
+  border: 1px solid rgba(184, 55, 47, 0.3);
   color: var(--error-color);
 }
 
 .nbc-stability-banner.marginal {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(181, 129, 15, 0.12);
+  border: 1px solid rgba(181, 129, 15, 0.3);
   color: var(--warning-color);
 }
 
@@ -68,7 +68,7 @@
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-family: var(--font-mono);
   font-size: 0.9rem;
   color: var(--text-primary);
   text-align: center;
@@ -113,7 +113,7 @@
 }
 
 .nbc-freq-readout {
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--text-secondary);
   min-width: 140px;

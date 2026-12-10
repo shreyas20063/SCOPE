@@ -15,11 +15,11 @@
 .plot-card {
   display: flex;
   flex-direction: column;
-  background: rgba(19, 27, 46, 0.8);
+  background: rgba(14, 22, 38, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid rgba(0, 217, 255, 0.08);
+  border: 1px solid rgba(77, 127, 179, 0.08);
   overflow: hidden; /* Keep hidden - prevents overflow */
   min-height: 310px;
   max-height: 320px;
@@ -46,7 +46,7 @@
 }
 
 .plot-card:hover {
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 217, 255, 0.08);
+  box-shadow: none;
   transform: translateY(-2px);
 }
 
@@ -55,8 +55,8 @@
   padding: 0.75rem 1rem;
   margin: 0;
   font-size: 0.875rem;
-  color: var(--text-secondary, #94a3b8);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+  color: var(--text-secondary, var(--ink-3));
+  border-bottom: 1px solid rgba(106, 112, 128, 0.05);
   flex-shrink: 0; /* Header doesn't shrink */
 }
 
@@ -86,15 +86,15 @@
 }
 
 .plot-wrapper .plotly .modebar-btn {
-  color: var(--text-secondary, #94a3b8) !important;
+  color: var(--text-secondary, var(--ink-3)) !important;
 }
 
 .plot-wrapper .plotly .modebar-btn:hover {
-  color: var(--primary, #14b8a6) !important;
+  color: var(--primary, var(--accent)) !important;
 }
 
 .plot-wrapper .plotly .modebar-btn.active {
-  color: var(--primary, #14b8a6) !important;
+  color: var(--primary, var(--accent)) !important;
 }
 
 /* Empty state */
@@ -105,21 +105,21 @@
   justify-content: center;
   gap: 1rem;
   padding: 4rem 2rem;
-  background: var(--surface, #1e293b);
+  background: var(--surface, var(--ink));
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(106, 112, 128, 0.1);
   text-align: center;
 }
 
 .plots-empty svg {
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   opacity: 0.5;
 }
 
 .plots-empty p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   max-width: 300px;
 }
 
@@ -127,7 +127,7 @@
 .plot-skeleton {
   display: flex;
   flex-direction: column;
-  background: var(--surface, #1e293b);
+  background: var(--surface, var(--ink));
   border-radius: var(--radius-lg, 12px);
   padding: 1rem;
   min-height: 310px;
@@ -139,9 +139,9 @@
   width: 40%;
   background: linear-gradient(
     90deg,
-    rgba(148, 163, 184, 0.1) 0%,
-    rgba(148, 163, 184, 0.2) 50%,
-    rgba(148, 163, 184, 0.1) 100%
+    rgba(106, 112, 128, 0.1) 0%,
+    rgba(106, 112, 128, 0.2) 50%,
+    rgba(106, 112, 128, 0.1) 100%
   );
   background-size: 200% 100%;
   border-radius: var(--radius-sm, 4px);
@@ -154,9 +154,9 @@
   min-height: 240px;
   background: linear-gradient(
     90deg,
-    rgba(148, 163, 184, 0.05) 0%,
-    rgba(148, 163, 184, 0.1) 50%,
-    rgba(148, 163, 184, 0.05) 100%
+    rgba(106, 112, 128, 0.05) 0%,
+    rgba(106, 112, 128, 0.1) 50%,
+    rgba(106, 112, 128, 0.05) 100%
   );
   background-size: 200% 100%;
   border-radius: var(--radius-md, 8px);
@@ -221,14 +221,14 @@
 
 .text-panel-header {
   padding: 1rem 1.25rem 0.5rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgba(106, 112, 128, 0.1);
 }
 
 .text-panel-header h3 {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
 }
 
 .text-panel-content {
@@ -250,11 +250,11 @@
 }
 
 .text-panel-content .explanation-text b {
-  color: var(--primary, #14b8a6);
+  color: var(--primary, var(--accent));
 }
 
 .text-panel-content .status-display {
-  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Scrollbar styling for text panel */
@@ -263,17 +263,17 @@
 }
 
 .text-panel-content::-webkit-scrollbar-track {
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(106, 112, 128, 0.1);
   border-radius: 4px;
 }
 
 .text-panel-content::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(106, 112, 128, 0.3);
   border-radius: 4px;
 }
 
 .text-panel-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(106, 112, 128, 0.5);
 }
 
 /* Light mode overrides */
@@ -282,14 +282,14 @@
 [data-theme="light"] .plot-skeleton {
   background: var(--surface-color);
   border: 1px solid var(--border-color);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(37, 99, 235, 0.03);
+  box-shadow: 0 0 0 1px rgba(29, 63, 110, 0.03);
 }
 
 [data-theme="light"] .plot-card:hover {
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(37, 99, 235, 0.06);
-  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 0 1px rgba(29, 63, 110, 0.06);
+  border-color: rgba(29, 63, 110, 0.2);
 }
 
 [data-theme="light"] .text-panel-header h3 {
-  color: var(--text-primary, #1e293b);
+  color: var(--text-primary, var(--ink));
 }

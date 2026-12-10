@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   font-size: 0.9375rem;
 }
 
@@ -25,23 +25,23 @@
   flex-direction: column;
   gap: 0.375rem;
   padding: 0.75rem 1rem;
-  background: var(--card-bg, #1e293b);
+  background: var(--card-bg, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
 }
 
 .lp-formula-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .lp-formula-text {
   font-size: 0.875rem;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-  color: var(--text-primary, #f1f5f9);
+  font-family: var(--font-mono);
+  color: var(--text-primary, var(--paper-2));
   line-height: 1.5;
 }
 
@@ -55,16 +55,16 @@
 
 .lp-signal-card {
   padding: 0.75rem 1rem;
-  background: var(--card-bg, #1e293b);
+  background: var(--card-bg, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
-  border-left: 3px solid var(--signal-color, #3b82f6);
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
+  border-left: 3px solid var(--signal-color, var(--accent-2));
 }
 
 .lp-signal-card-title {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 0.25rem;
@@ -73,20 +73,20 @@
 .lp-signal-card-label {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
   margin-bottom: 0.25rem;
 }
 
 .lp-signal-card-s {
   font-size: 0.8125rem;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-  color: var(--text-secondary, #94a3b8);
+  font-family: var(--font-mono);
+  color: var(--text-secondary, var(--ink-3));
   margin-bottom: 0.25rem;
 }
 
 .lp-signal-card-roc {
   font-size: 0.75rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
 }
 
 /* ── Section Headers ───────────────────────────────────── */
@@ -105,23 +105,23 @@
   letter-spacing: 0.08em;
   padding: 0.125rem 0.5rem;
   border-radius: var(--radius-full, 9999px);
-  color: #ffffff;
+  color: var(--paper);
 }
 
 .lp-section-tag--time {
-  background: rgba(59, 130, 246, 0.2);
-  color: #3b82f6;
+  background: rgba(29, 63, 110, 0.2);
+  color: var(--accent-2);
 }
 
 .lp-section-tag--s {
-  background: rgba(20, 184, 166, 0.2);
-  color: #14b8a6;
+  background: rgba(220, 106, 42, 0.2);
+  color: var(--accent);
 }
 
 .lp-section-title {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
 }
 
 /* ── Time Domain Section ───────────────────────────────── */
@@ -157,9 +157,9 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.625rem 0.75rem;
-  background: var(--card-bg, #1e293b);
+  background: var(--card-bg, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
 }
 
 .lp-roc-item {
@@ -167,21 +167,21 @@
   align-items: center;
   gap: 0.375rem;
   font-size: 0.75rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
 }
 
 .lp-roc-swatch {
   width: 12px;
   height: 12px;
   border-radius: 3px;
-  border: 1px solid var(--swatch-color, #94a3b8);
-  background: var(--swatch-bg, rgba(148, 163, 184, 0.2));
+  border: 1px solid var(--swatch-color, var(--ink-3));
+  background: var(--swatch-bg, rgba(106, 112, 128, 0.2));
 }
 
 .lp-roc-note {
   font-size: 0.75rem;
   font-style: italic;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   width: 100%;
   margin-top: 0.125rem;
 }
@@ -189,16 +189,16 @@
 /* ── Line Plot Cards ──────────────────────────────────── */
 
 .lp-line-card {
-  background: var(--surface, #1e293b);
+  background: var(--surface, var(--ink));
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(106, 112, 128, 0.1);
   overflow: hidden;
   min-height: 200px;
   transition: box-shadow 0.3s ease;
 }
 
 .lp-line-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 .lp-line-card > div {
@@ -214,16 +214,16 @@
 /* ── S-Plane Card ──────────────────────────────────────── */
 
 .lp-splane-card {
-  background: var(--surface, #1e293b);
+  background: var(--surface, var(--ink));
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(106, 112, 128, 0.1);
   overflow: hidden;
   min-height: 320px;
   transition: box-shadow 0.3s ease;
 }
 
 .lp-splane-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 .lp-splane-card > div {
@@ -243,15 +243,15 @@
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: rgba(20, 184, 166, 0.06);
+  background: rgba(220, 106, 42, 0.06);
   border-radius: var(--radius-md, 8px);
-  border: 1px solid rgba(20, 184, 166, 0.15);
+  border: 1px solid rgba(220, 106, 42, 0.15);
 }
 
 .lp-result-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #14b8a6;
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -259,8 +259,8 @@
 
 .lp-result-expr {
   font-size: 0.8125rem;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-  color: var(--text-primary, #f1f5f9);
+  font-family: var(--font-mono);
+  color: var(--text-primary, var(--paper-2));
 }
 
 /* ── Responsive: Tablet ────────────────────────────────── */
@@ -307,18 +307,18 @@
 
 [data-theme="light"] .lp-formula-badge,
 [data-theme="light"] .lp-roc-legend {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .lp-signal-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .lp-line-card,
 [data-theme="light"] .lp-splane-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .lp-result-info {
-  background: rgba(20, 184, 166, 0.04);
+  background: rgba(220, 106, 42, 0.04);
 }

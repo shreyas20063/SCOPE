@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import '../styles/MIMODesignStudio.css';
@@ -133,9 +133,9 @@ const PlotWrapper = memo(function PlotWrapper({ plotData, isDark, height = 400 }
 
     // Deep-merge axis properties for all subplot axes
     const axisOverrides = {};
-    const axisColor = isDark ? '#94a3b8' : '#475569';
-    const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.15)';
-    const zeroColor = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.4)';
+    const axisColor = isDark ? '#6a7080' : '#3a4252';
+    const gridColor = isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.15)';
+    const zeroColor = isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)';
 
     // Handle xaxis, xaxis2, xaxis3... and yaxis, yaxis2, yaxis3...
     for (const key of Object.keys(pLayout)) {
@@ -152,20 +152,20 @@ const PlotWrapper = memo(function PlotWrapper({ plotData, isDark, height = 400 }
     return {
       ...pLayout,
       ...axisOverrides,
-      paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-      plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+      paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+      plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
       font: {
         ...(pLayout.font || {}),
-        family: 'Inter, sans-serif',
-        color: isDark ? '#f1f5f9' : '#1e293b',
+        family: '"EB Garamond", Georgia, serif',
+        color: isDark ? '#ebe5d2' : '#0e1626',
       },
       legend: {
         ...(pLayout.legend || {}),
         font: {
           ...(pLayout.legend?.font || {}),
-          color: isDark ? '#94a3b8' : '#64748b',
+          color: isDark ? '#6a7080' : '#6a7080',
         },
-        bgcolor: 'rgba(0,0,0,0)',
+        bgcolor: 'rgba(14, 22, 38,0)',
       },
       datarevision: `${plotData.id}-${plotData.title}-${Date.now()}`,
       uirevision: pLayout.uirevision ?? plotData.id,
@@ -304,11 +304,11 @@ function ResponseTab({ plots, isDark, hasController }) {
       {hasController && (
         <div className="mimo-legend">
           <span className="mimo-legend-item">
-            <span className="mimo-legend-swatch" style={{ background: '#3b82f6' }} />
+            <span className="mimo-legend-swatch" style={{ background: '#1d3f6e' }} />
             Open Loop (dashed)
           </span>
           <span className="mimo-legend-item">
-            <span className="mimo-legend-swatch" style={{ background: '#ef4444' }} />
+            <span className="mimo-legend-swatch" style={{ background: '#b8372f' }} />
             Closed Loop (solid)
           </span>
         </div>
@@ -421,11 +421,11 @@ function PropertiesTab({ metadata }) {
               </span>
               {stateNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'Fira Code', monospace",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
                   fontSize: 12,
                   color: 'var(--text-secondary)',
                   padding: '2px 8px',
-                  background: 'rgba(20, 184, 166, 0.06)',
+                  background: 'rgba(220, 106, 42, 0.06)',
                   border: '1px solid var(--border-color)',
                   borderRadius: 'var(--radius-full)',
                 }}>
@@ -441,11 +441,11 @@ function PropertiesTab({ metadata }) {
               </span>
               {inputNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'Fira Code', monospace",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
                   fontSize: 12,
                   color: 'var(--secondary-color)',
                   padding: '2px 8px',
-                  background: 'rgba(59, 130, 246, 0.06)',
+                  background: 'rgba(29, 63, 110, 0.06)',
                   border: '1px solid var(--border-color)',
                   borderRadius: 'var(--radius-full)',
                 }}>
@@ -461,11 +461,11 @@ function PropertiesTab({ metadata }) {
               </span>
               {outputNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'Fira Code', monospace",
+                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
                   fontSize: 12,
                   color: 'var(--success-color)',
                   padding: '2px 8px',
-                  background: 'rgba(16, 185, 129, 0.06)',
+                  background: 'rgba(47, 122, 75, 0.06)',
                   border: '1px solid var(--border-color)',
                   borderRadius: 'var(--radius-full)',
                 }}>
@@ -660,7 +660,7 @@ function DiagramTab({ metadata, isDark }) {
   const controller = metadata?.controller || {};
   const hasController = controller.type && !controller.error;
 
-  const lineColor = 'var(--accent-color, #00d9ff)';
+  const lineColor = 'var(--accent-color, #4d7fb3)';
   const arrowId = 'mimo-arrow';
   const W = 650;
   const H = 250;
@@ -688,35 +688,35 @@ function DiagramTab({ metadata, isDark }) {
           {/* r(t) input */}
           <line x1={15} y1={mainY} x2={sumX - sumR} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
-          <text x={8} y={mainY - 12} className="mimo-svg-label" fill={isDark ? '#f1f5f9' : '#1e293b'}>r(t)</text>
+          <text x={8} y={mainY - 12} className="mimo-svg-label" fill={isDark ? '#ebe5d2' : '#0e1626'}>r(t)</text>
 
           {/* Sum junction */}
           <circle cx={sumX} cy={mainY} r={sumR} fill="none" stroke={lineColor} strokeWidth={1.5} />
           <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
             fill={lineColor} fontSize="14" fontWeight="600">{'\u03A3'}</text>
-          <text x={sumX - sumR - 4} y={mainY + sumR + 4} fill="#ef4444" fontSize="11"
+          <text x={sumX - sumR - 4} y={mainY + sumR + 4} fill="#b8372f" fontSize="11"
             fontWeight="600">{'\u2212'}</text>
 
           {/* u(t) to plant */}
           <line x1={sumX + sumR} y1={mainY} x2={plantX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(sumX + sumR + plantX) / 2} y={mainY - 12} textAnchor="middle"
-            className="mimo-svg-label" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10">u</text>
+            className="mimo-svg-label" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="10">u</text>
 
           {/* Plant block */}
           <rect x={plantX} y={mainY - plantH / 2} width={plantW} height={plantH}
-            rx={6} fill={isDark ? 'rgba(20,184,166,0.08)' : 'rgba(20,184,166,0.05)'}
+            rx={6} fill={isDark ? 'rgba(220, 106, 42,0.08)' : 'rgba(220, 106, 42,0.05)'}
             stroke="var(--primary-color)" strokeWidth={1.5} />
           <text x={plantX + plantW / 2} y={mainY - 6} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">Plant</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">Plant</text>
           <text x={plantX + plantW / 2} y={mainY + 10} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10">(A, B, C, D)</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="10">(A, B, C, D)</text>
 
           {/* y(t) output */}
           <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={outX + 8} y={mainY - 12} className="mimo-svg-label"
-            fill={isDark ? '#f1f5f9' : '#1e293b'}>y(t)</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'}>y(t)</text>
 
           {/* Takeoff point */}
           <circle cx={takeoffX} cy={mainY} r={4} fill={lineColor} />
@@ -727,29 +727,29 @@ function DiagramTab({ metadata, isDark }) {
 
           {/* K block (right side of feedback) */}
           <rect x={kX} y={feedbackY - kH / 2} width={kW} height={kH}
-            rx={6} fill={isDark ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.05)'}
+            rx={6} fill={isDark ? 'rgba(181, 129, 15,0.08)' : 'rgba(181, 129, 15,0.05)'}
             stroke="var(--warning-color)" strokeWidth={1.5} />
           <text x={kX + kW / 2} y={feedbackY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">-K</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">-K</text>
 
           {/* Kalman Filter block (left side) */}
           <rect x={obsX} y={feedbackY - obsH / 2} width={obsW} height={obsH}
-            rx={6} fill={isDark ? 'rgba(124,58,237,0.08)' : 'rgba(124,58,237,0.05)'}
-            stroke="var(--accent-purple, #7c3aed)" strokeWidth={1.5} />
+            rx={6} fill={isDark ? 'rgba(90, 58, 138,0.08)' : 'rgba(90, 58, 138,0.05)'}
+            stroke="var(--accent-purple, #5a3a8a)" strokeWidth={1.5} />
           <text x={obsX + obsW / 2} y={feedbackY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="11" fontWeight="600">Kalman Filter (L)</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="11" fontWeight="600">Kalman Filter (L)</text>
 
           {/* Takeoff to K (y signal) */}
           <line x1={takeoffX} y1={feedbackY} x2={kX + kW} y2={feedbackY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(takeoffX + kX + kW) / 2} y={feedbackY - 12} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">y</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">y</text>
 
           {/* K to Observer */}
           <line x1={kX} y1={feedbackY} x2={obsX + obsW} y2={feedbackY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(kX + obsX + obsW) / 2} y={feedbackY - 12} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">{'\u0078\u0302'}</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{'\u0078\u0302'}</text>
 
           {/* Observer to sum */}
           <line x1={obsX} y1={feedbackY} x2={sumX} y2={feedbackY}
@@ -757,7 +757,7 @@ function DiagramTab({ metadata, isDark }) {
           <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(obsX + sumX) / 2} y={feedbackY - 12} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">{`K\u0078\u0302`}</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{`K\u0078\u0302`}</text>
         </svg>
       </div>
     );
@@ -783,39 +783,39 @@ function DiagramTab({ metadata, isDark }) {
           {/* r(t) input */}
           <line x1={15} y1={mainY} x2={sumX - sumR} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
-          <text x={8} y={mainY - 12} className="mimo-svg-label" fill={isDark ? '#f1f5f9' : '#1e293b'}>r(t)</text>
+          <text x={8} y={mainY - 12} className="mimo-svg-label" fill={isDark ? '#ebe5d2' : '#0e1626'}>r(t)</text>
 
           {/* Sum junction */}
           <circle cx={sumX} cy={mainY} r={sumR} fill="none" stroke={lineColor} strokeWidth={1.5} />
           <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
             fill={lineColor} fontSize="14" fontWeight="600">{'\u03A3'}</text>
-          <text x={sumX - sumR - 4} y={mainY + sumR + 4} fill="#ef4444" fontSize="11"
+          <text x={sumX - sumR - 4} y={mainY + sumR + 4} fill="#b8372f" fontSize="11"
             fontWeight="600">{'\u2212'}</text>
 
           {/* u = r - Kx label */}
           <line x1={sumX + sumR} y1={mainY} x2={plantX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(sumX + sumR + plantX) / 2} y={mainY - 12} textAnchor="middle"
-            className="mimo-svg-label" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10">u = r - Kx</text>
+            className="mimo-svg-label" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="10">u = r - Kx</text>
 
           {/* Plant block */}
           <rect x={plantX} y={mainY - plantH / 2} width={plantW} height={plantH}
-            rx={6} fill={isDark ? 'rgba(20,184,166,0.08)' : 'rgba(20,184,166,0.05)'}
+            rx={6} fill={isDark ? 'rgba(220, 106, 42,0.08)' : 'rgba(220, 106, 42,0.05)'}
             stroke="var(--primary-color)" strokeWidth={1.5} />
           <text x={plantX + plantW / 2} y={mainY - 6} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">Plant (A, B)</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">Plant (A, B)</text>
           <text x={plantX + plantW / 2} y={mainY + 10} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10">y = Cx + Du</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="10">y = Cx + Du</text>
 
           {/* y(t) output */}
           <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={outX + 8} y={mainY - 12} className="mimo-svg-label"
-            fill={isDark ? '#f1f5f9' : '#1e293b'}>y(t)</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'}>y(t)</text>
 
           {/* Takeoff point for x */}
           <circle cx={takeoffX} cy={mainY} r={4} fill={lineColor} />
-          <text x={takeoffX + 10} y={(mainY + feedbackY) / 2} fill={isDark ? '#94a3b8' : '#64748b'}
+          <text x={takeoffX + 10} y={(mainY + feedbackY) / 2} fill={isDark ? '#6a7080' : '#6a7080'}
             fontSize="10">x(t)</text>
 
           {/* Feedback path */}
@@ -824,10 +824,10 @@ function DiagramTab({ metadata, isDark }) {
 
           {/* K block */}
           <rect x={kX} y={feedbackY - kH / 2} width={kW} height={kH}
-            rx={6} fill={isDark ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.05)'}
+            rx={6} fill={isDark ? 'rgba(181, 129, 15,0.08)' : 'rgba(181, 129, 15,0.05)'}
             stroke="var(--warning-color)" strokeWidth={1.5} />
           <text x={kX + kW / 2} y={feedbackY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">-K</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">-K</text>
 
           {/* Lines: takeoff -> K -> sum */}
           <line x1={takeoffX} y1={feedbackY} x2={kX + kW} y2={feedbackY}
@@ -863,14 +863,14 @@ function DiagramTab({ metadata, isDark }) {
           {/* u input */}
           <line x1={15} y1={mainY} x2={bX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
-          <text x={8} y={mainY - 12} fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">u</text>
+          <text x={8} y={mainY - 12} fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">u</text>
 
           {/* B block */}
           <rect x={bX} y={mainY - bH / 2} width={bW} height={bH}
-            rx={6} fill={isDark ? 'rgba(59,130,246,0.08)' : 'rgba(59,130,246,0.05)'}
+            rx={6} fill={isDark ? 'rgba(29, 63, 110,0.08)' : 'rgba(29, 63, 110,0.05)'}
             stroke="var(--secondary-color)" strokeWidth={1.5} />
           <text x={bX + bW / 2} y={mainY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="13" fontWeight="600">B</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="13" fontWeight="600">B</text>
 
           {/* B to sum */}
           <line x1={bX + bW} y1={mainY} x2={sumX - sumR} y2={mainY}
@@ -887,31 +887,31 @@ function DiagramTab({ metadata, isDark }) {
 
           {/* Integrator block */}
           <rect x={intX} y={mainY - intH / 2} width={intW} height={intH}
-            rx={6} fill={isDark ? 'rgba(20,184,166,0.08)' : 'rgba(20,184,166,0.05)'}
+            rx={6} fill={isDark ? 'rgba(220, 106, 42,0.08)' : 'rgba(220, 106, 42,0.05)'}
             stroke="var(--primary-color)" strokeWidth={1.5} />
           <text x={intX + intW / 2} y={mainY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="13" fontWeight="600">{'\u222B'}</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="13" fontWeight="600">{'\u222B'}</text>
 
           {/* Integrator output: x */}
           <line x1={intX + intW} y1={mainY} x2={cX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
           <text x={(intX + intW + cX) / 2} y={mainY - 12} textAnchor="middle"
-            fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontWeight="600">x</text>
+            fill={isDark ? '#6a7080' : '#6a7080'} fontSize="11" fontWeight="600">x</text>
 
           {/* Takeoff for feedback */}
           <circle cx={(intX + intW + cX) / 2} cy={mainY} r={4} fill={lineColor} />
 
           {/* C block */}
           <rect x={cX} y={mainY - cH / 2} width={cW} height={cH}
-            rx={6} fill={isDark ? 'rgba(16,185,129,0.08)' : 'rgba(16,185,129,0.05)'}
+            rx={6} fill={isDark ? 'rgba(47, 122, 75,0.08)' : 'rgba(47, 122, 75,0.05)'}
             stroke="var(--success-color)" strokeWidth={1.5} />
           <text x={cX + cW / 2} y={mainY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="13" fontWeight="600">C</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="13" fontWeight="600">C</text>
 
           {/* y output */}
           <line x1={cX + cW} y1={mainY} x2={outX} y2={mainY}
             stroke={lineColor} strokeWidth={2} markerEnd={`url(#${arrowId})`} />
-          <text x={outX + 8} y={mainY - 12} fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="12" fontWeight="600">y</text>
+          <text x={outX + 8} y={mainY - 12} fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="12" fontWeight="600">y</text>
 
           {/* Feedback path: x -> A -> sum */}
           {/* Down from takeoff */}
@@ -924,10 +924,10 @@ function DiagramTab({ metadata, isDark }) {
 
           {/* A block */}
           <rect x={aX} y={aY - aH / 2} width={aW} height={aH}
-            rx={6} fill={isDark ? 'rgba(239,68,68,0.08)' : 'rgba(239,68,68,0.05)'}
+            rx={6} fill={isDark ? 'rgba(184, 55, 47,0.08)' : 'rgba(184, 55, 47,0.05)'}
             stroke="var(--error-color)" strokeWidth={1.5} />
           <text x={aX + aW / 2} y={aY + 4} textAnchor="middle"
-            fill={isDark ? '#f1f5f9' : '#1e293b'} fontSize="13" fontWeight="600">A</text>
+            fill={isDark ? '#ebe5d2' : '#0e1626'} fontSize="13" fontWeight="600">A</text>
 
           {/* A to sum */}
           <line x1={aX} y1={aY} x2={sumX} y2={aY}

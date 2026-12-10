@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo, useState, useEffect } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import '../styles/RouthHurwitzViewer.css';
@@ -164,7 +164,7 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
           </span>
         ))}
         {critical_k_values && critical_k_values.length > 0 && (
-          <span className="rh-stability-range-tag" style={{ background: 'rgba(148,163,184,0.08)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }}>
+          <span className="rh-stability-range-tag" style={{ background: 'rgba(106, 112, 128,0.08)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }}>
             Critical K: {critical_k_values.map(k => k.toFixed(2)).join(', ')}
           </span>
         )}
@@ -237,9 +237,9 @@ function RouthHurwitzViewer({ metadata, plots }) {
   const plotlyConfig = { responsive: true, displayModeBar: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d'] };
 
   const plotTheme = useMemo(() => ({
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-    font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+    font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
   }), [isDark]);
 
   return (

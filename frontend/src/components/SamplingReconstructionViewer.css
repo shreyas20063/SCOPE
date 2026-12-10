@@ -15,8 +15,8 @@
    Nyquist Gauge
    ----------------------------------------------------------------------- */
 .sr-nyquist-gauge {
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
   border-radius: var(--radius-lg, 12px);
   padding: 6px 12px;
   overflow: visible;
@@ -42,9 +42,9 @@
   flex-direction: column;
   gap: 3px;
   padding: 10px 14px;
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
-  border-left: 3px solid var(--border-color, #1e293b);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
+  border-left: 3px solid var(--border-color, var(--ink));
   border-radius: var(--radius-md, 8px);
   min-width: 120px;
   flex: 1;
@@ -55,12 +55,12 @@
   text-transform: uppercase;
   font-size: 0.65rem;
   font-weight: 600;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   letter-spacing: 0.05em;
 }
 
 .sr-card-value {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.2;
@@ -68,7 +68,7 @@
 
 .sr-card-note {
   font-size: 0.675rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   font-style: italic;
 }
 
@@ -89,9 +89,9 @@
    Plot Cards
    ----------------------------------------------------------------------- */
 .sr-plot-card {
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid var(--border-color, #1e293b);
+  border: 1px solid var(--border-color, var(--ink));
   overflow: hidden;
   min-height: 280px;
   max-height: 380px;
@@ -99,7 +99,7 @@
 }
 
 .sr-plot-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 .sr-plot-card > div {
@@ -117,11 +117,11 @@
 }
 
 .sr-plot-card .plotly .modebar-btn {
-  color: var(--text-secondary, #94a3b8) !important;
+  color: var(--text-secondary, var(--ink-3)) !important;
 }
 
 .sr-plot-card .plotly .modebar-btn:hover {
-  color: var(--primary-color, #14b8a6) !important;
+  color: var(--primary-color, var(--accent)) !important;
 }
 
 /* -----------------------------------------------------------------------
@@ -160,10 +160,10 @@
   font-size: 0.7rem;
 }
 
-.sr-quality--excellent { color: #10b981; }
-.sr-quality--good      { color: #3b82f6; }
-.sr-quality--fair       { color: #f59e0b; }
-.sr-quality--poor       { color: #ef4444; }
+.sr-quality--excellent { color: var(--c-forest); }
+.sr-quality--good      { color: var(--accent-2); }
+.sr-quality--fair       { color: var(--c-ochre); }
+.sr-quality--poor       { color: var(--c-brick); }
 
 /* -----------------------------------------------------------------------
    Error Plot Row
@@ -181,7 +181,7 @@
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   font-size: 0.9375rem;
 }
 
@@ -241,17 +241,17 @@
    Light Mode Overrides
    ----------------------------------------------------------------------- */
 [data-theme="light"] .sr-nyquist-gauge {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .sr-info-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .sr-plot-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .sr-recon-badge {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(244, 240, 227, 0.8);
 }

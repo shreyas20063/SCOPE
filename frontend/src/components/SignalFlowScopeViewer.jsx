@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import api from '../services/api';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import useHub from '../hooks/useHub';
 
 // ============================================================================
 // Constants
 // ============================================================================
-const PROBE_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+const PROBE_COLORS = ['#b8372f', '#1d3f6e', '#2f7a4b', '#b5810f', '#6d4a9c', '#a8456f'];
 const MAX_PROBES = 6;
 const NODE_RADIUS = 18;
 const BRANCH_RADIUS = 6;
@@ -40,24 +40,24 @@ function usePlotTheme() {
     return () => obs.disconnect();
   }, []);
   return isDark ? {
-    PLOT_BG: '#131b2e', PLOT_PAPER: '#0a0e27',
-    PLOT_GRID: 'rgba(148,163,184,0.08)', PLOT_ZERO: 'rgba(148,163,184,0.2)',
-    PLOT_TEXT: '#94a3b8', BORDER: '#1e293b', SHADOW: 'rgba(0,0,0,0.5)',
-    TEXT_PRIMARY: '#e2e8f0', TEXT_MUTED: '#475569',
+    PLOT_BG: '#0e1626', PLOT_PAPER: '#0e1626',
+    PLOT_GRID: 'rgba(106, 112, 128,0.08)', PLOT_ZERO: 'rgba(106, 112, 128,0.2)',
+    PLOT_TEXT: '#6a7080', BORDER: '#0e1626', SHADOW: 'rgba(14, 22, 38,0.5)',
+    TEXT_PRIMARY: '#dde0e7', TEXT_MUTED: '#3a4252',
   } : {
-    PLOT_BG: '#eaf0f8', PLOT_PAPER: '#f0f4fa',
-    PLOT_GRID: 'rgba(37,99,235,0.08)', PLOT_ZERO: 'rgba(37,99,235,0.15)',
-    PLOT_TEXT: '#3b4963', BORDER: '#bec9db', SHADOW: 'rgba(15,23,42,0.12)',
-    TEXT_PRIMARY: '#0c1425', TEXT_MUTED: '#4a5d78',
+    PLOT_BG: '#ebe5d2', PLOT_PAPER: '#ebe5d2',
+    PLOT_GRID: 'rgba(29, 63, 110,0.08)', PLOT_ZERO: 'rgba(29, 63, 110,0.15)',
+    PLOT_TEXT: '#3a4252', BORDER: '#c8ccd6', SHADOW: 'rgba(14, 22, 38,0.12)',
+    TEXT_PRIMARY: '#0e1626', TEXT_MUTED: '#6a7080',
   };
 }
 
 // Legacy constants (used by sub-components that don't have theme access)
-const PLOT_BG = '#131b2e';
-const PLOT_PAPER = '#0a0e27';
-const PLOT_GRID = 'rgba(148,163,184,0.08)';
-const PLOT_ZERO = 'rgba(148,163,184,0.2)';
-const PLOT_TEXT = '#94a3b8';
+const PLOT_BG = '#0e1626';
+const PLOT_PAPER = '#0e1626';
+const PLOT_GRID = 'rgba(106, 112, 128,0.08)';
+const PLOT_ZERO = 'rgba(106, 112, 128,0.2)';
+const PLOT_TEXT = '#6a7080';
 
 // ============================================================================
 // SFG Node Component
@@ -75,13 +75,13 @@ function SFGNode({ node, onToggleProbe, isProbed, probeColor, theme }) {
   } else {
     switch (type) {
       case 'source': case 'sink':
-        fill = 'rgba(20, 184, 166, 0.15)'; stroke = '#14b8a6'; break;
+        fill = 'rgba(220, 106, 42, 0.15)'; stroke = '#dc6a2a'; break;
       case 'sum':
-        fill = 'rgba(245, 158, 11, 0.12)'; stroke = '#f59e0b'; break;
+        fill = 'rgba(181, 129, 15, 0.12)'; stroke = '#b5810f'; break;
       case 'branch':
-        fill = 'rgba(148, 163, 184, 0.5)'; stroke = '#94a3b8'; break;
+        fill = 'rgba(106, 112, 128, 0.5)'; stroke = '#6a7080'; break;
       default:
-        fill = 'rgba(59, 130, 246, 0.1)'; stroke = '#3b82f6';
+        fill = 'rgba(29, 63, 110, 0.1)'; stroke = '#1d3f6e';
     }
   }
 
@@ -104,15 +104,15 @@ function SFGNode({ node, onToggleProbe, isProbed, probeColor, theme }) {
       )}
       <circle r={radius} fill={fill} stroke={stroke} strokeWidth={type === 'branch' ? 1.5 : 2} />
       {type === 'sum' && (
-        <text textAnchor="middle" dominantBaseline="central" fill="#f59e0b" fontSize="16" fontWeight="bold">+</text>
+        <text textAnchor="middle" dominantBaseline="central" fill="#b5810f" fontSize="16" fontWeight="bold">+</text>
       )}
       {type !== 'branch' && (
-        <text y={radius + 15} textAnchor="middle" fill={theme?.TEXT_PRIMARY || '#94a3b8'} fontSize="10" fontFamily="Inter, sans-serif" fontWeight="500">
+        <text y={radius + 15} textAnchor="middle" fill={theme?.TEXT_PRIMARY || '#6a7080'} fontSize="10" fontFamily="Inter, sans-serif" fontWeight="500">
           {label?.length > 14 ? label.slice(0, 12) + '…' : label}
         </text>
       )}
       {probeable && !isProbed && (
-        <circle r={3} cx={radius - 2} cy={-radius + 2} fill={theme?.PLOT_TEXT || '#00d9ff'} opacity={0.7} />
+        <circle r={3} cx={radius - 2} cy={-radius + 2} fill={theme?.PLOT_TEXT || '#4d7fb3'} opacity={0.7} />
       )}
     </g>
   );
@@ -130,11 +130,11 @@ function SFGEdge({ edge, nodes, theme }) {
   const x2 = toNode.position?.x || 0, y2 = toNode.position?.y || 0;
   const isSelfLoop = edge.from === edge.to;
 
-  const edgeColor = edge.is_feedback ? '#f59e0b' : (theme?.PLOT_TEXT === '#3b4963' ? '#0284c7' : '#00d9ff');
+  const edgeColor = edge.is_feedback ? '#b5810f' : (theme?.PLOT_TEXT === '#3a4252' ? '#3d6f9f' : '#4d7fb3');
   const isUnity = edge.gain_label === '1';
   const isNegative = edge.gain_label?.startsWith('-');
   const labelBg = theme?.PLOT_PAPER || PLOT_BG;
-  const labelBorder = theme?.BORDER || '#1e293b';
+  const labelBorder = theme?.BORDER || '#0e1626';
   const displayLabel = edge.gain_label || '1';
   const labelLen = displayLabel.length;
   const boxW = Math.max(44, labelLen * 7 + 16);
@@ -157,7 +157,7 @@ function SFGEdge({ edge, nodes, theme }) {
             <rect x={-boxW / 2} y={-12} width={boxW} height={24} rx={6}
               fill={labelBg} stroke={labelBorder} strokeWidth={1} opacity={0.95} />
             <text textAnchor="middle" dominantBaseline="central"
-              fill={isNegative ? '#ef4444' : edgeColor}
+              fill={isNegative ? '#b8372f' : edgeColor}
               fontSize="11" fontFamily="'Fira Code', monospace" fontWeight="600">
               {displayLabel}
             </text>
@@ -201,7 +201,7 @@ function SFGEdge({ edge, nodes, theme }) {
           <rect x={-boxW / 2} y={-12} width={boxW} height={24} rx={6}
             fill={labelBg} stroke={labelBorder} strokeWidth={1} opacity={0.95} />
           <text textAnchor="middle" dominantBaseline="central"
-            fill={isNegative ? '#ef4444' : edgeColor}
+            fill={isNegative ? '#b8372f' : edgeColor}
             fontSize="11" fontFamily="'Fira Code', monospace" fontWeight="600">
             {displayLabel}
           </text>
@@ -228,7 +228,7 @@ function SignalPlotCard({ title, color, time, values, stats, systemType, xLabel,
   const layout = useMemo(() => ({
     paper_bgcolor: P.PLOT_PAPER,
     plot_bgcolor: P.PLOT_BG,
-    font: { family: 'Inter, sans-serif', size: 11, color: P.PLOT_TEXT },
+    font: { family: '"EB Garamond", Georgia, serif', size: 11, color: P.PLOT_TEXT },
     margin: { t: 6, r: 10, b: 32, l: 44 },
     xaxis: { title: { text: xLabel, font: { size: 10 }, standoff: 4 }, gridcolor: P.PLOT_GRID, zerolinecolor: P.PLOT_ZERO, color: P.PLOT_TEXT },
     yaxis: { gridcolor: P.PLOT_GRID, zerolinecolor: P.PLOT_ZERO, color: P.PLOT_TEXT, autorange: true },
@@ -265,7 +265,7 @@ function OverlayPlot({ signals, systemType, xLabel, theme }) {
   if (!signals || signals.length === 0) return null;
   const time = signals[0]?.time;
   if (!time) return null;
-  const P = theme || { PLOT_BG, PLOT_PAPER, PLOT_GRID, PLOT_ZERO, PLOT_TEXT, TEXT_PRIMARY: '#e2e8f0' };
+  const P = theme || { PLOT_BG, PLOT_PAPER, PLOT_GRID, PLOT_ZERO, PLOT_TEXT, TEXT_PRIMARY: '#dde0e7' };
 
   const data = useMemo(() => signals.map(s => ({
     x: time, y: s.values, type: 'scatter',
@@ -276,7 +276,7 @@ function OverlayPlot({ signals, systemType, xLabel, theme }) {
 
   const layout = useMemo(() => ({
     paper_bgcolor: P.PLOT_PAPER, plot_bgcolor: P.PLOT_BG,
-    font: { family: 'Inter, sans-serif', size: 11, color: P.PLOT_TEXT },
+    font: { family: '"EB Garamond", Georgia, serif', size: 11, color: P.PLOT_TEXT },
     margin: { t: 6, r: 10, b: 32, l: 44 },
     xaxis: { title: { text: xLabel, font: { size: 10 } }, gridcolor: P.PLOT_GRID, zerolinecolor: P.PLOT_ZERO, color: P.PLOT_TEXT },
     yaxis: { gridcolor: P.PLOT_GRID, zerolinecolor: P.PLOT_ZERO, color: P.PLOT_TEXT, autorange: true },
@@ -726,7 +726,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
                 <marker id="sfs-arrow" markerWidth={ARROW_SIZE} markerHeight={ARROW_SIZE * 0.75}
                   refX={ARROW_SIZE} refY={ARROW_SIZE * 0.375} orient="auto">
                   <polygon points={`0 0, ${ARROW_SIZE} ${ARROW_SIZE * 0.375}, 0 ${ARROW_SIZE * 0.75}`}
-                    fill="#00d9ff" opacity="0.7" />
+                    fill="#4d7fb3" opacity="0.7" />
                 </marker>
               </defs>
               <rect width="100%" height="100%" fill={T.PLOT_BG} />
@@ -764,10 +764,10 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
             <div className="sfs-plots-bar">
               <span className="sfs-plots-lbl">Plots</span>
               <button className={`sfs-pill ${visiblePlots.input ? 'on' : ''}`} onClick={() => togglePlotVis('input')}>
-                <i style={{ background: '#14b8a6' }} /> Input
+                <i style={{ background: '#dc6a2a' }} /> Input
               </button>
               <button className={`sfs-pill ${visiblePlots.output ? 'on' : ''}`} onClick={() => togglePlotVis('output')}>
-                <i style={{ background: '#f59e0b' }} /> Output
+                <i style={{ background: '#b5810f' }} /> Output
               </button>
               {probes.map(p => (
                 <button key={p.id} className={`sfs-pill ${visiblePlots[p.id] ? 'on' : ''}`} onClick={() => togglePlotVis(p.id)}>
@@ -786,12 +786,12 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
               ) : (
                 <>
                   {visiblePlots.input && signals.input && (
-                    <SignalPlotCard title={signals.input.label || 'Input'} color={signals.input.color || '#14b8a6'}
+                    <SignalPlotCard title={signals.input.label || 'Input'} color={signals.input.color || '#dc6a2a'}
                       time={signals.time} values={signals.input.values} stats={signals.input.stats}
                       systemType={systemType} xLabel={xLabel} theme={T} />
                   )}
                   {visiblePlots.output && signals.output && (
-                    <SignalPlotCard title={signals.output.label || 'Output'} color={signals.output.color || '#f59e0b'}
+                    <SignalPlotCard title={signals.output.label || 'Output'} color={signals.output.color || '#b5810f'}
                       time={signals.time} values={signals.output.values} stats={signals.output.stats}
                       systemType={systemType} xLabel={xLabel} theme={T} />
                   )}
@@ -837,7 +837,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 .sfs-sep { width: 1px; height: 18px; background: ${T.BORDER}; flex-shrink: 0; }
 .sfs-lbl { font-size: 11px; color: ${T.PLOT_TEXT}; font-weight: 600; white-space: nowrap; }
 .sfs-lbl-dim { font-weight: 400; color: ${T.TEXT_MUTED}; }
-.sfs-val { font-size: 11px; color: var(--accent-color); font-family: 'Fira Code', monospace; min-width: 32px; text-align: right; }
+.sfs-val { font-size: 11px; color: var(--accent-color); font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; min-width: 32px; text-align: right; }
 
 /* Buttons */
 .sfs-btn {
@@ -845,12 +845,12 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
   color: ${T.PLOT_TEXT}; border-radius: 6px; font-size: 11px; font-weight: 500;
   cursor: pointer; transition: all 150ms; white-space: nowrap;
 }
-.sfs-btn:hover { border-color: #14b8a6; color: #14b8a6; background: rgba(20,184,166,0.08); }
+.sfs-btn:hover { border-color: #dc6a2a; color: #dc6a2a; background: rgba(220, 106, 42,0.08); }
 .sfs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.sfs-btn-accent { border-color: #14b8a6; color: #14b8a6; background: rgba(20,184,166,0.08); }
-.sfs-btn-accent:hover { background: #14b8a6; color: #fff; }
+.sfs-btn-accent { border-color: #dc6a2a; color: #dc6a2a; background: rgba(220, 106, 42,0.08); }
+.sfs-btn-accent:hover { background: #dc6a2a; color: #f4f0e3; }
 .sfs-btn-xs { padding: 2px 7px; font-size: 10px; }
-.sfs-btn-ghost:hover { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.08); }
+.sfs-btn-ghost:hover { border-color: #b8372f; color: #b8372f; background: rgba(184, 55, 47,0.08); }
 .sfs-btn-lg { padding: 10px 24px; font-size: 14px; border-radius: 8px; }
 
 /* Select / slider */
@@ -858,20 +858,20 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
   padding: 3px 6px; border: 1px solid ${T.BORDER}; background: ${T.PLOT_BG};
   color: ${T.TEXT_PRIMARY}; border-radius: 5px; font-size: 11px; outline: none; cursor: pointer;
 }
-.sfs-sel:focus { border-color: #14b8a6; }
-.sfs-slider { width: 70px; height: 3px; accent-color: #14b8a6; cursor: pointer; }
+.sfs-sel:focus { border-color: #dc6a2a; }
+.sfs-slider { width: 70px; height: 3px; accent-color: #dc6a2a; cursor: pointer; }
 .sfs-slider-sm { width: 52px; }
 
 /* Badge */
 .sfs-badge {
   padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
-  letter-spacing: 0.5px; background: rgba(59,130,246,0.15);
-  color: #3b82f6; border: 1px solid rgba(59,130,246,0.3);
+  letter-spacing: 0.5px; background: rgba(29, 63, 110,0.15);
+  color: #1d3f6e; border: 1px solid rgba(29, 63, 110,0.3);
 }
 
 /* Spinner */
 .sfs-spin {
-  width: 12px; height: 12px; border: 2px solid #14b8a6; border-top-color: transparent;
+  width: 12px; height: 12px; border: 2px solid #dc6a2a; border-top-color: transparent;
   border-radius: 50%; animation: sfs-sp 0.6s linear infinite;
 }
 @keyframes sfs-sp { to { transform: rotate(360deg); } }
@@ -889,15 +889,15 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
   border: none; background: transparent; color: ${T.TEXT_PRIMARY}; cursor: pointer;
   border-radius: 5px; text-align: left;
 }
-.sfs-dropdown-item:hover { background: rgba(20,184,166,0.1); }
+.sfs-dropdown-item:hover { background: rgba(220, 106, 42,0.1); }
 .sfs-dropdown-item strong { font-size: 12px; }
 .sfs-dropdown-item small { font-size: 10px; color: ${T.TEXT_MUTED}; margin-top: 2px; }
 
 /* Error */
 .sfs-err {
-  padding: 5px 12px; background: rgba(239,68,68,0.1);
-  border-bottom: 1px solid rgba(239,68,68,0.3);
-  color: #ef4444; font-size: 12px; flex-shrink: 0;
+  padding: 5px 12px; background: rgba(184, 55, 47,0.1);
+  border-bottom: 1px solid rgba(184, 55, 47,0.3);
+  color: #b8372f; font-size: 12px; flex-shrink: 0;
 }
 
 /* --- Empty state --- */
@@ -946,10 +946,10 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
   cursor: pointer; pointer-events: all; backdrop-filter: blur(6px);
   transition: border-color 150ms;
 }
-.sfs-chip:hover { border-color: #ef4444; }
+.sfs-chip:hover { border-color: #b8372f; }
 .sfs-chip-dot { width: 7px; height: 7px; border-radius: 50%; }
 .sfs-chip-name { font-size: 10px; font-weight: 500; color: ${T.TEXT_PRIMARY}; }
-.sfs-chip-tf { font-size: 9px; font-family: 'Fira Code', monospace; color: ${T.TEXT_MUTED}; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfs-chip-tf { font-size: 9px; font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; color: ${T.TEXT_MUTED}; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sfs-chip-x { font-size: 11px; color: ${T.TEXT_MUTED}; margin-left: 2px; }
 
 /* --- Plots section --- */
@@ -972,8 +972,8 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
   cursor: pointer; transition: all 150ms;
 }
 .sfs-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
-.sfs-pill:hover { border-color: #14b8a6; }
-.sfs-pill.on { border-color: #14b8a680; color: ${T.TEXT_PRIMARY}; background: rgba(20,184,166,0.08); }
+.sfs-pill:hover { border-color: #dc6a2a; }
+.sfs-pill.on { border-color: #dc6a2a80; color: ${T.TEXT_PRIMARY}; background: rgba(220, 106, 42,0.08); }
 .sfs-pill-ov { font-weight: 600; }
 
 /* Plot grid */
@@ -991,7 +991,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 }
 .sfs-plot-dot { width: 7px; height: 7px; border-radius: 50%; }
 .sfs-plot-title { font-size: 11px; font-weight: 600; color: ${T.TEXT_PRIMARY}; }
-.sfs-plot-stats { font-size: 9px; font-family: 'Fira Code', monospace; color: ${T.TEXT_MUTED}; margin-left: auto; }
+.sfs-plot-stats { font-size: 9px; font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; color: ${T.TEXT_MUTED}; margin-left: auto; }
 .sfs-plot-body { height: 170px; }
 .sfs-plot-body-tall { height: 240px; }
 .sfs-plots-empty {
@@ -1003,7 +1003,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 /* Toast */
 .sfs-toast {
   position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-  background: ${T.PLOT_BG}; border: 1px solid #14b8a6; border-radius: 8px;
+  background: ${T.PLOT_BG}; border: 1px solid #dc6a2a; border-radius: 8px;
   padding: 7px 16px; color: ${T.TEXT_PRIMARY}; font-size: 12px;
   z-index: 100; box-shadow: 0 4px 16px ${T.SHADOW}; pointer-events: none;
 }

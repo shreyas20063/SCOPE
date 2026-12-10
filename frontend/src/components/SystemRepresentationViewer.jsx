@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/SystemRepresentationViewer.css';
 
 // ── Theme hook ──────────────────────────────────────────────────────────────
@@ -32,11 +32,11 @@ function useTheme() {
 // ── Constants ───────────────────────────────────────────────────────────────
 
 const NODE_COLORS = {
-  block_diagram:    { main: '#8b5cf6', light: 'rgba(139,92,246,0.15)', text: '#c4b5fd' },
-  diff_eq:          { main: '#3b82f6', light: 'rgba(59,130,246,0.15)', text: '#93c5fd' },
-  h_r:              { main: '#14b8a6', light: 'rgba(20,184,166,0.15)', text: '#5eead4' },
-  h_z:              { main: '#f59e0b', light: 'rgba(245,158,11,0.15)', text: '#fcd34d' },
-  impulse_response: { main: '#ec4899', light: 'rgba(236,72,153,0.15)', text: '#f9a8d4' },
+  block_diagram:    { main: '#6d4a9c', light: 'rgba(109, 74, 156,0.15)', text: '#c2b3da' },
+  diff_eq:          { main: '#1d3f6e', light: 'rgba(29, 63, 110,0.15)', text: '#a9c0da' },
+  h_r:              { main: '#dc6a2a', light: 'rgba(220, 106, 42,0.15)', text: '#e9a979' },
+  h_z:              { main: '#b5810f', light: 'rgba(181, 129, 15,0.15)', text: '#d9b25a' },
+  impulse_response: { main: '#a8456f', light: 'rgba(168, 69, 111,0.15)', text: '#ddb1c4' },
 };
 
 const NODE_LABELS = {
@@ -76,13 +76,13 @@ function SystemInfoBadge({ metadata }) {
   let stabilityLabel, stabilityColor;
   if (is_stable) {
     stabilityLabel = 'STABLE';
-    stabilityColor = '#10b981';
+    stabilityColor = '#2f7a4b';
   } else if (is_marginally_stable) {
     stabilityLabel = 'MARGINALLY STABLE';
-    stabilityColor = '#f59e0b';
+    stabilityColor = '#b5810f';
   } else {
     stabilityLabel = 'UNSTABLE';
-    stabilityColor = '#ef4444';
+    stabilityColor = '#b8372f';
   }
 
   return (
@@ -97,8 +97,8 @@ function SystemInfoBadge({ metadata }) {
       </div>
       <div className="sr-badge-row">
         <span className="sr-badge-pill" style={{
-          background: is_fir ? 'rgba(20,184,166,0.2)' : 'rgba(124,58,237,0.2)',
-          color: is_fir ? '#14b8a6' : '#a78bfa',
+          background: is_fir ? 'rgba(220, 106, 42,0.2)' : 'rgba(90, 58, 138,0.2)',
+          color: is_fir ? '#dc6a2a' : '#9278bd',
         }}>
           {is_fir ? 'FIR' : 'IIR'}
         </span>
@@ -118,9 +118,9 @@ function SystemInfoBadge({ metadata }) {
 function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHidden }) {
   const theme = useTheme();
   const isDark = theme === 'dark';
-  const textColor = isDark ? '#f1f5f9' : '#1e293b';
-  const mutedColor = isDark ? '#64748b' : '#94a3b8';
-  const bgColor = isDark ? '#131b2e' : '#f8fafc';
+  const textColor = isDark ? '#ebe5d2' : '#0e1626';
+  const mutedColor = isDark ? '#6a7080' : '#6a7080';
+  const bgColor = isDark ? '#0e1626' : '#f4f0e3';
 
   // Compute edge paths
   const edges = useMemo(() => EDGE_DEFS.map(e => {
@@ -190,7 +190,7 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
           >
             <polygon
               points="0 0, 8 3, 0 6"
-              fill={activeEdge === e.id ? '#00d9ff' : mutedColor}
+              fill={activeEdge === e.id ? '#4d7fb3' : mutedColor}
             />
           </marker>
         ))}
@@ -204,7 +204,7 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
             <path
               d={e.path}
               fill="none"
-              stroke={isActive ? '#00d9ff' : (isDark ? 'rgba(148,163,184,0.25)' : 'rgba(100,116,139,0.3)')}
+              stroke={isActive ? '#4d7fb3' : (isDark ? 'rgba(106, 112, 128,0.25)' : 'rgba(106, 112, 128,0.3)')}
               strokeWidth={isActive ? 2.5 : 1.5}
               markerEnd={`url(#sr-arrow-${e.id})`}
               className={`sr-edge-path ${isActive ? 'sr-edge-active' : ''}`}
@@ -217,7 +217,7 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
               textAnchor="middle"
               fontSize="9"
               fontWeight={isActive ? 700 : 500}
-              fill={isActive ? '#00d9ff' : mutedColor}
+              fill={isActive ? '#4d7fb3' : mutedColor}
               className="sr-edge-label"
             >
               {e.label}
@@ -249,8 +249,8 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
               width={NODE_W}
               height={NODE_H}
               rx="8"
-              fill={isHidden ? (isDark ? '#1e293b' : '#e2e8f0') : (isDark ? color.light : `${color.main}15`)}
-              stroke={isHidden ? (isDark ? '#334155' : '#cbd5e1') : color.main}
+              fill={isHidden ? (isDark ? '#0e1626' : '#dde0e7') : (isDark ? color.light : `${color.main}15`)}
+              stroke={isHidden ? (isDark ? '#3a4252' : '#c8ccd6') : color.main}
               strokeWidth="1.5"
               className="sr-node-rect"
             />
@@ -312,11 +312,11 @@ function FractionDisplay({ numerator, denominator, label }) {
 function BlockDiagramSVG({ blockDiagram, isDark }) {
   if (!blockDiagram) return null;
   const { b_gains, a_gains, delay_count } = blockDiagram;
-  const textColor = isDark ? '#f1f5f9' : '#1e293b';
-  const lineColor = '#14b8a6';
-  const fbColor = '#00d9ff';
-  const blockFill = isDark ? '#1e293b' : '#f1f5f9';
-  const blockStroke = isDark ? '#334155' : '#cbd5e1';
+  const textColor = isDark ? '#ebe5d2' : '#0e1626';
+  const lineColor = '#dc6a2a';
+  const fbColor = '#4d7fb3';
+  const blockFill = isDark ? '#0e1626' : '#ebe5d2';
+  const blockStroke = isDark ? '#3a4252' : '#c8ccd6';
   const hasFeedback = a_gains && a_gains.length > 0;
 
   const numDelays = delay_count || 1;
@@ -361,7 +361,7 @@ function BlockDiagramSVG({ blockDiagram, isDark }) {
 
       {/* w[n] node (center tap point) */}
       <circle cx={hasFeedback ? 104 : 68} cy="30" r="3" fill={lineColor} />
-      <text x={hasFeedback ? 104 : 68} y="20" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="8">w[n]</text>
+      <text x={hasFeedback ? 104 : 68} y="20" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="8">w[n]</text>
 
       {/* Feedforward branch going right → output adder */}
       {(() => {
@@ -584,35 +584,35 @@ function StemPlot({ plotData, theme, height = 220 }) {
   const backendY = plotData.layout?.yaxis || {};
   const yaxis = {
     ...backendY,
-    gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-    zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-    color: isDark ? '#94a3b8' : '#475569',
+    gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+    zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+    color: isDark ? '#6a7080' : '#3a4252',
   };
 
   const layout = {
     ...plotData.layout,
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
-      color: isDark ? '#94a3b8' : '#475569',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     title: {
       text: plotData.title,
-      font: { size: 13, color: isDark ? '#f1f5f9' : '#1e293b' },
+      font: { size: 13, color: isDark ? '#ebe5d2' : '#0e1626' },
     },
     xaxis: {
       ...plotData.layout?.xaxis,
-      gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-      color: isDark ? '#94a3b8' : '#475569',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     yaxis,
     legend: {
       ...plotData.layout?.legend,
-      bgcolor: isDark ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.9)',
-      font: { size: 10, color: isDark ? '#f1f5f9' : '#1e293b' },
+      bgcolor: isDark ? 'rgba(14, 22, 38,0.4)' : 'rgba(244, 240, 227,0.9)',
+      font: { size: 10, color: isDark ? '#ebe5d2' : '#0e1626' },
     },
     margin: { t: 40, r: 20, b: 45, l: 50 },
     height,

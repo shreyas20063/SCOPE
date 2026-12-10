@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useCallback, useRef, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './ModulationViewer.css';
 
 function useTheme() {
@@ -27,9 +27,9 @@ function useTheme() {
  * Tab navigation bar
  */
 const TABS = [
-  { id: 'am', label: 'Amplitude Modulation', color: '#2563EB' },
-  { id: 'fm_pm', label: 'Frequency & Phase', color: '#16A34A' },
-  { id: 'fdm', label: 'Freq Division Mux', color: '#CA8A04' },
+  { id: 'am', label: 'Amplitude Modulation', color: '#1d3f6e' },
+  { id: 'fm_pm', label: 'Frequency & Phase', color: '#2a6b42' },
+  { id: 'fdm', label: 'Freq Division Mux', color: '#a06f0c' },
 ];
 
 const TabBar = memo(function TabBar({ activeTab, onTabChange }) {
@@ -133,17 +133,17 @@ const AudioControls = memo(function AudioControls({ audioData, demoMode }) {
           <AudioPlayer
             audioData={audioData.original}
             label="Original"
-            color="#16A34A"
+            color="#2a6b42"
           />
           <AudioPlayer
             audioData={audioData.modulated}
             label="Modulated"
-            color="#CA8A04"
+            color="#a06f0c"
           />
           <AudioPlayer
             audioData={audioData.recovered}
             label="Recovered"
-            color="#2563EB"
+            color="#1d3f6e"
           />
         </div>
       </div>
@@ -156,12 +156,12 @@ const AudioControls = memo(function AudioControls({ audioData, demoMode }) {
           <AudioPlayer
             audioData={audioData.multiplexed}
             label="Multiplexed"
-            color="#CA8A04"
+            color="#a06f0c"
           />
           <AudioPlayer
             audioData={audioData.demodulated}
             label="Demodulated"
-            color="#2563EB"
+            color="#1d3f6e"
           />
         </div>
       </div>
@@ -190,42 +190,42 @@ const WaveformPlots = memo(function WaveformPlots({ plots }) {
                 uirevision: plot.layout?.uirevision || plot.id || `modulation-${index}`,
                 title: {
                   text: plot.title,
-                  font: { size: 14, color: isDark ? '#e2e8f0' : '#1e293b', family: 'system-ui, sans-serif' },
+                  font: { size: 14, color: isDark ? '#dde0e7' : '#0e1626', family: '"EB Garamond", Georgia, serif' },
                   x: 0.5,
                   xanchor: 'center',
                 },
-                paper_bgcolor: isDark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.98)',
-                plot_bgcolor: isDark ? 'rgba(15, 23, 42, 0.6)' : '#f8fafc',
-                font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 12 },
+                paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0.98)',
+                plot_bgcolor: isDark ? 'rgba(14, 22, 38, 0.6)' : '#f4f0e3',
+                font: { color: isDark ? '#dde0e7' : '#0e1626', size: 12 },
                 margin: { l: 60, r: 25, t: 40, b: 50 },
                 height: 180,
                 xaxis: {
                   ...plot.layout?.xaxis,
                   title: {
                     text: plot.layout?.xaxis?.title || 'Time (s)',
-                    font: { size: 12, color: '#94a3b8' },
+                    font: { size: 12, color: '#6a7080' },
                     standoff: 10,
                   },
-                  gridcolor: 'rgba(148, 163, 184, 0.2)',
-                  zerolinecolor: 'rgba(148, 163, 184, 0.4)',
-                  tickfont: { size: 10, color: '#94a3b8' },
+                  gridcolor: 'rgba(106, 112, 128, 0.2)',
+                  zerolinecolor: 'rgba(106, 112, 128, 0.4)',
+                  tickfont: { size: 10, color: '#6a7080' },
                   showgrid: true,
                   showline: true,
-                  linecolor: 'rgba(148, 163, 184, 0.3)',
+                  linecolor: 'rgba(106, 112, 128, 0.3)',
                 },
                 yaxis: {
                   ...plot.layout?.yaxis,
                   title: {
                     text: plot.layout?.yaxis?.title || 'Amplitude',
-                    font: { size: 12, color: '#94a3b8' },
+                    font: { size: 12, color: '#6a7080' },
                     standoff: 5,
                   },
-                  gridcolor: 'rgba(148, 163, 184, 0.2)',
-                  zerolinecolor: 'rgba(148, 163, 184, 0.4)',
-                  tickfont: { size: 10, color: '#94a3b8' },
+                  gridcolor: 'rgba(106, 112, 128, 0.2)',
+                  zerolinecolor: 'rgba(106, 112, 128, 0.4)',
+                  tickfont: { size: 10, color: '#6a7080' },
                   showgrid: true,
                   showline: true,
-                  linecolor: 'rgba(148, 163, 184, 0.3)',
+                  linecolor: 'rgba(106, 112, 128, 0.3)',
                 },
                 shapes: plot.layout?.shapes,
                 showlegend: false,

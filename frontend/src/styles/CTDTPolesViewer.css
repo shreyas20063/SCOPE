@@ -1,10 +1,10 @@
 /* CT/DT Poles Conversion viewer */
 
 .ctdt-viewer {
-  --ctdt-ct: #60a5fa;
-  --ctdt-stable: #2dd4bf;
-  --ctdt-marginal: #fbbf24;
-  --ctdt-unstable: #f87171;
+  --ctdt-ct: var(--c-steel-light);
+  --ctdt-stable: var(--accent-light);
+  --ctdt-marginal: var(--c-ochre-light);
+  --ctdt-unstable: var(--c-brick-light);
   --ctdt-gap: 1rem;
   display: flex;
   flex-direction: column;
@@ -13,10 +13,10 @@
 }
 
 [data-theme="light"] .ctdt-viewer {
-  --ctdt-ct: #1d4ed8;
-  --ctdt-stable: #0f766e;
-  --ctdt-marginal: #b45309;
-  --ctdt-unstable: #b91c1c;
+  --ctdt-ct: var(--accent-2-deep);
+  --ctdt-stable: var(--accent-deeper);
+  --ctdt-marginal: var(--c-ochre-deeper);
+  --ctdt-unstable: var(--c-brick-deeper);
 }
 
 .ctdt-color-ct { color: var(--ctdt-ct); }
@@ -87,7 +87,7 @@
 }
 
 .ctdt-card__value {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-primary);
@@ -231,7 +231,7 @@ div.ctdt-tex .katex-display > .katex { text-align: left; }
   background: var(--surface-hover);
 }
 
-.ctdt-table td { font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace; }
+.ctdt-table td { font-family: var(--font-mono); }
 .ctdt-table th:first-child,
 .ctdt-table td:first-child { text-align: center; }
 

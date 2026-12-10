@@ -618,7 +618,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     mCanvas.width = 128;
     mCanvas.height = 128;
     const mCtx = mCanvas.getContext('2d');
-    mCtx.fillStyle = '#ffffff';
+    mCtx.fillStyle = '#f4f0e3';
     mCtx.font = 'bold 80px Inter, -apple-system, sans-serif';
     mCtx.textAlign = 'center';
     mCtx.textBaseline = 'middle';
@@ -710,12 +710,12 @@ function MassSpring3D({ visualization2D, systemInfo }) {
       return sprite;
     };
 
-    const kLabel = makeLabel('k', '#3b82f6');
+    const kLabel = makeLabel('k', '#1d3f6e');
     kLabel.position.set(-0.16, (CEILING_REST_Y + MASS_REST_Y) / 2, 0);
     scene.add(kLabel);
     obj.kLabel = kLabel;
 
-    const bLabel = makeLabel('b', '#a855f7');
+    const bLabel = makeLabel('b', '#8e4f9e');
     bLabel.position.set(0.16, (CEILING_REST_Y + MASS_REST_Y) / 2, 0);
     scene.add(bLabel);
     obj.bLabel = bLabel;

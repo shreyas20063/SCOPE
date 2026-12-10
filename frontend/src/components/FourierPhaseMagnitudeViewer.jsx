@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useRef, useCallback, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/FourierPhaseMagnitudeViewer.css';
 
 /**
@@ -148,7 +148,7 @@ const ModeBadge = memo(function ModeBadge({ mode }) {
 
   const isUniformMag = mode === 'uniform_magnitude';
   const label = isUniformMag ? 'Uniform Magnitude' : 'Uniform Phase';
-  const color = isUniformMag ? '#ef4444' : '#10b981';
+  const color = isUniformMag ? '#b8372f' : '#2f7a4b';
 
   return (
     <span className="mode-badge-small" style={{ backgroundColor: `${color}20`, color, borderColor: `${color}40` }}>
@@ -197,7 +197,7 @@ const SourceCard = memo(function SourceCard({ source, sourceNum, color, type }) 
                   src={source?.reconstructed}
                   label="Reconstructed"
                   sublabel={source.mode === 'uniform_magnitude' ? 'Uniform |F|' : 'Uniform ∠F'}
-                  borderColor="#a78bfa"
+                  borderColor="#9278bd"
                 />
               </div>
             </div>
@@ -220,13 +220,13 @@ const SourceCard = memo(function SourceCard({ source, sourceNum, color, type }) 
                 src={source?.magnitude}
                 label="Magnitude |F(u,v)|"
                 sublabel="Frequency amplitudes"
-                borderColor="#ef4444"
+                borderColor="#b8372f"
               />
               <ImageCard
                 src={source?.phase}
                 label="Phase ∠F(u,v)"
                 sublabel="Frequency timing"
-                borderColor="#10b981"
+                borderColor="#2f7a4b"
               />
             </div>
           </div>
@@ -264,7 +264,7 @@ const SourcesTab = memo(function SourcesTab({ source1, source2, type }) {
       </div>
 
       <div className="sources-grid">
-        <SourceCard source={source1} sourceNum={1} color="#22d3ee" type={type} />
+        <SourceCard source={source1} sourceNum={1} color="#4d7fb3" type={type} />
 
         {/* Divider */}
         <div className="source-divider">
@@ -273,7 +273,7 @@ const SourcesTab = memo(function SourcesTab({ source1, source2, type }) {
           <div className="divider-line"></div>
         </div>
 
-        <SourceCard source={source2} sourceNum={2} color="#f87171" type={type} />
+        <SourceCard source={source2} sourceNum={2} color="#d26a62" type={type} />
       </div>
 
       {/* CTA to Hybrid Tab */}
@@ -325,14 +325,14 @@ const HybridTab = memo(function HybridTab({ hybrids, source1, source2, type }) {
               <ImageCard
                 src={hybrid1?.image}
                 label=""
-                borderColor="#34d399"
+                borderColor="#5c9c72"
                 large
               />
             ) : (
               <AudioPlayer
                 audioData={hybrid1?.audio}
                 label="Play Hybrid"
-                color="#34d399"
+                color="#5c9c72"
                 large
               />
             )}
@@ -375,14 +375,14 @@ const HybridTab = memo(function HybridTab({ hybrids, source1, source2, type }) {
               <ImageCard
                 src={hybrid2?.image}
                 label=""
-                borderColor="#fbbf24"
+                borderColor="#cf9e3a"
                 large
               />
             ) : (
               <AudioPlayer
                 audioData={hybrid2?.audio}
                 label="Play Hybrid"
-                color="#fbbf24"
+                color="#cf9e3a"
                 large
               />
             )}
@@ -515,20 +515,20 @@ const AudioWaveformPlots = memo(function AudioWaveformPlots({ plots }) {
               layout={{
                 ...plot.layout,
                 uirevision: plot.layout?.uirevision || plot.id || `fourier-pm-${index}`,
-                paper_bgcolor: 'rgba(0,0,0,0)',
-                plot_bgcolor: 'rgba(15, 23, 42, 0.5)',
-                font: { color: '#e2e8f0', size: 11 },
+                paper_bgcolor: 'rgba(14, 22, 38,0)',
+                plot_bgcolor: 'rgba(14, 22, 38, 0.5)',
+                font: { color: '#dde0e7', size: 11 },
                 margin: { l: 50, r: 20, t: 40, b: 40 },
                 height: plot.layout?.height || 180,
                 xaxis: {
                   ...plot.layout?.xaxis,
-                  gridcolor: 'rgba(148, 163, 184, 0.15)',
-                  zerolinecolor: 'rgba(148, 163, 184, 0.3)',
+                  gridcolor: 'rgba(106, 112, 128, 0.15)',
+                  zerolinecolor: 'rgba(106, 112, 128, 0.3)',
                 },
                 yaxis: {
                   ...plot.layout?.yaxis,
-                  gridcolor: 'rgba(148, 163, 184, 0.15)',
-                  zerolinecolor: 'rgba(148, 163, 184, 0.3)',
+                  gridcolor: 'rgba(106, 112, 128, 0.15)',
+                  zerolinecolor: 'rgba(106, 112, 128, 0.3)',
                 },
               }}
               config={{

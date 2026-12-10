@@ -10,7 +10,7 @@
  */
 
 import React, { useState, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/LensOpticsViewer.css';
 
 /**
@@ -67,7 +67,7 @@ const MetricRow = memo(function MetricRow({ label, value, unit, color }) {
   return (
     <div className="lens-metric-row">
       <span className="lens-metric-label">{label}</span>
-      <span className="lens-metric-value" style={{ color: color || '#e2e8f0' }}>
+      <span className="lens-metric-value" style={{ color: color || '#dde0e7' }}>
         {value}{unit && <span className="lens-metric-unit"> {unit}</span>}
       </span>
     </div>
@@ -148,14 +148,14 @@ const ImagesTab = memo(function ImagesTab({ metadata, plots }) {
                   ...originalPlot.layout,
                   autosize: true,
                   height: 350,
-                  font: { color: '#e2e8f0' },
+                  font: { color: '#dde0e7' },
                 }}
                 config={{ responsive: true, displayModeBar: false }}
                 style={{ width: '100%', height: '100%' }}
               />
             </div>
           ) : (
-            <ImageCard src={images.original} label="" borderColor="#00A0FF" large />
+            <ImageCard src={images.original} label="" borderColor="#4d7fb3" large />
           )}
         </div>
 
@@ -179,14 +179,14 @@ const ImagesTab = memo(function ImagesTab({ metadata, plots }) {
                   ...blurredPlot.layout,
                   autosize: true,
                   height: 350,
-                  font: { color: '#e2e8f0' },
+                  font: { color: '#dde0e7' },
                 }}
                 config={{ responsive: true, displayModeBar: false }}
                 style={{ width: '100%', height: '100%' }}
               />
             </div>
           ) : (
-            <ImageCard src={images.blurred} label="" borderColor="#FF5733" large />
+            <ImageCard src={images.blurred} label="" borderColor="#8b4a26" large />
           )}
         </div>
       </div>
@@ -263,7 +263,7 @@ const PSFTab = memo(function PSFTab({ metadata, plots }) {
                 ...psfPlot.layout,
                 autosize: true,
                 height: 300,
-                font: { color: '#e2e8f0', size: 10 },
+                font: { color: '#dde0e7', size: 10 },
               }}
               config={{ responsive: true, displayModeBar: false }}
               style={{ width: '100%', height: '100%' }}
@@ -281,7 +281,7 @@ const PSFTab = memo(function PSFTab({ metadata, plots }) {
                 ...crossSectionPlot.layout,
                 autosize: true,
                 height: 300,
-                font: { color: '#e2e8f0', size: 10 },
+                font: { color: '#dde0e7', size: 10 },
               }}
               config={{ responsive: true, displayModeBar: false }}
               style={{ width: '100%', height: '100%' }}
@@ -299,7 +299,7 @@ const PSFTab = memo(function PSFTab({ metadata, plots }) {
                 ...encircledEnergyPlot.layout,
                 autosize: true,
                 height: 280,
-                font: { color: '#e2e8f0', size: 10 },
+                font: { color: '#dde0e7', size: 10 },
               }}
               config={{ responsive: true, displayModeBar: false }}
               style={{ width: '100%', height: '100%' }}
@@ -326,31 +326,31 @@ const MetricsTab = memo(function MetricsTab({ metadata, plots }) {
       {/* Metrics Cards Grid */}
       <div className="lens-metrics-grid">
         {/* Lens Parameters */}
-        <MetricCard title="Lens Parameters" icon="🔭" color="#3b82f6">
+        <MetricCard title="Lens Parameters" icon="🔭" color="#1d3f6e">
           <MetricRow label="Aperture" value={lensInfo.diameter_mm} unit="mm" />
           <MetricRow label="Focal Length" value={lensInfo.focal_length_mm} unit="mm" />
           <MetricRow label="Wavelength" value={lensInfo.wavelength_nm} unit="nm" />
-          <MetricRow label="f-number" value={`f/${lensInfo.f_number}`} color="#22d3ee" />
+          <MetricRow label="f-number" value={`f/${lensInfo.f_number}`} color="#4d7fb3" />
           <MetricRow label="Numerical Aperture" value={lensInfo.numerical_aperture} />
           <MetricRow label="Rayleigh Limit" value={lensInfo.rayleigh_limit_arcsec} unit="arcsec" />
         </MetricCard>
 
         {/* PSF Metrics */}
-        <MetricCard title="PSF Metrics" icon="PSF" color="#a855f7">
-          <MetricRow label="FWHM" value={psfMetrics.fwhm_um} unit="um" color="#22c55e" />
-          <MetricRow label="Airy Radius" value={lensInfo.airy_radius_um} unit="um" color="#f59e0b" />
+        <MetricCard title="PSF Metrics" icon="PSF" color="#8e4f9e">
+          <MetricRow label="FWHM" value={psfMetrics.fwhm_um} unit="um" color="#2f7a4b" />
+          <MetricRow label="Airy Radius" value={lensInfo.airy_radius_um} unit="um" color="#b5810f" />
           <MetricRow label="EE50 Radius" value={psfMetrics.ee50_um} unit="um" />
           <MetricRow label="EE80 Radius" value={psfMetrics.ee80_um} unit="um" />
           <MetricRow label="Peak Intensity" value={psfMetrics.peak_intensity} />
-          <MetricRow label="Strehl Ratio" value={psfMetrics.strehl_ratio} color="#22d3ee" />
+          <MetricRow label="Strehl Ratio" value={psfMetrics.strehl_ratio} color="#4d7fb3" />
         </MetricCard>
 
         {/* Image Quality */}
-        <MetricCard title="Image Quality" icon="IQ" color="#22c55e">
-          <MetricRow label="SSIM" value={qualityMetrics.ssim} color="#22c55e" />
+        <MetricCard title="Image Quality" icon="IQ" color="#2f7a4b">
+          <MetricRow label="SSIM" value={qualityMetrics.ssim} color="#2f7a4b" />
           <MetricRow label="PSNR" value={qualityMetrics.psnr} unit="dB" />
           <MetricRow label="MSE" value={qualityMetrics.mse} />
-          <MetricRow label="Contrast Reduction" value={qualityMetrics.contrast_reduction} unit="%" color="#f59e0b" />
+          <MetricRow label="Contrast Reduction" value={qualityMetrics.contrast_reduction} unit="%" color="#b5810f" />
           <MetricRow label="Edge Preservation" value={qualityMetrics.edge_preservation} />
         </MetricCard>
       </div>
@@ -369,7 +369,7 @@ const MetricsTab = memo(function MetricsTab({ metadata, plots }) {
                 ...mtfPlot.layout,
                 autosize: true,
                 height: 280,
-                font: { color: '#e2e8f0', size: 11 },
+                font: { color: '#dde0e7', size: 11 },
               }}
               config={{ responsive: true, displayModeBar: false }}
               style={{ width: '100%', height: '100%' }}

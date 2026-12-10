@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useMemo, useCallback, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/PhasePortrait.css';
 
 // ============================================================================
@@ -45,13 +45,13 @@ const EQ_LABELS = {
 };
 
 const EQ_COLORS = {
-  stable_node: '#10b981',
-  unstable_node: '#ef4444',
-  saddle: '#f59e0b',
-  stable_spiral: '#06b6d4',
-  unstable_spiral: '#f97316',
-  center: '#8b5cf6',
-  degenerate: '#64748b',
+  stable_node: '#2f7a4b',
+  unstable_node: '#b8372f',
+  saddle: '#b5810f',
+  stable_spiral: '#2f7c8a',
+  unstable_spiral: '#8b4a26',
+  center: '#6d4a9c',
+  degenerate: '#6a7080',
 };
 
 function formatComplex(ev) {
@@ -93,7 +93,7 @@ const EquilibriumPanel = memo(function EquilibriumPanel({ equilibria, selectedId
           >
             <span
               className="pp-eq-dot"
-              style={{ backgroundColor: EQ_COLORS[eq.type] || '#64748b' }}
+              style={{ backgroundColor: EQ_COLORS[eq.type] || '#6a7080' }}
             />
             <span className="pp-eq-coords">
               ({eq.x1.toFixed(2)}, {eq.x2.toFixed(2)})
@@ -170,9 +170,9 @@ const TrajectoryList = memo(function TrajectoryList({ trajectories, onRemove, on
   }
 
   const COLORS = [
-    '#3b82f6', '#ef4444', '#10b981', '#f59e0b',
-    '#8b5cf6', '#ec4899', '#06b6d4', '#f97316',
-    '#84cc16', '#6366f1',
+    '#1d3f6e', '#b8372f', '#2f7a4b', '#b5810f',
+    '#6d4a9c', '#a8456f', '#2f7c8a', '#8b4a26',
+    '#7a8b2a', '#4b4f9a',
   ];
 
   return (
@@ -289,9 +289,9 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-        font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
         datarevision: `phase_portrait-${plot.title}-${Date.now()}`,
         uirevision: 'phase_portrait',
       },
@@ -305,9 +305,9 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-        font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
         datarevision: `time_series-${plot.title}-${Date.now()}`,
         uirevision: 'time_series',
       },

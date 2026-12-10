@@ -1529,18 +1529,18 @@ function SFGNode({ node }) {
   // Colors: teal for input/output, blue for sum, gray for branch
   let fillColor, strokeColor, labelColor;
   if (isIO) {
-    fillColor = 'rgba(20, 184, 166, 0.12)';
-    strokeColor = '#14b8a6';
-    labelColor = '#5eead4';
+    fillColor = 'rgba(220, 106, 42, 0.12)';
+    strokeColor = '#dc6a2a';
+    labelColor = '#e9a979';
   } else if (isBranch) {
-    fillColor = 'rgba(148, 163, 184, 0.35)';
-    strokeColor = '#94a3b8';
-    labelColor = '#94a3b8';
+    fillColor = 'rgba(106, 112, 128, 0.35)';
+    strokeColor = '#6a7080';
+    labelColor = '#6a7080';
   } else {
     // sum node
-    fillColor = 'rgba(59, 130, 246, 0.08)';
-    strokeColor = '#3b82f6';
-    labelColor = '#93c5fd';
+    fillColor = 'rgba(29, 63, 110, 0.08)';
+    strokeColor = '#1d3f6e';
+    labelColor = '#a9c0da';
   }
 
   return (
@@ -1596,8 +1596,8 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
   const isFeedback = dx < -10 || (isNegative && Math.abs(dx) > 30);
 
   // Edge colors: cyan forward, amber feedback, red for negative gains
-  const edgeColor = isFeedback ? '#f59e0b' : '#00d9ff';
-  const labelTextColor = isNegative ? '#ef4444' : (isFeedback ? '#f59e0b' : '#00d9ff');
+  const edgeColor = isFeedback ? '#b5810f' : '#4d7fb3';
+  const labelTextColor = isNegative ? '#b8372f' : (isFeedback ? '#b5810f' : '#4d7fb3');
 
   // Arrow marker
   const markerRef = isFeedback ? 'url(#sfg-arrow-feedback)' : 'url(#sfg-arrow-forward)';
@@ -1718,8 +1718,8 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
             pointerEvents: 'none', userSelect: 'none',
           }}>
             <div style={{
-              background: 'rgba(19, 27, 46, 0.95)', borderRadius: 8,
-              border: '1px solid rgba(255,255,255,0.1)', padding: '3px 10px',
+              background: 'rgba(14, 22, 38, 0.95)', borderRadius: 8,
+              border: '1px solid rgba(244, 240, 227,0.1)', padding: '3px 10px',
               whiteSpace: 'nowrap',
             }}>
               <div className="sfg-edge-label-katex" style={{ color: labelTextColor }}
@@ -1730,7 +1730,7 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
       ) : !hideLabel ? (
         <g>
           <rect x={labelX - labelWidth / 2} y={labelY - 12} width={labelWidth} height={24}
-            rx={8} fill="rgba(19, 27, 46, 0.95)" stroke="rgba(255,255,255,0.1)" strokeWidth={1} />
+            rx={8} fill="rgba(14, 22, 38, 0.95)" stroke="rgba(244, 240, 227,0.1)" strokeWidth={1} />
           <text x={labelX} y={labelY + 1} textAnchor="middle" dominantBaseline="central"
             fill={labelTextColor} fontSize={13} fontWeight={700}
             fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
@@ -1799,7 +1799,7 @@ function CustomTfBlock({ block, isSelected, onMouseDown, onPortMouseDown, onPort
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '100%', height: '100%',
-            color: isDefault ? 'rgba(148,163,184,0.7)' : 'var(--text-primary, #f1f5f9)',
+            color: isDefault ? 'rgba(106, 112, 128,0.7)' : 'var(--text-primary, #ebe5d2)',
             fontSize: expression.length > 15 ? '10px' : expression.length > 10 ? '11px' : '13px',
             overflow: 'hidden',
           }}
@@ -1996,7 +1996,7 @@ function exportPNG(svgElement) {
   const ctx = canvas.getContext('2d');
   const img = new Image();
   img.onload = () => {
-    ctx.fillStyle = rootStyle.getPropertyValue('--background-color').trim() || '#0a0e27';
+    ctx.fillStyle = rootStyle.getPropertyValue('--background-color').trim() || '#0e1626';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(blob => {
@@ -3240,21 +3240,21 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
           >
             <defs>
               <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--bd-wire-color, #007acc)" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--bd-wire-color, #1d3f6e)" />
               </marker>
               <filter id="blockShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="rgba(0,0,0,0.15)" />
+                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="rgba(14, 22, 38,0.15)" />
               </filter>
               <pattern id="grid" width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
-                <line x1={GRID_SIZE} y1="0" x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #e5e5e5)" strokeWidth="0.5" opacity="0.3" />
-                <line x1="0" y1={GRID_SIZE} x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #e5e5e5)" strokeWidth="0.5" opacity="0.3" />
+                <line x1={GRID_SIZE} y1="0" x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #dde0e7)" strokeWidth="0.5" opacity="0.3" />
+                <line x1="0" y1={GRID_SIZE} x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #dde0e7)" strokeWidth="0.5" opacity="0.3" />
               </pattern>
               {/* SFG arrowheads */}
               <marker id="sfg-arrow-forward" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--accent-color, #00d9ff)" opacity="0.85" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--accent-color, #4d7fb3)" opacity="0.85" />
               </marker>
               <marker id="sfg-arrow-feedback" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--warning-color, #f59e0b)" opacity="0.85" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--warning-color, #b5810f)" opacity="0.85" />
               </marker>
               {/* SFG node glow filter */}
               <filter id="sfgNodeGlow" x="-50%" y="-50%" width="200%" height="200%">
@@ -3279,8 +3279,8 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
                       x={bounds.left} y={bounds.top}
                       width={bounds.right - bounds.left}
                       height={bounds.bottom - bounds.top}
-                      fill="rgba(239, 68, 68, 0.03)"
-                      stroke="rgba(239, 68, 68, 0.12)"
+                      fill="rgba(184, 55, 47, 0.03)"
+                      stroke="rgba(184, 55, 47, 0.12)"
                       strokeWidth="0.75"
                       strokeDasharray="4 3"
                       rx={4}
@@ -3349,7 +3349,7 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
                   <SFGNode key={`sfg-n-${node.id}`} node={node} />
                 ))}
                 {(!sfgGraph || sfgGraph.nodes.length === 0) && (
-                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #64748b)" fontSize="16" fontFamily="Inter, sans-serif">
+                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #6a7080)" fontSize="16" fontFamily="Inter, sans-serif">
                     No diagram to convert — add blocks in Diagram view
                   </text>
                 )}
@@ -3481,10 +3481,10 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
         <div className="bd-toast" style={{
           position: 'absolute', bottom: '20px', left: '50%', transform: 'translateX(-50%)',
           width: 'max-content', maxWidth: 'calc(100% - 32px)',
-          background: 'var(--surface-color, #131b2e)', border: '1px solid var(--primary-color, #14b8a6)',
+          background: 'var(--surface-color, #0e1626)', border: '1px solid var(--primary-color, #dc6a2a)',
           borderRadius: 'var(--radius-md, 8px)', padding: '8px 16px',
-          color: 'var(--text-primary, #f1f5f9)', fontSize: '13px', zIndex: 100,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+          color: 'var(--text-primary, #ebe5d2)', fontSize: '13px', zIndex: 100,
+          boxShadow: '0 4px 12px rgba(14, 22, 38,0.4)',
         }}>
           {toastMessage}
         </div>

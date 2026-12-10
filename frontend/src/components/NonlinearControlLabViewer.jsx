@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useCallback, useMemo, useRef, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/NonlinearControlLab.css';
 
 // ============================================================================
@@ -120,7 +120,7 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Background
-    ctx.fillStyle = isDark ? '#131b2e' : '#f8fafc';
+    ctx.fillStyle = isDark ? '#0e1626' : '#f4f0e3';
     ctx.fillRect(0, 0, cw, ch);
 
     // Grid lines
@@ -144,7 +144,7 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
     // Linear trajectory (dashed, behind nonlinear)
     if (metadata?.trajectory_data?.x_linear) {
       drawTrajectory(ctx, metadata.trajectory_data.x_linear, transform, {
-        color: 'rgba(59, 130, 246, 0.4)',
+        color: 'rgba(29, 63, 110, 0.4)',
         lineWidth: 1.5,
         dash: [6, 4],
         projX: metadata.projection_x || 0,
@@ -155,13 +155,13 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
     // Nonlinear trajectory (solid, on top)
     if (metadata?.trajectory_data?.x_nonlinear) {
       drawTrajectory(ctx, metadata.trajectory_data.x_nonlinear, transform, {
-        color: '#ef4444',
+        color: '#b8372f',
         lineWidth: 2.5,
         dash: null,
         projX: metadata.projection_x || 0,
         projY: metadata.projection_y || 2,
         gradient: true,
-        gradientEnd: '#f59e0b',
+        gradientEnd: '#b5810f',
       });
     }
 
@@ -215,9 +215,9 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
 
 function drawGrid(ctx, transform, cw, ch, isDark) {
   const { xMin, xMax, yMin, yMax } = transform;
-  const gridColor = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(148, 163, 184, 0.15)';
-  const axisColor = isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(148, 163, 184, 0.35)';
-  const tickColor = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.7)';
+  const gridColor = isDark ? 'rgba(106, 112, 128, 0.08)' : 'rgba(106, 112, 128, 0.15)';
+  const axisColor = isDark ? 'rgba(106, 112, 128, 0.25)' : 'rgba(106, 112, 128, 0.35)';
+  const tickColor = isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.7)';
 
   // Compute nice grid spacing
   const xRange = xMax - xMin;
@@ -371,7 +371,7 @@ function drawVectorField(ctx, vfData, transform, cw, ch, isDark) {
 }
 
 function drawStreamlines(ctx, streamlines, transform) {
-  ctx.strokeStyle = 'rgba(20, 184, 166, 0.25)';
+  ctx.strokeStyle = 'rgba(220, 106, 42, 0.25)';
   ctx.lineWidth = 1;
   ctx.setLineDash([]);
 
@@ -478,16 +478,16 @@ function drawEquilibrium(ctx, eqX, eqY, transform, isStable) {
 
   if (isStable) {
     // Filled green circle
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.8)';
+    ctx.fillStyle = 'rgba(47, 122, 75, 0.8)';
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = '#2f7a4b';
     ctx.lineWidth = 1.5;
     ctx.stroke();
   } else {
     // Open red circle with X
-    ctx.strokeStyle = '#ef4444';
+    ctx.strokeStyle = '#b8372f';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -520,11 +520,11 @@ function drawROAOverlay(ctx, roaData, transform, cw, ch) {
       const h = cy1 - cy0;
 
       if (val === 1) {
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillStyle = 'rgba(47, 122, 75, 0.08)';
       } else if (val === -1) {
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+        ctx.fillStyle = 'rgba(184, 55, 47, 0.08)';
       } else {
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.06)';
+        ctx.fillStyle = 'rgba(181, 129, 15, 0.06)';
       }
       ctx.fillRect(cx0, cy0, w, h);
     }
@@ -535,7 +535,7 @@ function drawAxisLabels(ctx, transform, cw, ch, isDark) {
   // Origin label
   if (transform.xMin <= 0 && transform.xMax >= 0 && transform.yMin <= 0 && transform.yMax >= 0) {
     const [ox, oy] = transform.toCanvas(0, 0);
-    ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.4)' : 'rgba(100, 116, 139, 0.5)';
+    ctx.fillStyle = isDark ? 'rgba(106, 112, 128, 0.4)' : 'rgba(106, 112, 128, 0.5)';
     ctx.font = '10px "Fira Code", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
@@ -791,20 +791,20 @@ function NonlinearControlLabViewer({ metadata, plots, currentParams, onParamChan
 
   // Theme-aware Plotly layout
   const themeLayout = useMemo(() => ({
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
-      color: isDark ? '#f1f5f9' : '#1e293b',
+      color: isDark ? '#ebe5d2' : '#0e1626',
     },
     xaxis: {
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
     },
     yaxis: {
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
     },
   }), [isDark]);
 
@@ -818,8 +818,8 @@ function NonlinearControlLabViewer({ metadata, plots, currentParams, onParamChan
       yaxis: { ...plotData.layout?.yaxis, ...themeLayout.yaxis },
       legend: {
         ...plotData.layout?.legend,
-        font: { color: isDark ? '#94a3b8' : '#64748b', size: 11 },
-        bgcolor: 'rgba(0,0,0,0)',
+        font: { color: isDark ? '#6a7080' : '#6a7080', size: 11 },
+        bgcolor: 'rgba(14, 22, 38,0)',
       },
       autosize: true,
       height: height || undefined,

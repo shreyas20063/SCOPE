@@ -239,7 +239,7 @@
   height: 36px;
   border: none;
   border-radius: 50%;
-  color: white;
+  color: var(--paper);
   cursor: pointer;
   transition: transform 0.15s ease, opacity 0.15s ease;
   flex-shrink: 0;
@@ -287,17 +287,17 @@
 
 /* AM Content specific */
 .am-content .demo-header h3 {
-  color: #2563EB;
+  color: var(--accent-2);
 }
 
 /* FM Content specific */
 .fm-content .demo-header h3 {
-  color: #16A34A;
+  color: var(--c-forest-deep);
 }
 
 /* FDM Content specific */
 .fdm-content .demo-header h3 {
-  color: #CA8A04;
+  color: var(--c-ochre-deep);
 }
 
 /* Responsive adjustments */

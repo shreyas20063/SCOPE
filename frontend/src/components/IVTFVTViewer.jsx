@@ -76,9 +76,9 @@ function IVTFVTViewer({ metadata, plots, isUpdating }) {
           <span
             className="ivt-validity-badge"
             style={{
-              background: ivtValid ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
+              background: ivtValid ? 'rgba(47, 122, 75,0.15)' : 'rgba(184, 55, 47,0.15)',
               color: ivtColor,
-              borderColor: ivtValid ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)',
+              borderColor: ivtValid ? 'rgba(47, 122, 75,0.3)' : 'rgba(184, 55, 47,0.3)',
             }}
           >
             {ivtValid ? '✓ VALID' : '✗ INVALID'}
@@ -101,9 +101,9 @@ function IVTFVTViewer({ metadata, plots, isUpdating }) {
           <span
             className="ivt-validity-badge"
             style={{
-              background: fvtValid ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
+              background: fvtValid ? 'rgba(47, 122, 75,0.15)' : 'rgba(184, 55, 47,0.15)',
               color: fvtColor,
-              borderColor: fvtValid ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)',
+              borderColor: fvtValid ? 'rgba(47, 122, 75,0.3)' : 'rgba(184, 55, 47,0.3)',
             }}
           >
             {fvtValid ? '✓ VALID' : '✗ FAILS'}

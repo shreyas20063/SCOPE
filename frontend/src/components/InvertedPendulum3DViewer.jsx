@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/InvertedPendulum3D.css';
 
 const InvertedPendulum3D = lazy(() => import('./InvertedPendulum3D'));
@@ -45,8 +45,8 @@ function InvertedPendulum3DViewer({ metadata, plots }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
       },
     }));
   }, [plots, isDark]);

@@ -39,9 +39,9 @@ function BlockDiagram({ p0, convergence, animationStep, animationActive }) {
     }
   }, [animationStep, animationActive]);
 
-  const statusColor = convergence === 'converging' ? '#10b981'
-    : convergence === 'diverging' ? '#ef4444'
-    : '#f59e0b';
+  const statusColor = convergence === 'converging' ? '#2f7a4b'
+    : convergence === 'diverging' ? '#b8372f'
+    : '#b5810f';
 
   const p0Display = p0 % 1 === 0 ? p0.toFixed(0) : p0.toFixed(2);
   const isForward = pathMode === 'forward';
@@ -99,13 +99,13 @@ function BlockDiagram({ p0, convergence, animationStep, animationActive }) {
         {/* p₀ Gain block (triangle) */}
         <polygon points="135,82 100,94 135,106" className="gain-triangle" />
         <text x="122" y="98" textAnchor="middle"
-          style={{ fontSize: '11px', fontFamily: "'Fira Code', monospace", fill: statusColor, fontWeight: 600 }}>
+          style={{ fontSize: '11px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: statusColor, fontWeight: 600 }}>
           p₀
         </text>
 
         {/* p₀ value annotation */}
         <text x="118" y="118" textAnchor="middle"
-          style={{ fontSize: '9px', fontFamily: "'Fira Code', monospace", fill: statusColor, opacity: 0.8 }}>
+          style={{ fontSize: '9px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: statusColor, opacity: 0.8 }}>
           ={p0Display}
         </text>
 
@@ -183,7 +183,7 @@ function InfoPanel({ metadata }) {
           </span>
           {statusLabels[convergence] || convergence}
         </span>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: "'Fira Code', monospace" }}>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
           |p₀| = {abs_p0.toFixed(2)}
         </span>
         {geometric_sum_limit != null && (

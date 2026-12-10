@@ -73,27 +73,27 @@
 }
 
 .rh-badge-degree {
-  background: rgba(59, 130, 246, 0.12);
-  color: #3b82f6;
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: rgba(29, 63, 110, 0.12);
+  color: var(--accent-2);
+  border: 1px solid rgba(29, 63, 110, 0.2);
 }
 
 .rh-badge-stable {
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(47, 122, 75, 0.12);
   color: var(--success-color);
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(47, 122, 75, 0.2);
 }
 
 .rh-badge-unstable {
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba(184, 55, 47, 0.12);
   color: var(--error-color);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(184, 55, 47, 0.2);
 }
 
 .rh-badge-marginal {
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(181, 129, 15, 0.12);
   color: var(--warning-color);
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(181, 129, 15, 0.2);
 }
 
 .rh-preset-desc {
@@ -143,7 +143,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.88rem;
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -152,7 +152,7 @@
 
 .rh-routh-table thead th {
   padding: 10px 18px;
-  background: rgba(148, 163, 184, 0.06);
+  background: rgba(106, 112, 128, 0.06);
   color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: 600;
@@ -166,7 +166,7 @@
   padding: 12px 18px;
   text-align: center;
   color: var(--text-primary);
-  border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+  border-bottom: 1px solid rgba(14, 22, 38, 0.5);
   transition: background var(--transition-fast);
 }
 
@@ -175,13 +175,13 @@
 }
 
 .rh-routh-table tbody tr:hover td {
-  background: rgba(148, 163, 184, 0.04);
+  background: rgba(106, 112, 128, 0.04);
 }
 
 .rh-routh-power {
   font-weight: 700;
   color: var(--text-secondary) !important;
-  background: rgba(148, 163, 184, 0.04);
+  background: rgba(106, 112, 128, 0.04);
   min-width: 50px;
   border-right: 2px solid var(--border-color) !important;
   font-size: 0.85rem;
@@ -193,8 +193,8 @@
 }
 
 .rh-routh-cell.sign-change {
-  background: rgba(239, 68, 68, 0.1) !important;
-  color: #ef4444 !important;
+  background: rgba(184, 55, 47, 0.1) !important;
+  color: var(--c-brick) !important;
   font-weight: 700;
   position: relative;
 }
@@ -211,7 +211,7 @@
 }
 
 .rh-routh-flagged td {
-  background: rgba(245, 158, 11, 0.04) !important;
+  background: rgba(181, 129, 15, 0.04) !important;
 }
 
 .rh-routh-flag-cell {
@@ -223,7 +223,7 @@
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(181, 129, 15, 0.12);
   color: var(--warning-color);
   letter-spacing: 0.03em;
 }
@@ -242,20 +242,20 @@
 }
 
 .rh-routh-summary.stable {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.15);
+  background: rgba(47, 122, 75, 0.08);
+  border: 1px solid rgba(47, 122, 75, 0.15);
   color: var(--success-color);
 }
 
 .rh-routh-summary.unstable {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.15);
+  background: rgba(184, 55, 47, 0.08);
+  border: 1px solid rgba(184, 55, 47, 0.15);
   color: var(--error-color);
 }
 
 .rh-routh-summary.marginal {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.15);
+  background: rgba(181, 129, 15, 0.08);
+  border: 1px solid rgba(181, 129, 15, 0.15);
   color: var(--warning-color);
 }
 
@@ -308,11 +308,11 @@
 }
 
 .rh-stability-segment.stable {
-  background: rgba(16, 185, 129, 0.2);
+  background: rgba(47, 122, 75, 0.2);
 }
 
 .rh-stability-segment.unstable {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(184, 55, 47, 0.2);
 }
 
 .rh-stability-segment-label {
@@ -333,7 +333,7 @@
   background: var(--primary-color);
   border-radius: 2px;
   z-index: 2;
-  box-shadow: 0 0 8px rgba(20, 184, 166, 0.5);
+  box-shadow: none;
 }
 
 .rh-stability-k-label {
@@ -358,19 +358,19 @@
   font-weight: 500;
   padding: 5px 12px;
   border-radius: var(--radius-full);
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
 }
 
 .rh-stability-range-tag.stable {
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(47, 122, 75, 0.1);
   color: var(--success-color);
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(47, 122, 75, 0.2);
 }
 
 .rh-stability-range-tag.unstable {
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(184, 55, 47, 0.1);
   color: var(--error-color);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(184, 55, 47, 0.2);
 }
 
 /* ==========================================================================
@@ -418,7 +418,7 @@
 
 .rh-root-chip {
   font-size: 0.72rem;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   padding: 4px 10px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
@@ -426,17 +426,17 @@
 }
 
 .rh-root-chip.stable {
-  border-color: rgba(16, 185, 129, 0.3);
+  border-color: rgba(47, 122, 75, 0.3);
   color: var(--success-color);
 }
 
 .rh-root-chip.unstable {
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: rgba(184, 55, 47, 0.3);
   color: var(--error-color);
 }
 
 .rh-root-chip.marginal {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(181, 129, 15, 0.3);
   color: var(--warning-color);
 }
 
@@ -445,37 +445,37 @@
    ========================================================================== */
 
 [data-theme="light"] .rh-poly-banner {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(14, 22, 38, 0.08);
 }
 
 [data-theme="light"] .rh-routh-section,
 [data-theme="light"] .rh-stability-section,
 [data-theme="light"] .rh-plot-card {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(14, 22, 38, 0.08);
 }
 
 [data-theme="light"] .rh-routh-table {
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(14, 22, 38, 0.1);
 }
 
 [data-theme="light"] .rh-routh-table thead th {
-  background: rgba(0, 0, 0, 0.03);
-  border-bottom-color: rgba(0, 0, 0, 0.1);
+  background: rgba(14, 22, 38, 0.03);
+  border-bottom-color: rgba(14, 22, 38, 0.1);
 }
 
 [data-theme="light"] .rh-routh-table tbody td {
-  border-bottom-color: rgba(0, 0, 0, 0.06);
+  border-bottom-color: rgba(14, 22, 38, 0.06);
 }
 
 [data-theme="light"] .rh-routh-power {
-  background: rgba(0, 0, 0, 0.02);
-  border-right-color: rgba(0, 0, 0, 0.1) !important;
+  background: rgba(14, 22, 38, 0.02);
+  border-right-color: rgba(14, 22, 38, 0.1) !important;
 }
 
 [data-theme="light"] .rh-stability-bar {
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(14, 22, 38, 0.1);
 }
 
 /* ==========================================================================

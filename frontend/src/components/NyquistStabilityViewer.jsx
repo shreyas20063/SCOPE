@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './NyquistStabilityViewer.css';
 
 const FRAME_INTERVAL_BASE = 40; // ~25fps
@@ -159,8 +159,8 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [im],
           type: 'scatter',
           mode: 'markers',
-          marker: { color: '#fbbf24', size: 14, symbol: 'circle',
-                    line: { color: '#fff', width: 2 } },
+          marker: { color: '#cf9e3a', size: 14, symbol: 'circle',
+                    line: { color: '#f4f0e3', width: 2 } },
           name: 'Current point',
           showlegend: false,
           hoverinfo: 'skip',
@@ -184,7 +184,7 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [0, im],
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#fbbf24', width: 1.5, dash: 'dash' },
+          line: { color: '#cf9e3a', width: 1.5, dash: 'dash' },
           showlegend: false,
           hoverinfo: 'skip',
         });
@@ -194,8 +194,8 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [im],
           type: 'scatter',
           mode: 'markers',
-          marker: { color: '#fbbf24', size: 14, symbol: 'circle',
-                    line: { color: '#fff', width: 2 } },
+          marker: { color: '#cf9e3a', size: 14, symbol: 'circle',
+                    line: { color: '#f4f0e3', width: 2 } },
           showlegend: false,
           hoverinfo: 'skip',
         });

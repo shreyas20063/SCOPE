@@ -41,27 +41,27 @@
 
 /* SVG elements */
 .sse-tf-block {
-  fill: rgba(20, 184, 166, 0.08);
+  fill: rgba(220, 106, 42, 0.08);
   stroke: var(--primary-color);
   stroke-width: 1.5;
 }
 
 .sse-signal-label {
   fill: var(--text-secondary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
 }
 
 .sse-sum-label {
   fill: var(--primary-color);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
 }
 
 .sse-sign-label {
   fill: var(--text-muted);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
 }
 
@@ -99,11 +99,11 @@
   align-items: center;
   padding: 4px 14px;
   border-radius: var(--radius-full);
-  background: rgba(245, 158, 11, 0.15);
+  background: rgba(181, 129, 15, 0.15);
   color: var(--warning-color);
   font-weight: 700;
   font-size: 14px;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   letter-spacing: 0.5px;
 }
 
@@ -113,8 +113,8 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--radius-md);
-  background: rgba(148, 163, 184, 0.06);
-  font-family: 'Fira Code', monospace;
+  background: rgba(106, 112, 128, 0.06);
+  font-family: var(--font-mono);
   font-size: 13px;
 }
 
@@ -143,12 +143,12 @@
 }
 
 .sse-stability-badge.stable {
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(47, 122, 75, 0.12);
   color: var(--success-color);
 }
 
 .sse-stability-badge.unstable {
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba(184, 55, 47, 0.12);
   color: var(--error-color);
 }
 
@@ -191,13 +191,13 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
-  background: rgba(148, 163, 184, 0.04);
+  background: rgba(106, 112, 128, 0.04);
   border-bottom: 1px solid var(--border-color);
 }
 
 .sse-error-table tbody td {
   padding: 10px 16px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+  border-bottom: 1px solid rgba(14, 22, 38, 0.5);
   vertical-align: middle;
 }
 
@@ -221,13 +221,13 @@
 }
 
 .sse-fallback-formula {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
 }
 
 .sse-error-constant {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .sse-error-ess {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   font-size: 15px;
 }
@@ -262,7 +262,7 @@
 
 /* Row states based on ess value */
 .sse-error-row.zero-error {
-  background: rgba(16, 185, 129, 0.04);
+  background: rgba(47, 122, 75, 0.04);
 }
 
 .sse-error-row.zero-error .sse-error-ess {
@@ -274,7 +274,7 @@
 }
 
 .sse-error-row.finite-error {
-  background: rgba(245, 158, 11, 0.04);
+  background: rgba(181, 129, 15, 0.04);
 }
 
 .sse-error-row.finite-error .sse-error-ess {
@@ -286,7 +286,7 @@
 }
 
 .sse-error-row.infinite-error {
-  background: rgba(239, 68, 68, 0.04);
+  background: rgba(184, 55, 47, 0.04);
 }
 
 .sse-error-row.infinite-error .sse-error-ess {
@@ -298,7 +298,7 @@
 }
 
 .sse-error-row.unstable-row {
-  background: rgba(239, 68, 68, 0.06);
+  background: rgba(184, 55, 47, 0.06);
 }
 
 .sse-error-row.unstable-row td {
@@ -309,7 +309,7 @@
 /* Active row (matching selected input type) */
 .sse-error-row.active {
   border-left: 3px solid var(--primary-color);
-  background: rgba(20, 184, 166, 0.06) !important;
+  background: rgba(220, 106, 42, 0.06) !important;
 }
 
 .sse-error-row.active .sse-error-input {
@@ -323,7 +323,7 @@
 }
 
 .sse-error-row.clickable:hover {
-  background: rgba(20, 184, 166, 0.08) !important;
+  background: rgba(220, 106, 42, 0.08) !important;
 }
 
 /* Section hint */
@@ -336,8 +336,8 @@
 
 /* Feedback block variant */
 .sse-feedback-block {
-  fill: rgba(124, 58, 237, 0.08);
-  stroke: var(--accent-purple, #7c3aed);
+  fill: rgba(90, 58, 138, 0.08);
+  stroke: var(--accent-purple, var(--c-plum-deep));
 }
 
 /* ==========================================================================
@@ -396,7 +396,7 @@
 }
 
 .sse-fvt-fallback {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--text-secondary);
   white-space: pre-wrap;
@@ -415,8 +415,8 @@
   gap: 8px;
   padding: 8px 12px;
   margin-bottom: 12px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(184, 55, 47, 0.08);
+  border: 1px solid rgba(184, 55, 47, 0.2);
   border-radius: var(--radius-md);
   color: var(--error-color);
   font-size: 12px;
@@ -429,7 +429,7 @@
 
 .sse-disturbance-panel {
   background: var(--surface-color);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid rgba(181, 129, 15, 0.3);
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
@@ -513,73 +513,73 @@
    ========================================================================== */
 
 [data-theme="light"] .sse-block-diagram {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(226, 232, 240, 0.8);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(221, 224, 231, 0.8);
 }
 
 [data-theme="light"] .sse-info-strip {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(226, 232, 240, 0.8);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(221, 224, 231, 0.8);
 }
 
 [data-theme="light"] .sse-type-badge {
-  background: rgba(245, 158, 11, 0.1);
+  background: rgba(181, 129, 15, 0.1);
 }
 
 [data-theme="light"] .sse-info-item {
-  background: rgba(148, 163, 184, 0.08);
+  background: rgba(106, 112, 128, 0.08);
 }
 
 [data-theme="light"] .sse-error-table-wrapper {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(226, 232, 240, 0.8);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(221, 224, 231, 0.8);
 }
 
 [data-theme="light"] .sse-error-table thead th {
-  background: rgba(241, 245, 249, 0.8);
-  border-bottom-color: rgba(226, 232, 240, 0.8);
-  color: #475569;
+  background: rgba(235, 229, 210, 0.8);
+  border-bottom-color: rgba(221, 224, 231, 0.8);
+  color: var(--ink-2);
 }
 
 [data-theme="light"] .sse-error-table tbody td {
-  border-bottom-color: rgba(226, 232, 240, 0.5);
+  border-bottom-color: rgba(221, 224, 231, 0.5);
 }
 
 [data-theme="light"] .sse-error-row.zero-error {
-  background: rgba(16, 185, 129, 0.06);
+  background: rgba(47, 122, 75, 0.06);
 }
 
 [data-theme="light"] .sse-error-row.finite-error {
-  background: rgba(245, 158, 11, 0.06);
+  background: rgba(181, 129, 15, 0.06);
 }
 
 [data-theme="light"] .sse-error-row.infinite-error {
-  background: rgba(239, 68, 68, 0.06);
+  background: rgba(184, 55, 47, 0.06);
 }
 
 [data-theme="light"] .sse-error-row.active {
-  background: rgba(20, 184, 166, 0.08) !important;
+  background: rgba(220, 106, 42, 0.08) !important;
 }
 
 [data-theme="light"] .sse-fvt-panel {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(226, 232, 240, 0.8);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(221, 224, 231, 0.8);
 }
 
 [data-theme="light"] .sse-fvt-toggle {
-  color: #475569;
+  color: var(--ink-2);
 }
 
 [data-theme="light"] .sse-fvt-toggle:hover {
-  color: #1e293b;
+  color: var(--ink);
 }
 
 [data-theme="light"] .sse-plot-card {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(226, 232, 240, 0.8);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(221, 224, 231, 0.8);
 }
 
 [data-theme="light"] .sse-disturbance-panel {
-  background: rgba(248, 250, 252, 0.98);
-  border-color: rgba(245, 158, 11, 0.25);
+  background: rgba(244, 240, 227, 0.98);
+  border-color: rgba(181, 129, 15, 0.25);
 }

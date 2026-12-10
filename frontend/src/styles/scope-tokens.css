@@ -1,0 +1,73 @@
+/* SCOPE · textbook design tokens
+   Source of truth: the design handoff's shared/tokens.css (paper / ink / accents /
+   type). The data palette below extends it for plots, status colours and
+   diagrams; frontend/src/theme/colorMap.json maps every legacy colour onto it.
+*/
+
+:root {
+  /* Specimen palette (authoritative) */
+  --paper:   #f4f0e3;
+  --paper-2: #ebe5d2;
+  --paper-3: #ddd5b8;
+  --ink:     #0e1626;
+  --ink-2:   #3a4252;
+  --ink-3:   #6a7080;
+  --ink-4:   #9aa0ad;
+  --rule:    #c8ccd6;
+  --rule-2:  #dde0e7;
+  --accent:        #dc6a2a;  /* tangerine: emphasis, current state, links-on-hover */
+  --accent-soft:   #f3d6bd;  /* tangerine tint: selection, soft fills */
+  --accent-2:      #1d3f6e;  /* navy: pull quotes, worked-example chrome */
+  --accent-2-soft: #c8d3e3;  /* navy tint */
+
+  /* Accent shades (hover / pressed / tints) */
+  --accent-deep:    #b9561e;
+  --accent-deeper:  #9e4a19;
+  --accent-light:   #e08a52;
+  --accent-pale:    #e9a979;
+  --accent-2-deep:  #183660;
+
+  /* Data palette: printed-ink hues, all legible on paper */
+  --c-steel:        #4d7fb3;
+  --c-steel-deep:   #3d6f9f;
+  --c-steel-deeper: #2f5d8a;
+  --c-steel-light:  #7fa3c9;
+  --c-steel-pale:   #a9c0da;
+  --c-petrol:       #2f7c8a;
+  --c-indigo:       #4b4f9a;
+  --c-indigo-light: #7c80b8;
+  --c-brick:        #b8372f;
+  --c-brick-deep:   #9e2f28;
+  --c-brick-deeper: #8e2a24;
+  --c-brick-light:  #d26a62;
+  --c-brick-pale:   #e2a39d;
+  --c-sienna:       #8b4a26;
+  --c-sienna-light: #b06a3e;
+  --c-ochre:        #b5810f;
+  --c-ochre-deep:   #a06f0c;
+  --c-ochre-deeper: #8a5e0a;
+  --c-ochre-light:  #cf9e3a;
+  --c-ochre-pale:   #d9b25a;
+  --c-forest:       #2f7a4b;
+  --c-forest-deep:  #2a6b42;
+  --c-forest-deeper:#22573a;
+  --c-forest-light: #5c9c72;
+  --c-forest-pale:  #a4c9ae;
+  --c-olive:        #7a8b2a;
+  --c-plum:         #6d4a9c;
+  --c-plum-deep:    #5a3a8a;
+  --c-orchid:       #8e4f9e;
+  --c-plum-light:   #9278bd;
+  --c-plum-pale:    #c2b3da;
+  --c-berry:        #a8456f;
+  --c-berry-deep:   #8a3559;
+  --c-berry-light:  #c77b9b;
+  --c-berry-pale:   #ddb1c4;
+
+  /* Type system */
+  --font-display: "Fraunces", "EB Garamond", Georgia, serif;
+  --font-body:    "EB Garamond", "Newsreader", Georgia, serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+}
+
+::selection { background: var(--accent-soft); color: var(--ink); }

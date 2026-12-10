@@ -10,7 +10,7 @@
  */
 
 import React, { memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/ConvolutionViewer.css';
 
 /**

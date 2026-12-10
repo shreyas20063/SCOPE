@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/LeadLagDesigner.css';
 
 // ============================================================================
@@ -76,25 +76,25 @@ const BlockDiagram = memo(function BlockDiagram({ metadata }) {
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" preserveAspectRatio="xMidYMid meet">
         <defs>
           <marker id="lld-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #00d9ff)" />
+            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #4d7fb3)" />
           </marker>
         </defs>
 
         {/* r(t) input */}
         <line x1={25} y1={mainY} x2={sumX - sumR} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
         <text x={12} y={mainY - 10} className="lld-signal-label">R(s)</text>
 
         {/* Summing junction */}
         <circle cx={sumX} cy={mainY} r={sumR} fill="none"
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={1.5} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={1.5} />
         <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
           className="lld-sum-label">{'\u03A3'}</text>
         <text x={sumX - sumR - 4} y={mainY + sumR + 4} className="lld-sign-label">{'\u2212'}</text>
 
         {/* e(t) to compensator */}
         <line x1={sumX + sumR} y1={mainY} x2={compX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
         <text x={(sumX + sumR + compX) / 2} y={mainY - 10} textAnchor="middle"
           className="lld-signal-label" fontSize="10">E(s)</text>
 
@@ -113,7 +113,7 @@ const BlockDiagram = memo(function BlockDiagram({ metadata }) {
 
         {/* Compensator to plant */}
         <line x1={compX + compW} y1={mainY} x2={plantX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
 
         {/* Plant block */}
         <rect x={plantX} y={mainY - plantH / 2} width={plantW} height={plantH}
@@ -130,19 +130,19 @@ const BlockDiagram = memo(function BlockDiagram({ metadata }) {
 
         {/* y(t) output */}
         <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
         <text x={outX + 5} y={mainY - 10} className="lld-signal-label">Y(s)</text>
 
         {/* Takeoff point */}
-        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #00d9ff)" />
+        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #4d7fb3)" />
 
         {/* Feedback path */}
         <line x1={takeoffX} y1={mainY} x2={takeoffX} y2={feedbackY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
         <line x1={takeoffX} y1={feedbackY} x2={sumX} y2={feedbackY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
         <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#lld-arrow)" />
 
         {/* Unity feedback label */}
         <text x={(takeoffX + sumX) / 2} y={feedbackY - 6} textAnchor="middle"
@@ -186,7 +186,7 @@ const DesignInfoPanel = memo(function DesignInfoPanel({ designInfo }) {
             </div>
             <div className="lld-design-row">
               <span className="lld-design-label">{'\u03c6_max'}</span>
-              <span className="lld-design-value" style={{ color: '#10b981' }}>
+              <span className="lld-design-value" style={{ color: '#2f7a4b' }}>
                 {lead.phi_max.toFixed(1)}{'\u00b0'}
               </span>
             </div>
@@ -225,7 +225,7 @@ const DesignInfoPanel = memo(function DesignInfoPanel({ designInfo }) {
             </div>
             <div className="lld-design-row">
               <span className="lld-design-label">{'\u03c6_lag'}</span>
-              <span className="lld-design-value" style={{ color: '#ef4444' }}>
+              <span className="lld-design-value" style={{ color: '#b8372f' }}>
                 {lag.phi_max_lag.toFixed(1)}{'\u00b0'}
               </span>
             </div>
@@ -350,17 +350,17 @@ function LeadLagDesignerViewer({ metadata, plots }) {
 
   // Standard Plotly layout overrides for theme
   const themeLayout = useMemo(() => ({
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
-      color: isDark ? '#f1f5f9' : '#1e293b',
+      color: isDark ? '#ebe5d2' : '#0e1626',
     },
-    xaxis: { gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-             zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)' },
-    yaxis: { gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-             zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)' },
+    xaxis: { gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+             zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)' },
+    yaxis: { gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+             zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)' },
   }), [isDark]);
 
   const renderPlot = (plotData, height = 300) => {

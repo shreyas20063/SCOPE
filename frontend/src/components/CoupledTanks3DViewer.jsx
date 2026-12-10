@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/CoupledTanks3D.css';
 
 const CoupledTanks3D = lazy(() => import('./CoupledTanks3D'));
@@ -52,10 +52,10 @@ function CoupledTanks3DViewer({ metadata, plots }) {
   // Enrich plots with theme-aware colors
   const enrichedPlots = useMemo(() => {
     if (!plots) return [];
-    const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.12)';
-    const zerolineColor = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.25)';
-    const fontColor = isDark ? '#f1f5f9' : '#1e293b';
-    const axisFontColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.12)';
+    const zerolineColor = isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.25)';
+    const fontColor = isDark ? '#ebe5d2' : '#0e1626';
+    const axisFontColor = isDark ? '#6a7080' : '#6a7080';
 
     return plots.map(plot => {
       const layout = plot.layout || {};
@@ -74,15 +74,15 @@ function CoupledTanks3DViewer({ metadata, plots }) {
         ...plot,
         layout: {
           ...layout,
-          paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-          plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+          paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+          plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
           font: { ...layout.font, color: fontColor },
           xaxis: patchAxis(layout.xaxis),
           yaxis: patchAxis(layout.yaxis),
           legend: {
             ...layout.legend,
-            bgcolor: isDark ? 'rgba(15,23,42,0.8)' : 'rgba(255,255,255,0.9)',
-            bordercolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.15)',
+            bgcolor: isDark ? 'rgba(14, 22, 38,0.8)' : 'rgba(244, 240, 227,0.9)',
+            bordercolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.15)',
             font: { color: fontColor },
           },
         },

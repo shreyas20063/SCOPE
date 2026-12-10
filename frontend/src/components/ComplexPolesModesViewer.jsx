@@ -10,7 +10,7 @@
  */
 
 import React, { useMemo, useState, useEffect } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import PlotDisplay from './PlotDisplay';
 import '../styles/ComplexPolesModesViewer.css';
 
@@ -113,14 +113,14 @@ function ComplexPolesModesViewer({ metadata, plots, isUpdating }) {
         <div className="cpm-pole-cards" role="list" aria-label="System poles">
           <div className="cpm-pole-card pole-s1" role="listitem">
             <div className="cpm-pole-header">
-              <span className="cpm-pole-dot" style={{ backgroundColor: '#3b82f6' }} />
+              <span className="cpm-pole-dot" style={{ backgroundColor: '#1d3f6e' }} />
               <span className="cpm-pole-label">Pole s&#8321;</span>
             </div>
             <span className="cpm-pole-value">{formatPole(systemInfo.pole_s1)}</span>
           </div>
           <div className="cpm-pole-card pole-s2" role="listitem">
             <div className="cpm-pole-header">
-              <span className="cpm-pole-dot" style={{ backgroundColor: '#ef4444' }} />
+              <span className="cpm-pole-dot" style={{ backgroundColor: '#b8372f' }} />
               <span className="cpm-pole-label">Pole s&#8322;</span>
             </div>
             <span className="cpm-pole-value">{formatPole(systemInfo.pole_s2)}</span>
@@ -150,15 +150,15 @@ function ComplexPolesModesViewer({ metadata, plots, isUpdating }) {
                 data={helixPlot.data || []}
                 layout={{
                   ...helixPlot.layout,
-                  paper_bgcolor: isDark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.98)',
+                  paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0.98)',
                   font: {
-                    family: 'Inter, sans-serif',
+                    family: '"EB Garamond", Georgia, serif',
                     size: 12,
-                    color: isDark ? '#e2e8f0' : '#1e293b',
+                    color: isDark ? '#dde0e7' : '#0e1626',
                   },
                   title: {
                     text: helixPlot.title || '3D Helix',
-                    font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 14 },
+                    font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 14 },
                     x: 0.5,
                     xanchor: 'center',
                   },
@@ -166,25 +166,25 @@ function ComplexPolesModesViewer({ metadata, plots, isUpdating }) {
                     ...helixPlot.layout?.scene,
                     xaxis: {
                       ...helixPlot.layout?.scene?.xaxis,
-                      titlefont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
-                      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+                      titlefont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
+                      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
                     },
                     yaxis: {
                       ...helixPlot.layout?.scene?.yaxis,
-                      titlefont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
-                      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+                      titlefont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
+                      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
                     },
                     zaxis: {
                       ...helixPlot.layout?.scene?.zaxis,
-                      titlefont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
-                      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+                      titlefont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
+                      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
                     },
                   },
                   legend: {
                     ...helixPlot.layout?.legend,
                     font: {
                       size: 11,
-                      color: isDark ? '#94a3b8' : '#475569',
+                      color: isDark ? '#6a7080' : '#3a4252',
                     },
                   },
                   height: 380,
@@ -208,7 +208,7 @@ function ComplexPolesModesViewer({ metadata, plots, isUpdating }) {
           <div className="cpm-no-oscillation" style={{ flex: 1 }}>
             <div className="cpm-no-oscillation-content">
               <span className="cpm-no-oscillation-icon">
-                {dampingType === 'critically_damped' ? '&#9878;' : '&#128680;'}
+                {dampingType === 'critically_damped' ? '&#9878;' : '&#b9561e;'}
               </span>
               <strong>{dampingLabel}</strong>
               <span className="cpm-no-oscillation-text">

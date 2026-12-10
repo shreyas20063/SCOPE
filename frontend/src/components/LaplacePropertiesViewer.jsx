@@ -8,7 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/LaplacePropertiesViewer.css';
 
 /* ── Theme hook ────────────────────────────────────────── */
@@ -78,14 +78,14 @@ function SignalInfoCards({ signal1, signal2, needsSecond, roc1, roc2 }) {
 
   return (
     <div className="lp-signal-cards">
-      <div className="lp-signal-card" style={{ '--signal-color': '#3b82f6' }}>
+      <div className="lp-signal-card" style={{ '--signal-color': '#1d3f6e' }}>
         <div className="lp-signal-card-title">Signal 1</div>
         <div className="lp-signal-card-label">{signal1.label}</div>
         <div className="lp-signal-card-s">X&#x2081;(s) = {signal1.s_expr}</div>
         <div className="lp-signal-card-roc">{formatRoc(roc1)}</div>
       </div>
       {needsSecond && signal2 && (
-        <div className="lp-signal-card" style={{ '--signal-color': '#ef4444' }}>
+        <div className="lp-signal-card" style={{ '--signal-color': '#b8372f' }}>
           <div className="lp-signal-card-title">Signal 2</div>
           <div className="lp-signal-card-label">{signal2.label}</div>
           <div className="lp-signal-card-s">X&#x2082;(s) = {signal2.s_expr}</div>
@@ -118,45 +118,45 @@ function LinePlot({ plot, theme, height = 220, revision }) {
   const layout = {
     title: {
       text: plot.title || 'Plot',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 14 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 14 },
       x: 0.5,
       xanchor: 'center',
     },
-    paper_bgcolor: isDark ? '#0f172a' : 'rgba(255, 255, 255, 0.98)',
-    plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227, 0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      color: isDark ? '#dde0e7' : '#0e1626',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
     },
     xaxis: {
       ...backendXAxis,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: backendXAxis.title?.text || backendXAxis.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
     },
     yaxis: {
       ...backendYAxis,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: backendYAxis.title?.text || backendYAxis.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
     },
     legend: {
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 10 },
-      bgcolor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
+      font: { color: isDark ? '#dde0e7' : '#0e1626', size: 10 },
+      bgcolor: isDark ? 'rgba(14, 22, 38, 0.9)' : 'rgba(244, 240, 227, 0.9)',
+      bordercolor: isDark ? '#3a4252' : '#dde0e7',
       borderwidth: 1,
     },
     margin: { t: 40, r: 20, b: 45, l: 50 },
@@ -191,40 +191,40 @@ function SPlanePlot({ plot, theme, height = 340, revision }) {
   const layout = {
     title: {
       text: plot.title || 'S-Plane',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 14 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 14 },
       x: 0.5,
       xanchor: 'center',
     },
-    paper_bgcolor: isDark ? '#0f172a' : 'rgba(255, 255, 255, 0.98)',
-    plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227, 0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, sans-serif',
+      color: isDark ? '#dde0e7' : '#0e1626',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
     },
     xaxis: {
       ...bx,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: bx.title?.text || bx.title || 'Re(s)',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
     },
     yaxis: {
       ...by,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: by.title?.text || by.title || 'Im(s)',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
       scaleanchor: 'x',
       scaleratio: 1,
       constrain: 'domain',
@@ -232,9 +232,9 @@ function SPlanePlot({ plot, theme, height = 340, revision }) {
     annotations: backendLayout.annotations || [],
     legend: {
       ...backendLayout.legend,
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 10 },
-      bgcolor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
+      font: { color: isDark ? '#dde0e7' : '#0e1626', size: 10 },
+      bgcolor: isDark ? 'rgba(14, 22, 38, 0.9)' : 'rgba(244, 240, 227, 0.9)',
+      bordercolor: isDark ? '#3a4252' : '#dde0e7',
       borderwidth: 1,
     },
     margin: { l: 55, r: 25, t: 45, b: 50 },
@@ -281,8 +281,8 @@ function ROCLegend({ roc1, roc2, rocResult, property }) {
         <span
           className="lp-roc-swatch"
           style={{
-            '--swatch-color': 'rgba(59,130,246,0.6)',
-            '--swatch-bg': 'rgba(59,130,246,0.15)',
+            '--swatch-color': 'rgba(29, 63, 110,0.6)',
+            '--swatch-bg': 'rgba(29, 63, 110,0.15)',
           }}
         />
         <span>ROC&#x2081;: {formatRoc(roc1)}</span>
@@ -292,8 +292,8 @@ function ROCLegend({ roc1, roc2, rocResult, property }) {
           <span
             className="lp-roc-swatch"
             style={{
-              '--swatch-color': 'rgba(239,68,68,0.6)',
-              '--swatch-bg': 'rgba(239,68,68,0.15)',
+              '--swatch-color': 'rgba(184, 55, 47,0.6)',
+              '--swatch-bg': 'rgba(184, 55, 47,0.15)',
             }}
           />
           <span>ROC&#x2082;: {formatRoc(roc2)}</span>
@@ -304,8 +304,8 @@ function ROCLegend({ roc1, roc2, rocResult, property }) {
           <span
             className="lp-roc-swatch"
             style={{
-              '--swatch-color': 'rgba(20,184,166,0.8)',
-              '--swatch-bg': 'rgba(20,184,166,0.2)',
+              '--swatch-color': 'rgba(220, 106, 42,0.8)',
+              '--swatch-bg': 'rgba(220, 106, 42,0.2)',
             }}
           />
           <span>Result ROC: {formatRoc(rocResult)}</span>

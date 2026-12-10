@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useCallback, useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/DTCTComparatorViewer.css';
 
 // ── Theme hook ──────────────────────────────────────────────────────────────
@@ -87,36 +87,36 @@ function ResponsePlot({ plot, stabilityClass, label, theme }) {
 
   const layout = useMemo(() => ({
     ...(plot.layout || {}),
-    paper_bgcolor: isDark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? 'rgba(0,0,0,0)' : '#f8fafc',
+    paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
-      color: isDark ? '#f1f5f9' : '#1e293b',
+      color: isDark ? '#ebe5d2' : '#0e1626',
     },
     xaxis: {
       ...(plot.layout?.xaxis || {}),
       title: {
         ...(plot.layout?.xaxis?.title || {}),
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 13 },
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 13 },
       },
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.25)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.5)',
-      color: isDark ? '#94a3b8' : '#64748b',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.25)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.5)',
+      color: isDark ? '#6a7080' : '#6a7080',
     },
     yaxis: {
       ...(plot.layout?.yaxis || {}),
       title: {
         ...(plot.layout?.yaxis?.title || {}),
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 13 },
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 13 },
       },
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.25)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.5)',
-      color: isDark ? '#94a3b8' : '#64748b',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.25)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.5)',
+      color: isDark ? '#6a7080' : '#6a7080',
     },
     legend: {
-      font: { color: isDark ? '#94a3b8' : '#64748b', size: 10 },
-      bgcolor: 'rgba(0,0,0,0)',
+      font: { color: isDark ? '#6a7080' : '#6a7080', size: 10 },
+      bgcolor: 'rgba(14, 22, 38,0)',
     },
     margin: { t: 40, r: 20, b: 50, l: 55 },
     datarevision: plot.layout?.datarevision || `${plot.id}-${Date.now()}`,
@@ -158,15 +158,15 @@ const toX = (v) => CX + v * SCALE;
 
 // Pole colour by stability status (stable / marginal / unstable)
 function poleColorFor(status) {
-  if (status === 'Stable') return '#10b981';
-  if (status === 'Marginal') return '#f59e0b';
-  return '#ef4444';
+  if (status === 'Stable') return '#2f7a4b';
+  if (status === 'Marginal') return '#b5810f';
+  return '#b8372f';
 }
 
 function UnitCircleMap({ poleValue, status, theme }) {
   const isDark = theme === 'dark';
-  const axisColor = isDark ? '#475569' : '#94a3b8';
-  const textColor = isDark ? '#94a3b8' : '#64748b';
+  const axisColor = isDark ? '#3a4252' : '#6a7080';
+  const textColor = isDark ? '#6a7080' : '#6a7080';
 
   // Map pole to SVG x coordinate (real axis maps to horizontal)
   const poleX = toX(poleValue);
@@ -179,13 +179,13 @@ function UnitCircleMap({ poleValue, status, theme }) {
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-label="DT stability map with unit circle">
         {/* Unstable region fill (outside circle) */}
         <rect x="20" y="20" width={MAP_W - 40} height={MAP_H - 40}
-          fill="rgba(239,68,68,0.04)" rx="4" />
+          fill="rgba(184, 55, 47,0.04)" rx="4" />
         {/* Stable region fill (inside circle, |p| < 1) */}
         <circle cx={CX} cy={CY} r={SCALE}
-          fill="rgba(16,185,129,0.12)" stroke="none" />
+          fill="rgba(47, 122, 75,0.12)" stroke="none" />
         {/* Unit circle |p| = 1 */}
         <circle cx={CX} cy={CY} r={SCALE}
-          fill="none" stroke={isDark ? '#10b981' : '#059669'}
+          fill="none" stroke={isDark ? '#2f7a4b' : '#2a6b42'}
           strokeWidth="2" strokeDasharray="6,3" opacity="0.8" />
 
         {/* Axes */}
@@ -218,17 +218,17 @@ function UnitCircleMap({ poleValue, status, theme }) {
 
         {/* Boundary markers at ±1 (on the unit circle) */}
         <circle cx={toX(1)} cy={CY} r="3"
-          fill="none" stroke={isDark ? '#f59e0b' : '#d97706'} strokeWidth="1.5" />
+          fill="none" stroke={isDark ? '#b5810f' : '#a06f0c'} strokeWidth="1.5" />
         <circle cx={toX(-1)} cy={CY} r="3"
-          fill="none" stroke={isDark ? '#f59e0b' : '#d97706'} strokeWidth="1.5" />
+          fill="none" stroke={isDark ? '#b5810f' : '#a06f0c'} strokeWidth="1.5" />
 
         {/* Region labels: STABLE inside the circle (below the axis), UNSTABLE
             in the upper-right corner, well outside |p| = 1 */}
         <text x={CX} y={CY + 0.8 * SCALE} textAnchor="middle"
-          fontSize="8" fill="#10b981" fontWeight="600" fontFamily="Inter, sans-serif"
+          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif"
           opacity="0.9">STABLE</text>
         <text x={CX + 1.45 * SCALE} y={CY - 1.4 * SCALE} textAnchor="middle"
-          fontSize="8" fill="#ef4444" fontWeight="600" fontFamily="Inter, sans-serif"
+          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif"
           opacity="0.8">UNSTABLE</text>
 
         {/* Pole marker glow */}
@@ -236,9 +236,9 @@ function UnitCircleMap({ poleValue, status, theme }) {
           fill={`${poleColor}20`} stroke="none" />
         {/* Pole marker */}
         <circle cx={poleX} cy={CY} r="7"
-          fill={poleColor} stroke={isDark ? '#0f172a' : '#fff'}
+          fill={poleColor} stroke={isDark ? '#0e1626' : '#f4f0e3'}
           strokeWidth="2"
-          style={{ filter: isOnBoundary ? 'drop-shadow(0 0 8px #f59e0b)' : `drop-shadow(0 0 4px ${poleColor})` }} />
+          style={{ filter: isOnBoundary ? 'drop-shadow(0 0 8px #b5810f)' : `drop-shadow(0 0 4px ${poleColor})` }} />
         {/* Pole label */}
         <text x={poleX} y={CY - 16} textAnchor="middle"
           fontSize="10" fill={poleColor} fontWeight="600"
@@ -252,8 +252,8 @@ function UnitCircleMap({ poleValue, status, theme }) {
 
 function SPlaneMap({ poleValue, status, theme }) {
   const isDark = theme === 'dark';
-  const axisColor = isDark ? '#475569' : '#94a3b8';
-  const textColor = isDark ? '#94a3b8' : '#64748b';
+  const axisColor = isDark ? '#3a4252' : '#6a7080';
+  const textColor = isDark ? '#6a7080' : '#6a7080';
 
   // Map pole to SVG x (left half = stable for CT), same scale as the z-map
   const poleX = toX(poleValue);
@@ -266,15 +266,15 @@ function SPlaneMap({ poleValue, status, theme }) {
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-label="CT stability map with s-plane">
         {/* Stable region fill (left half-plane) */}
         <rect x="20" y="20" width={CX - 20} height={MAP_H - 40}
-          fill="rgba(16,185,129,0.08)" rx="4" />
+          fill="rgba(47, 122, 75,0.08)" rx="4" />
 
         {/* Unstable region fill (right half-plane) */}
         <rect x={CX} y="20" width={MAP_W - CX - 20} height={MAP_H - 40}
-          fill="rgba(239,68,68,0.04)" rx="4" />
+          fill="rgba(184, 55, 47,0.04)" rx="4" />
 
         {/* Stability boundary at Re=0 */}
         <line x1={CX} y1="20" x2={CX} y2={MAP_H - 20}
-          stroke={isDark ? '#f59e0b' : '#d97706'}
+          stroke={isDark ? '#b5810f' : '#a06f0c'}
           strokeWidth="2" strokeDasharray="6,3" opacity="0.7" />
 
         {/* Real axis */}
@@ -308,10 +308,10 @@ function SPlaneMap({ poleValue, status, theme }) {
 
         {/* Region labels */}
         <text x={CX / 2 + 10} y={38} textAnchor="middle"
-          fontSize="8" fill="#10b981" fontWeight="600" fontFamily="Inter, sans-serif"
+          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif"
           opacity="0.8">STABLE</text>
         <text x={CX + (MAP_W - CX) / 2 - 10} y={38} textAnchor="middle"
-          fontSize="8" fill="#ef4444" fontWeight="600" fontFamily="Inter, sans-serif"
+          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif"
           opacity="0.8">UNSTABLE</text>
 
         {/* Pole marker glow */}
@@ -319,9 +319,9 @@ function SPlaneMap({ poleValue, status, theme }) {
           fill={`${poleColor}20`} stroke="none" />
         {/* Pole marker */}
         <circle cx={poleX} cy={CY} r="7"
-          fill={poleColor} stroke={isDark ? '#0f172a' : '#fff'}
+          fill={poleColor} stroke={isDark ? '#0e1626' : '#f4f0e3'}
           strokeWidth="2"
-          style={{ filter: isOnBoundary ? 'drop-shadow(0 0 8px #f59e0b)' : `drop-shadow(0 0 4px ${poleColor})` }} />
+          style={{ filter: isOnBoundary ? 'drop-shadow(0 0 8px #b5810f)' : `drop-shadow(0 0 4px ${poleColor})` }} />
         {/* Pole label */}
         <text x={poleX} y={CY - 16} textAnchor="middle"
           fontSize="10" fill={poleColor} fontWeight="600"

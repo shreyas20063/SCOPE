@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 
 // ── Theme hook (standard pattern) ──────────────────────────────────────────
 
@@ -72,21 +72,21 @@ function SystemInfoBadge({ systemInfo }) {
     <div className="cp-info-badge">
       <div className="cp-badge-row">
         <span className="cp-badge-label">Poles</span>
-        <span className="cp-badge-value" style={{ fontFamily: "'Fira Code', monospace" }}>
+        <span className="cp-badge-value" style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
           {poleStr}
         </span>
       </div>
       <div className="cp-badge-row">
         <span className="cp-badge-label">Type</span>
         <span className="cp-badge-pill" style={{
-          background: poles_are_complex ? 'rgba(124,58,237,0.2)' : poles_are_repeated ? 'rgba(245,158,11,0.2)' : 'rgba(20,184,166,0.2)',
-          color: poles_are_complex ? '#a78bfa' : poles_are_repeated ? '#fbbf24' : '#14b8a6',
+          background: poles_are_complex ? 'rgba(90, 58, 138,0.2)' : poles_are_repeated ? 'rgba(181, 129, 15,0.2)' : 'rgba(220, 106, 42,0.2)',
+          color: poles_are_complex ? '#9278bd' : poles_are_repeated ? '#cf9e3a' : '#dc6a2a',
         }}>
           {poleType}
         </span>
         <span className="cp-badge-pill" style={{
-          background: is_stable ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)',
-          color: is_stable ? '#34d399' : '#f87171',
+          background: is_stable ? 'rgba(47, 122, 75,0.2)' : 'rgba(184, 55, 47,0.2)',
+          color: is_stable ? '#5c9c72' : '#d26a62',
         }}>
           {is_stable ? 'STABLE' : 'UNSTABLE'}
         </span>
@@ -142,11 +142,11 @@ function DecompositionStepper({ step, steps, onDecompose, onReset, isUpdating })
 // ── SVG Block Diagrams ─────────────────────────────────────────────────────
 
 function OriginalBlockDiagram({ a1, a2, isDark }) {
-  const textColor = isDark ? '#f1f5f9' : '#1e293b';
-  const lineColor = isDark ? '#14b8a6' : '#0d9488';
-  const feedbackColor = isDark ? '#00d9ff' : '#0284c7';
-  const blockFill = isDark ? '#1e293b' : '#f1f5f9';
-  const blockStroke = isDark ? '#334155' : '#cbd5e1';
+  const textColor = isDark ? '#ebe5d2' : '#0e1626';
+  const lineColor = isDark ? '#dc6a2a' : '#b9561e';
+  const feedbackColor = isDark ? '#4d7fb3' : '#3d6f9f';
+  const blockFill = isDark ? '#0e1626' : '#ebe5d2';
+  const blockStroke = isDark ? '#3a4252' : '#c8ccd6';
 
   return (
     <svg viewBox="0 0 340 200" className="cp-block-diagram" aria-label="Original direct-form block diagram">
@@ -185,7 +185,7 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
       <rect x="120" y="88" width="30" height="24" rx="4" fill={blockFill} stroke={blockStroke} strokeWidth="1.5" />
       <text x="135" y="104" textAnchor="middle" fill={feedbackColor} fontSize="10" fontWeight="bold">a₁</text>
       {/* a1 value */}
-      <text x="135" y="80" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">{a1?.toFixed(2)}</text>
+      <text x="135" y="80" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{a1?.toFixed(2)}</text>
 
       {/* a1 gain → adder */}
       <line x1="120" y1="100" x2="85" y2="100" stroke={feedbackColor} strokeWidth="1.5" />
@@ -200,7 +200,7 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
       <line x1="200" y1="155" x2="150" y2="155" stroke={feedbackColor} strokeWidth="1.5" />
       <rect x="120" y="143" width="30" height="24" rx="4" fill={blockFill} stroke={blockStroke} strokeWidth="1.5" />
       <text x="135" y="159" textAnchor="middle" fill={feedbackColor} fontSize="10" fontWeight="bold">a₂</text>
-      <text x="135" y="135" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">{a2?.toFixed(2)}</text>
+      <text x="135" y="135" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{a2?.toFixed(2)}</text>
 
       {/* a2 gain → adder (bend around) */}
       <line x1="120" y1="155" x2="60" y2="155" stroke={feedbackColor} strokeWidth="1.5" />
@@ -211,10 +211,10 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
 }
 
 function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
-  const textColor = isDark ? '#f1f5f9' : '#1e293b';
-  const lineColor = '#14b8a6';
-  const blockFill = isDark ? '#1e293b' : '#f1f5f9';
-  const blockStroke = isDark ? '#334155' : '#cbd5e1';
+  const textColor = isDark ? '#ebe5d2' : '#0e1626';
+  const lineColor = '#dc6a2a';
+  const blockFill = isDark ? '#0e1626' : '#ebe5d2';
+  const blockStroke = isDark ? '#3a4252' : '#c8ccd6';
 
   const p1Str = fmtPole(p1Real, p1Imag);
   const p2Str = fmtPole(p2Real, p2Imag);
@@ -236,7 +236,7 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
       <text x="125" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
         1/(1-{p1Str}z⁻¹)
       </text>
-      <text x="125" y="56" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">H₁(z)</text>
+      <text x="125" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">H₁(z)</text>
 
       {/* Arrow between blocks */}
       <line x1="180" y1="45" x2="208" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
@@ -246,7 +246,7 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
       <text x="265" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
         1/(1-{p2Str}z⁻¹)
       </text>
-      <text x="265" y="56" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">H₂(z)</text>
+      <text x="265" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">H₂(z)</text>
 
       {/* Output */}
       <line x1="320" y1="45" x2="348" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
@@ -256,12 +256,12 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
 }
 
 function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, p2Real, p2Imag, isDark }) {
-  const textColor = isDark ? '#f1f5f9' : '#1e293b';
-  const line1Color = '#fbbf24';
-  const line2Color = '#f472b6';
-  const sumColor = '#22d3ee';
-  const blockFill = isDark ? '#1e293b' : '#f1f5f9';
-  const blockStroke = isDark ? '#334155' : '#cbd5e1';
+  const textColor = isDark ? '#ebe5d2' : '#0e1626';
+  const line1Color = '#cf9e3a';
+  const line2Color = '#c77b9b';
+  const sumColor = '#4d7fb3';
+  const blockFill = isDark ? '#0e1626' : '#ebe5d2';
+  const blockStroke = isDark ? '#3a4252' : '#c8ccd6';
 
   const A1Str = fmtPole(A1Real, A1Imag);
   const A2Str = fmtPole(A2Real, A2Imag);
@@ -284,7 +284,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
 
       {/* Input */}
       <text x="5" y="77" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">x[n]</text>
-      <line x1="42" y1="72" x2="60" y2="72" stroke={isDark ? '#94a3b8' : '#64748b'} strokeWidth="1.5" />
+      <line x1="42" y1="72" x2="60" y2="72" stroke={isDark ? '#6a7080' : '#6a7080'} strokeWidth="1.5" />
 
       {/* Split point */}
       <circle cx="60" cy="72" r="3" fill={textColor} />
@@ -296,7 +296,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <text x="162" y="33" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
         {A1Str}/(1-{p1Str}z⁻¹)
       </text>
-      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">Mode 1</text>
+      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 1</text>
       <line x1="232" y1="35" x2="300" y2="35" stroke={line1Color} strokeWidth="1.5" />
 
       {/* Lower branch */}
@@ -306,7 +306,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <text x="162" y="108" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
         {A2Str}/(1-{p2Str}z⁻¹)
       </text>
-      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="9">Mode 2</text>
+      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 2</text>
       <line x1="232" y1="110" x2="300" y2="110" stroke={line2Color} strokeWidth="1.5" />
 
       {/* Adder */}
@@ -334,37 +334,37 @@ function StemPlot({ plotData, theme, height = 220 }) {
 
   const layout = {
     ...plotData.layout,
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
-      color: isDark ? '#94a3b8' : '#475569',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     title: {
       ...(plotData.layout?.title || {}),
       font: {
         size: 13,
-        color: isDark ? '#f1f5f9' : '#1e293b',
+        color: isDark ? '#ebe5d2' : '#0e1626',
       },
     },
     xaxis: {
       ...plotData.layout?.xaxis,
-      gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-      color: isDark ? '#94a3b8' : '#475569',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     yaxis: {
       ...plotData.layout?.yaxis,
       autorange: true,
-      gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-      color: isDark ? '#94a3b8' : '#475569',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     legend: {
       ...plotData.layout?.legend,
-      bgcolor: isDark ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.9)',
-      font: { size: 10, color: isDark ? '#f1f5f9' : '#1e293b' },
+      bgcolor: isDark ? 'rgba(14, 22, 38,0.4)' : 'rgba(244, 240, 227,0.9)',
+      font: { size: 10, color: isDark ? '#ebe5d2' : '#0e1626' },
     },
     margin: { t: 40, r: 20, b: 45, l: 50 },
     height,
@@ -448,13 +448,13 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
       {/* Three-panel layout */}
       <div className="cp-panels">
         {/* Original form — always visible */}
-        <FormPanel title="Original (Direct Form)" visible={true} color="#3b82f6">
+        <FormPanel title="Original (Direct Form)" visible={true} color="#1d3f6e">
           <OriginalBlockDiagram a1={info?.a1} a2={info?.a2} isDark={isDark} />
           <StemPlot plotData={findPlot('original_response')} theme={theme} />
         </FormPanel>
 
         {/* Cascade form — visible at step >= 2 */}
-        <FormPanel title="Cascade (Series) Form" visible={step >= 2} color="#14b8a6">
+        <FormPanel title="Cascade (Series) Form" visible={step >= 2} color="#dc6a2a">
           <CascadeBlockDiagram
             p1Real={info?.p1_real} p1Imag={info?.p1_imag}
             p2Real={info?.p2_real} p2Imag={info?.p2_imag}
@@ -464,7 +464,7 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
         </FormPanel>
 
         {/* Parallel form — visible at step >= 3 */}
-        <FormPanel title="Parallel (Partial Fraction) Form" visible={step >= 3} color="#22d3ee">
+        <FormPanel title="Parallel (Partial Fraction) Form" visible={step >= 3} color="#4d7fb3">
           <ParallelBlockDiagram
             A1Real={info?.A1_real} A1Imag={info?.A1_imag}
             p1Real={info?.p1_real} p1Imag={info?.p1_imag}
@@ -477,7 +477,7 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
 
         {/* Individual modes — visible at step 4 */}
         {step >= 4 && (
-          <FormPanel title="Individual Geometric Modes" visible={true} color="#fbbf24">
+          <FormPanel title="Individual Geometric Modes" visible={true} color="#cf9e3a">
             <StemPlot plotData={findPlot('individual_modes')} theme={theme} height={260} />
           </FormPanel>
         )}
@@ -498,8 +498,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           gap: 0.75rem;
           padding: 0.6rem 0.85rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .cp-badge-row {
           display: flex;
@@ -510,12 +510,12 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           font-size: 0.7rem;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           font-weight: 600;
         }
         .cp-badge-value {
           font-size: 0.82rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .cp-badge-pill {
           font-size: 0.68rem;
@@ -532,8 +532,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           gap: 0.6rem;
           padding: 0.75rem 1rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .cp-step-dots {
           display: flex;
@@ -544,35 +544,35 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           width: 10px;
           height: 10px;
           border-radius: 50%;
-          background: var(--border-color, #1e293b);
+          background: var(--border-color, #0e1626);
           transition: background var(--transition-fast, 150ms), transform var(--transition-fast, 150ms);
         }
         .cp-step-dot.active {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
         }
         .cp-step-dot.current {
           transform: scale(1.3);
-          box-shadow: 0 0 8px rgba(20, 184, 166, 0.5);
+          box-shadow: 0 0 8px rgba(220, 106, 42, 0.5);
         }
         .cp-step-title {
           font-size: 0.85rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .cp-step-equation {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
           font-size: 0.82rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           padding: 0.35rem 0.6rem;
-          background: rgba(0, 217, 255, 0.06);
+          background: rgba(77, 127, 179, 0.06);
           border-radius: var(--radius-sm, 6px);
-          border-left: 3px solid var(--accent-color, #00d9ff);
+          border-left: 3px solid var(--accent-color, #4d7fb3);
           overflow-x: auto;
           white-space: nowrap;
         }
         .cp-step-description {
           font-size: 0.75rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           line-height: 1.4;
         }
         .cp-step-actions {
@@ -593,21 +593,21 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           cursor: not-allowed;
         }
         .cp-btn-primary {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
-          border-color: var(--primary-color, #14b8a6);
+          border-color: var(--primary-color, #dc6a2a);
         }
         .cp-btn-primary:hover:not(:disabled) {
-          background: var(--primary-hover, #0d9488);
+          background: var(--primary-hover, #b9561e);
         }
         .cp-btn-secondary {
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
-          border-color: var(--border-color, #1e293b);
+          color: var(--text-secondary, #6a7080);
+          border-color: var(--border-color, #0e1626);
         }
         .cp-btn-secondary:hover:not(:disabled) {
-          border-color: var(--border-hover, #334155);
-          color: var(--text-primary, #f1f5f9);
+          border-color: var(--border-hover, #3a4252);
+          color: var(--text-primary, #ebe5d2);
         }
 
         /* ── Panels ── */
@@ -618,8 +618,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
         }
         .cp-form-panel {
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           overflow: hidden;
           transition: opacity var(--transition-slow, 400ms) ease, max-height var(--transition-slow, 400ms) ease, margin var(--transition-slow, 400ms) ease;
         }
@@ -640,8 +640,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           padding: 0.55rem 0.85rem;
           font-size: 0.78rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          color: var(--text-primary, #ebe5d2);
+          border-bottom: 1px solid var(--border-color, #0e1626);
         }
         .cp-form-panel-dot {
           width: 8px;

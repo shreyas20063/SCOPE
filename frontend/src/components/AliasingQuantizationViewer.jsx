@@ -9,7 +9,7 @@
  */
 
 import React, { useState, useRef, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/AliasingQuantizationViewer.css';
 
 /**

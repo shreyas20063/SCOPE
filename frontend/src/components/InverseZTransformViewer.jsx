@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 
 // ── Theme hook ───────────────────────────────────────────────────────────────
 
@@ -82,16 +82,16 @@ function SystemInfoBadge({ systemInfo }) {
       <div className="izt-badge-row">
         <span className="izt-badge-label">Type</span>
         <span className="izt-badge-pill" style={{
-          background: poleType === 'Complex Conjugate' ? 'rgba(124,58,237,0.2)' :
-            poleType === 'Repeated' ? 'rgba(245,158,11,0.2)' : 'rgba(20,184,166,0.2)',
-          color: poleType === 'Complex Conjugate' ? '#a78bfa' :
-            poleType === 'Repeated' ? '#fbbf24' : '#14b8a6',
+          background: poleType === 'Complex Conjugate' ? 'rgba(90, 58, 138,0.2)' :
+            poleType === 'Repeated' ? 'rgba(181, 129, 15,0.2)' : 'rgba(220, 106, 42,0.2)',
+          color: poleType === 'Complex Conjugate' ? '#9278bd' :
+            poleType === 'Repeated' ? '#cf9e3a' : '#dc6a2a',
         }}>
           {poleType}
         </span>
         <span className="izt-badge-pill" style={{
-          background: is_stable ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)',
-          color: is_stable ? '#34d399' : '#f87171',
+          background: is_stable ? 'rgba(47, 122, 75,0.2)' : 'rgba(184, 55, 47,0.2)',
+          color: is_stable ? '#5c9c72' : '#d26a62',
         }}>
           {is_stable ? 'STABLE' : 'UNSTABLE'}
         </span>
@@ -404,35 +404,35 @@ function StemPlot({ plotData, theme, height = 240 }) {
 
   const layout = {
     ...plotData.layout,
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
-      color: isDark ? '#94a3b8' : '#475569',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     title: {
       ...(plotData.layout?.title || {}),
-      font: { size: 13, color: isDark ? '#f1f5f9' : '#1e293b' },
+      font: { size: 13, color: isDark ? '#ebe5d2' : '#0e1626' },
     },
     xaxis: {
       ...plotData.layout?.xaxis,
       autorange: hasExplicitXRange ? false : true,
-      gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-      color: isDark ? '#94a3b8' : '#475569',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     yaxis: {
       ...plotData.layout?.yaxis,
       autorange: hasExplicitYRange ? false : true,
-      gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
-      color: isDark ? '#94a3b8' : '#475569',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
+      color: isDark ? '#6a7080' : '#3a4252',
     },
     legend: {
       ...plotData.layout?.legend,
-      bgcolor: isDark ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.9)',
-      font: { size: 10, color: isDark ? '#f1f5f9' : '#1e293b' },
+      bgcolor: isDark ? 'rgba(14, 22, 38,0.4)' : 'rgba(244, 240, 227,0.9)',
+      font: { size: 10, color: isDark ? '#ebe5d2' : '#0e1626' },
     },
     margin: { t: 40, r: 20, b: 45, l: 50 },
     height,
@@ -586,8 +586,8 @@ export default function InverseZTransformViewer({
           gap: 0.75rem;
           padding: 0.6rem 0.85rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .izt-badge-row {
           display: flex;
@@ -599,13 +599,13 @@ export default function InverseZTransformViewer({
           font-size: 0.7rem;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           font-weight: 600;
         }
         .izt-badge-value {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
           font-size: 0.82rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .izt-badge-pill {
           font-size: 0.68rem;
@@ -620,9 +620,9 @@ export default function InverseZTransformViewer({
           display: flex;
           gap: 0.25rem;
           padding: 0.25rem;
-          background: var(--surface-color, #131b2e);
+          background: var(--surface-color, #0e1626);
           border-radius: var(--radius-lg, 12px);
-          border: 1px solid var(--border-color, #1e293b);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .izt-method-tab {
           flex: 1;
@@ -633,15 +633,15 @@ export default function InverseZTransformViewer({
           font-weight: 600;
           cursor: pointer;
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           transition: all var(--transition-fast, 150ms);
         }
         .izt-method-tab:hover {
-          color: var(--text-primary, #f1f5f9);
-          background: rgba(148, 163, 184, 0.08);
+          color: var(--text-primary, #ebe5d2);
+          background: rgba(106, 112, 128, 0.08);
         }
         .izt-method-tab.active {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
         }
 
@@ -652,8 +652,8 @@ export default function InverseZTransformViewer({
           gap: 0.6rem;
           padding: 0.75rem 1rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .izt-step-dots {
           display: flex;
@@ -664,35 +664,35 @@ export default function InverseZTransformViewer({
           width: 10px;
           height: 10px;
           border-radius: 50%;
-          background: var(--border-color, #1e293b);
+          background: var(--border-color, #0e1626);
           transition: background var(--transition-fast, 150ms), transform var(--transition-fast, 150ms);
         }
         .izt-step-dot.active {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
         }
         .izt-step-dot.current {
           transform: scale(1.3);
-          box-shadow: 0 0 8px rgba(20, 184, 166, 0.5);
+          box-shadow: 0 0 8px rgba(220, 106, 42, 0.5);
         }
         .izt-step-title {
           font-size: 0.85rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .izt-step-equation {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
           font-size: 0.82rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           padding: 0.35rem 0.6rem;
-          background: rgba(0, 217, 255, 0.06);
+          background: rgba(77, 127, 179, 0.06);
           border-radius: var(--radius-sm, 6px);
-          border-left: 3px solid var(--accent-color, #00d9ff);
+          border-left: 3px solid var(--accent-color, #4d7fb3);
           overflow-x: auto;
           white-space: nowrap;
         }
         .izt-step-description {
           font-size: 0.75rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           line-height: 1.4;
         }
         .izt-step-actions {
@@ -716,21 +716,21 @@ export default function InverseZTransformViewer({
           cursor: not-allowed;
         }
         .izt-btn-primary {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
-          border-color: var(--primary-color, #14b8a6);
+          border-color: var(--primary-color, #dc6a2a);
         }
         .izt-btn-primary:hover:not(:disabled) {
-          background: var(--primary-hover, #0d9488);
+          background: var(--primary-hover, #b9561e);
         }
         .izt-btn-secondary {
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
-          border-color: var(--border-color, #1e293b);
+          color: var(--text-secondary, #6a7080);
+          border-color: var(--border-color, #0e1626);
         }
         .izt-btn-secondary:hover:not(:disabled) {
-          border-color: var(--border-hover, #334155);
-          color: var(--text-primary, #f1f5f9);
+          border-color: var(--border-hover, #3a4252);
+          color: var(--text-primary, #ebe5d2);
         }
 
         /* ── Main Grid ── */
@@ -746,16 +746,16 @@ export default function InverseZTransformViewer({
         /* ── Detail Panel ── */
         .izt-detail-panel {
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           overflow: hidden;
         }
         .izt-detail-header {
           padding: 0.55rem 0.85rem;
           font-size: 0.78rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          color: var(--text-primary, #ebe5d2);
+          border-bottom: 1px solid var(--border-color, #0e1626);
         }
         .izt-detail-steps {
           max-height: 380px;
@@ -771,15 +771,15 @@ export default function InverseZTransformViewer({
           transition: background var(--transition-fast, 150ms);
         }
         .izt-detail-step--current {
-          background: rgba(0, 217, 255, 0.06);
-          border-left: 3px solid var(--accent-color, #00d9ff);
+          background: rgba(77, 127, 179, 0.06);
+          border-left: 3px solid var(--accent-color, #4d7fb3);
         }
         .izt-detail-step-num {
           flex-shrink: 0;
           width: 22px;
           height: 22px;
           border-radius: 50%;
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
           font-size: 0.7rem;
           font-weight: 700;
@@ -794,20 +794,20 @@ export default function InverseZTransformViewer({
         .izt-detail-step-title {
           font-size: 0.78rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
           margin-bottom: 0.15rem;
         }
         .izt-detail-step-eq {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.75rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           overflow-x: auto;
           white-space: nowrap;
           padding: 0.2rem 0;
         }
         .izt-detail-step-desc {
           font-size: 0.7rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           margin-top: 0.1rem;
         }
 
@@ -819,11 +819,11 @@ export default function InverseZTransformViewer({
           gap: 0.2rem;
         }
         .izt-algebra-line {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.7rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           padding: 0.15rem 0.4rem;
-          background: rgba(148, 163, 184, 0.05);
+          background: rgba(106, 112, 128, 0.05);
           border-radius: var(--radius-sm, 6px);
           overflow-x: auto;
           white-space: nowrap;
@@ -844,15 +844,15 @@ export default function InverseZTransformViewer({
           padding: 0.3rem 0.5rem;
           border-radius: var(--radius-sm, 6px);
           font-size: 0.7rem;
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
         }
         .izt-pair-row.causal {
-          background: rgba(16, 185, 129, 0.08);
-          border-left: 2px solid #10b981;
+          background: rgba(47, 122, 75, 0.08);
+          border-left: 2px solid #2f7a4b;
         }
         .izt-pair-row.anticausal {
-          background: rgba(59, 130, 246, 0.08);
-          border-left: 2px solid #3b82f6;
+          background: rgba(29, 63, 110, 0.08);
+          border-left: 2px solid #1d3f6e;
         }
         .izt-pair-badge {
           font-size: 0.6rem;
@@ -862,29 +862,29 @@ export default function InverseZTransformViewer({
           flex-shrink: 0;
         }
         .causal .izt-pair-badge {
-          background: rgba(16, 185, 129, 0.2);
-          color: #34d399;
+          background: rgba(47, 122, 75, 0.2);
+          color: #5c9c72;
         }
         .anticausal .izt-pair-badge {
-          background: rgba(59, 130, 246, 0.2);
-          color: #60a5fa;
+          background: rgba(29, 63, 110, 0.2);
+          color: #7fa3c9;
         }
         .izt-pair-eq {
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           overflow-x: auto;
           white-space: nowrap;
         }
         .izt-pair-arrow {
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
         }
         .izt-pair-term {
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           font-weight: 500;
         }
 
         /* ── Method Detail ── */
         .izt-method-detail {
-          border-top: 1px solid var(--border-color, #1e293b);
+          border-top: 1px solid var(--border-color, #0e1626);
         }
         .izt-long-div-table, .izt-power-series {
           padding: 0.5rem;
@@ -898,14 +898,14 @@ export default function InverseZTransformViewer({
           padding: 0.15rem 0.4rem;
         }
         .izt-long-div-eq {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.75rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .izt-ps-term {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.75rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
           padding: 0.1rem 0.4rem;
         }
 
@@ -913,16 +913,16 @@ export default function InverseZTransformViewer({
         .izt-roc-selector {
           margin-top: 0.5rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           overflow: hidden;
         }
         .izt-roc-header {
           padding: 0.45rem 0.75rem;
           font-size: 0.75rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          color: var(--text-primary, #ebe5d2);
+          border-bottom: 1px solid var(--border-color, #0e1626);
         }
         .izt-roc-row {
           display: flex;
@@ -930,18 +930,18 @@ export default function InverseZTransformViewer({
           justify-content: space-between;
           gap: 0.5rem;
           padding: 0.4rem 0.75rem;
-          border-bottom: 1px solid rgba(30, 41, 59, 0.5);
+          border-bottom: 1px solid rgba(14, 22, 38, 0.5);
         }
         .izt-roc-row:last-child {
           border-bottom: none;
         }
         .izt-roc-pole {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.75rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .izt-roc-mag {
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           font-size: 0.7rem;
           margin-left: 0.3rem;
         }
@@ -955,27 +955,27 @@ export default function InverseZTransformViewer({
           font-size: 0.68rem;
           font-weight: 600;
           cursor: pointer;
-          border: 1px solid var(--border-color, #1e293b);
+          border: 1px solid var(--border-color, #0e1626);
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           transition: all var(--transition-fast, 150ms);
         }
         .izt-roc-btn.active {
-          background: rgba(16, 185, 129, 0.15);
-          color: #34d399;
-          border-color: rgba(16, 185, 129, 0.3);
+          background: rgba(47, 122, 75, 0.15);
+          color: #5c9c72;
+          border-color: rgba(47, 122, 75, 0.3);
         }
         .izt-roc-btn.active.anticausal {
-          background: rgba(59, 130, 246, 0.15);
-          color: #60a5fa;
-          border-color: rgba(59, 130, 246, 0.3);
+          background: rgba(29, 63, 110, 0.15);
+          color: #7fa3c9;
+          border-color: rgba(29, 63, 110, 0.3);
         }
 
         /* ── Quiz Panel ── */
         .izt-quiz-panel {
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           padding: 0.75rem;
           display: flex;
           flex-direction: column;
@@ -984,32 +984,32 @@ export default function InverseZTransformViewer({
         .izt-quiz-header {
           font-size: 0.82rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .izt-quiz-prompt {
           font-size: 0.78rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           text-align: center;
           padding: 1rem;
         }
         .izt-quiz-row {
           padding: 0.5rem;
           border-radius: var(--radius-md, 8px);
-          border: 1px solid var(--border-color, #1e293b);
+          border: 1px solid var(--border-color, #0e1626);
           transition: border-color var(--transition-fast, 150ms);
         }
         .izt-quiz-row.correct {
-          border-color: var(--success-color, #10b981);
-          background: rgba(16, 185, 129, 0.05);
+          border-color: var(--success-color, #2f7a4b);
+          background: rgba(47, 122, 75, 0.05);
         }
         .izt-quiz-row.incorrect {
-          border-color: var(--error-color, #ef4444);
-          background: rgba(239, 68, 68, 0.05);
+          border-color: var(--error-color, #b8372f);
+          background: rgba(184, 55, 47, 0.05);
         }
         .izt-quiz-pole {
-          font-family: 'Fira Code', monospace;
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.78rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
           display: block;
           margin-bottom: 0.3rem;
         }
@@ -1020,7 +1020,7 @@ export default function InverseZTransformViewer({
         }
         .izt-quiz-inputs label {
           font-size: 0.72rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           display: flex;
           align-items: center;
           gap: 0.3rem;
@@ -1029,15 +1029,15 @@ export default function InverseZTransformViewer({
           width: 80px;
           padding: 0.3rem 0.5rem;
           border-radius: var(--radius-sm, 6px);
-          border: 1px solid var(--border-color, #1e293b);
-          background: var(--background-secondary, #111827);
-          color: var(--text-primary, #f1f5f9);
-          font-family: 'Fira Code', monospace;
+          border: 1px solid var(--border-color, #0e1626);
+          background: var(--background-secondary, #0e1626);
+          color: var(--text-primary, #ebe5d2);
+          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
           font-size: 0.78rem;
         }
         .izt-quiz-input:focus {
           outline: none;
-          border-color: var(--primary-color, #14b8a6);
+          border-color: var(--primary-color, #dc6a2a);
         }
         .izt-quiz-input:disabled {
           opacity: 0.5;
@@ -1048,10 +1048,10 @@ export default function InverseZTransformViewer({
           margin-top: 0.25rem;
         }
         .correct .izt-quiz-feedback {
-          color: var(--success-color, #10b981);
+          color: var(--success-color, #2f7a4b);
         }
         .incorrect .izt-quiz-feedback {
-          color: var(--error-color, #ef4444);
+          color: var(--error-color, #b8372f);
         }
         .izt-quiz-actions {
           display: flex;
@@ -1070,8 +1070,8 @@ export default function InverseZTransformViewer({
 
         .izt-impulse-section, .izt-mag-section {
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           padding: 0.5rem;
         }
 

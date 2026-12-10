@@ -58,7 +58,7 @@
 
 .cpv-node-label {
   fill: var(--text-primary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
   pointer-events: none;
@@ -122,7 +122,7 @@
 }
 
 .cpv-mono {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   color: var(--accent-color);
 }
 
@@ -151,15 +151,15 @@
 }
 
 .cpv-badge-fir {
-  background: rgba(16, 185, 129, 0.15);
+  background: rgba(47, 122, 75, 0.15);
   color: var(--success-color);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(47, 122, 75, 0.3);
 }
 
 .cpv-badge-iir {
-  background: rgba(245, 158, 11, 0.15);
+  background: rgba(181, 129, 15, 0.15);
   color: var(--warning-color);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid rgba(181, 129, 15, 0.3);
 }
 
 /* ── Quiz Panel ─────────────────────────────────────────── */
@@ -210,7 +210,7 @@
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 1.1rem;
   font-weight: 700;
   padding: 0.625rem;
@@ -231,7 +231,7 @@
 .cpv-quiz-btn-correct {
   border-color: var(--success-color);
   color: var(--success-color);
-  background: rgba(16, 185, 129, 0.12);
+  background: rgba(47, 122, 75, 0.12);
 }
 
 .cpv-quiz-btn-disabled {
@@ -252,7 +252,7 @@
 }
 
 .cpv-new-quiz-btn:hover:not(:disabled) {
-  background: rgba(20, 184, 166, 0.2);
+  background: rgba(220, 106, 42, 0.2);
 }
 
 .cpv-new-quiz-btn:focus-visible {
@@ -281,32 +281,32 @@
 /* ── Light Theme ────────────────────────────────────────── */
 
 [data-theme="light"] .cpv-node {
-  fill: #f8fafc;
-  stroke: #64748b;
+  fill: var(--paper);
+  stroke: var(--ink-3);
 }
 
 [data-theme="light"] .cpv-adder {
-  fill: #f0fdfa;
-  stroke: #0d9488;
+  fill: var(--paper-2);
+  stroke: var(--accent-deep);
 }
 
 [data-theme="light"] .cpv-adder-sign {
-  stroke: #0d9488;
+  stroke: var(--accent-deep);
 }
 
 [data-theme="light"] .cpv-delay {
-  fill: #f0f9ff;
-  stroke: #0284c7;
+  fill: var(--paper-2);
+  stroke: var(--c-steel-deep);
 }
 
 [data-theme="light"] .cpv-edge {
-  stroke: #64748b;
+  stroke: var(--ink-3);
 }
 
 [data-theme="light"] .cpv-node-label {
-  fill: #1e293b;
+  fill: var(--ink);
 }
 
 [data-theme="light"] .cpv-io-label {
-  fill: #0f172a;
+  fill: var(--ink);
 }

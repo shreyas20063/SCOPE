@@ -12,7 +12,7 @@
  */
 
 import React, { useState, useMemo, useEffect, useCallback, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/SteadyStateError.css';
 
 // ============================================================================
@@ -107,25 +107,25 @@ const BlockDiagram = memo(function BlockDiagram({ metadata, isDark }) {
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" preserveAspectRatio="xMidYMid meet">
         <defs>
           <marker id="sse-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #00d9ff)" />
+            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #4d7fb3)" />
           </marker>
         </defs>
 
         {/* R(s) input */}
         <line x1={20} y1={mainY} x2={sumX - sumR} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
         <text x={10} y={mainY - 10} className="sse-signal-label">R(s)</text>
 
         {/* Sum junction */}
         <circle cx={sumX} cy={mainY} r={sumR} fill="none"
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={1.5} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={1.5} />
         <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
           className="sse-sum-label">{'\u03A3'}</text>
         <text x={sumX - sumR - 4} y={mainY + sumR + 4} className="sse-sign-label">{'\u2212'}</text>
 
         {/* E(s) to G(s) */}
         <line x1={sumX + sumR} y1={mainY} x2={blockX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
         <text x={(sumX + sumR + blockX) / 2} y={mainY - 10} textAnchor="middle"
           className="sse-signal-label" fontSize="10">E(s)</text>
 
@@ -133,11 +133,11 @@ const BlockDiagram = memo(function BlockDiagram({ metadata, isDark }) {
         {distMode === 'input' && (
           <>
             <circle cx={(sumX + sumR + blockX) / 2} cy={mainY} r={10} fill="none"
-              stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="3,2" />
+              stroke="#b5810f" strokeWidth={1.5} strokeDasharray="3,2" />
             <line x1={(sumX + sumR + blockX) / 2} y1={mainY - 22} x2={(sumX + sumR + blockX) / 2} y2={mainY - 10}
-              stroke="#f59e0b" strokeWidth={1.5} markerEnd="url(#sse-arrow)" />
+              stroke="#b5810f" strokeWidth={1.5} markerEnd="url(#sse-arrow)" />
             <text x={(sumX + sumR + blockX) / 2} y={mainY - 26} textAnchor="middle"
-              className="sse-signal-label" style={{ fill: '#f59e0b', fontSize: '9px' }}>D(s)</text>
+              className="sse-signal-label" style={{ fill: '#b5810f', fontSize: '9px' }}>D(s)</text>
           </>
         )}
 
@@ -155,41 +155,41 @@ const BlockDiagram = memo(function BlockDiagram({ metadata, isDark }) {
 
         {/* G(s) to Y(s) */}
         <line x1={blockX + blockW} y1={mainY} x2={outX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
         <text x={outX + 8} y={mainY - 10} className="sse-signal-label">Y(s)</text>
 
         {/* Output disturbance marker */}
         {distMode === 'output' && (
           <>
             <circle cx={(blockX + blockW + outX) / 2} cy={mainY} r={10} fill="none"
-              stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="3,2" />
+              stroke="#b5810f" strokeWidth={1.5} strokeDasharray="3,2" />
             <line x1={(blockX + blockW + outX) / 2} y1={mainY - 22} x2={(blockX + blockW + outX) / 2} y2={mainY - 10}
-              stroke="#f59e0b" strokeWidth={1.5} markerEnd="url(#sse-arrow)" />
+              stroke="#b5810f" strokeWidth={1.5} markerEnd="url(#sse-arrow)" />
             <text x={(blockX + blockW + outX) / 2} y={mainY - 26} textAnchor="middle"
-              className="sse-signal-label" style={{ fill: '#f59e0b', fontSize: '9px' }}>D(s)</text>
+              className="sse-signal-label" style={{ fill: '#b5810f', fontSize: '9px' }}>D(s)</text>
           </>
         )}
 
         {/* Takeoff point */}
-        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #00d9ff)" />
+        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #4d7fb3)" />
 
         {/* Feedback path */}
         <line x1={takeoffX} y1={mainY} x2={takeoffX} y2={feedbackY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
 
         {isUnity ? (
           <>
             <line x1={takeoffX} y1={feedbackY} x2={sumX} y2={feedbackY}
-              stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+              stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
             <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
-              stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+              stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
             <text x={(takeoffX + sumX) / 2} y={feedbackY - 6} textAnchor="middle"
               className="sse-signal-label" fontSize="10">Unity Feedback</text>
           </>
         ) : (
           <>
             <line x1={takeoffX} y1={feedbackY} x2={hBlockX + hBlockW} y2={feedbackY}
-              stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+              stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
             <rect x={hBlockX} y={feedbackY - hBlockH / 2} width={hBlockW} height={hBlockH}
               rx={5} className="sse-tf-block sse-feedback-block" />
             {feedbackHtml ? (
@@ -201,9 +201,9 @@ const BlockDiagram = memo(function BlockDiagram({ metadata, isDark }) {
                 className="sse-signal-label" fontSize="11">H(s)</text>
             )}
             <line x1={hBlockX} y1={feedbackY} x2={sumX} y2={feedbackY}
-              stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+              stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
             <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
-              stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
+              stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#sse-arrow)" />
           </>
         )}
       </svg>
@@ -250,7 +250,7 @@ const MetricsStrip = memo(function MetricsStrip({ metadata }) {
       {pm != null && pm !== Infinity && (
         <div className="sse-info-item">
           <span className="sse-info-label">PM</span>
-          <span className="sse-info-value" style={{ color: pm > 30 ? '#10b981' : pm > 0 ? '#f59e0b' : '#ef4444' }}>
+          <span className="sse-info-value" style={{ color: pm > 30 ? '#2f7a4b' : pm > 0 ? '#b5810f' : '#b8372f' }}>
             {fmtMargin(pm)}{'\u00b0'}
           </span>
         </div>
@@ -259,7 +259,7 @@ const MetricsStrip = memo(function MetricsStrip({ metadata }) {
       {gm != null && gm !== Infinity && (
         <div className="sse-info-item">
           <span className="sse-info-label">GM</span>
-          <span className="sse-info-value" style={{ color: gm > 6 ? '#10b981' : gm > 0 ? '#f59e0b' : '#ef4444' }}>
+          <span className="sse-info-value" style={{ color: gm > 6 ? '#2f7a4b' : gm > 0 ? '#b5810f' : '#b8372f' }}>
             {fmtMargin(gm)} dB
           </span>
         </div>
@@ -289,7 +289,7 @@ const MetricsStrip = memo(function MetricsStrip({ metadata }) {
       {Ms != null && (
         <div className="sse-info-item">
           <span className="sse-info-label">Ms</span>
-          <span className="sse-info-value" style={{ color: Ms > 2 ? '#ef4444' : Ms > 1.5 ? '#f59e0b' : '#10b981' }}>
+          <span className="sse-info-value" style={{ color: Ms > 2 ? '#b8372f' : Ms > 1.5 ? '#b5810f' : '#2f7a4b' }}>
             {Ms.toFixed(2)}
           </span>
         </div>
@@ -453,21 +453,21 @@ const DisturbancePanel = memo(function DisturbancePanel({ metadata, isDark }) {
           data={[{
             x: dist.t, y: dist.y_d, type: 'scatter', mode: 'lines',
             name: `y_d(t) [D=${dist.d_mag}]`,
-            line: { color: '#f59e0b', width: 2 },
+            line: { color: '#b5810f', width: 2 },
           }]}
           layout={{
-            paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-            plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-            font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+            paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+            plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+            font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
             margin: { t: 30, r: 25, b: 45, l: 55 },
             xaxis: { title: 'Time (s)',
-              gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-              zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)' },
+              gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+              zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)' },
             yaxis: { title: 'y_d(t)',
-              gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-              zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)' },
+              gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+              zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)' },
             autosize: true,
-            legend: { bgcolor: 'rgba(0,0,0,0)' },
+            legend: { bgcolor: 'rgba(14, 22, 38,0)' },
           }}
           config={{ responsive: true, displayModeBar: false }}
           useResizeHandler
@@ -500,16 +500,16 @@ export default function SteadyStateErrorViewer({ metadata, plots, onUpdateParams
   }, [onUpdateParams]);
 
   const themeLayout = useMemo(() => ({
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-    font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+    font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
     xaxis: {
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
     },
     yaxis: {
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.2)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.4)',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.2)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
     },
   }), [isDark]);
 
@@ -521,8 +521,8 @@ export default function SteadyStateErrorViewer({ metadata, plots, onUpdateParams
       ...themeLayout,
       xaxis: { ...plotData.layout?.xaxis, ...themeLayout.xaxis },
       yaxis: { ...plotData.layout?.yaxis, ...themeLayout.yaxis },
-      ...(yaxis2 ? { yaxis2: { ...yaxis2, gridcolor: isDark ? 'rgba(148,163,184,0.05)' : 'rgba(148,163,184,0.1)' } } : {}),
-      legend: { ...plotData.layout?.legend, font: { color: isDark ? '#94a3b8' : '#64748b', size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
+      ...(yaxis2 ? { yaxis2: { ...yaxis2, gridcolor: isDark ? 'rgba(106, 112, 128,0.05)' : 'rgba(106, 112, 128,0.1)' } } : {}),
+      legend: { ...plotData.layout?.legend, font: { color: isDark ? '#6a7080' : '#6a7080', size: 11 }, bgcolor: 'rgba(14, 22, 38,0)' },
       autosize: true,
       datarevision: `${plotData.id}-${Date.now()}`,
       uirevision: plotData.id,

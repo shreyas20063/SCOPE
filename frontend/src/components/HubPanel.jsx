@@ -348,7 +348,7 @@ function ControlSlotView({ data }) {
           {controller.gains && (
             <div className="hub-prop">
               <span className="hub-prop__key">Gains</span>
-              <span className="hub-prop__val" style={{ fontFamily: 'var(--font-mono)' }}>
+              <span className="hub-prop__val" style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}>
                 {JSON.stringify(controller.gains)}
               </span>
             </div>

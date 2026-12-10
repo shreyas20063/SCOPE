@@ -14,8 +14,8 @@
   width: 100%;
   border-radius: var(--radius-lg, 12px);
   overflow: hidden;
-  border: 1px solid var(--border-color, #1e293b);
-  background: var(--surface-color, #131b2e);
+  border: 1px solid var(--border-color, var(--ink));
+  background: var(--surface-color, var(--ink));
 }
 
 .bb3d-animation-panel {
@@ -45,7 +45,7 @@
   bottom: 8px;
   right: 12px;
   font-size: 11px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   pointer-events: none;
   opacity: 0.6;
 }
@@ -56,17 +56,17 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: rgba(10, 14, 39, 0.8);
-  border-top: 1px solid var(--border-color, #1e293b);
+  background: rgba(14, 22, 38, 0.8);
+  border-top: 1px solid var(--border-color, var(--ink));
 }
 
 .bb3d-ctrl-btn {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--border-color, #1e293b);
-  background: var(--surface-color, #131b2e);
-  color: var(--text-primary, #f1f5f9);
+  border: 1px solid var(--border-color, var(--ink));
+  background: var(--surface-color, var(--ink));
+  color: var(--text-primary, var(--paper-2));
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -76,21 +76,21 @@
 }
 
 .bb3d-ctrl-btn:hover {
-  border-color: var(--primary-color, #14b8a6);
-  background: var(--surface-hover, #1e293b);
+  border-color: var(--primary-color, var(--accent));
+  background: var(--surface-hover, var(--ink));
 }
 
 .bb3d-speed-btn {
   width: auto;
   padding: 0 10px;
   font-size: 12px;
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-family: var(--font-mono);
 }
 
 .bb3d-time-label {
   font-size: 12px;
-  font-family: var(--font-mono, 'Fira Code', monospace);
-  color: var(--text-secondary, #94a3b8);
+  font-family: var(--font-mono);
+  color: var(--text-secondary, var(--ink-3));
   margin-left: 4px;
 }
 
@@ -105,15 +105,15 @@
 }
 
 .bb3d-stability-badge.stable {
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--success-color, #10b981);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(47, 122, 75, 0.15);
+  color: var(--success-color, var(--c-forest));
+  border: 1px solid rgba(47, 122, 75, 0.3);
 }
 
 .bb3d-stability-badge.unstable {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--error-color, #ef4444);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(184, 55, 47, 0.15);
+  color: var(--error-color, var(--c-brick));
+  border: 1px solid rgba(184, 55, 47, 0.3);
 }
 
 /* --- Metrics Strip --- */
@@ -122,9 +122,9 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 10px 12px;
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, #1e293b);
+  border: 1px solid var(--border-color, var(--ink));
 }
 
 .bb3d-metric {
@@ -137,7 +137,7 @@
 
 .bb3d-metric-label {
   font-size: 10px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -145,23 +145,23 @@
 .bb3d-metric-value {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  color: var(--text-primary, var(--paper-2));
+  font-family: var(--font-mono);
 }
 
 .bb3d-metric-value.stable {
-  color: var(--success-color, #10b981);
+  color: var(--success-color, var(--c-forest));
 }
 
 .bb3d-metric-value.unstable {
-  color: var(--error-color, #ef4444);
+  color: var(--error-color, var(--c-brick));
 }
 
 /* --- Controller Details --- */
 .bb3d-controller-details {
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, #1e293b);
+  border: 1px solid var(--border-color, var(--ink));
   overflow: hidden;
 }
 
@@ -170,17 +170,17 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   user-select: none;
   transition: color var(--transition-fast, 150ms);
 }
 
 .bb3d-controller-details summary:hover {
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
 }
 
 .bb3d-controller-details[open] summary {
-  border-bottom: 1px solid var(--border-color, #1e293b);
+  border-bottom: 1px solid var(--border-color, var(--ink));
 }
 
 .bb3d-details-content {
@@ -199,19 +199,19 @@
 
 .bb3d-detail-label {
   font-size: 12px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   min-width: 120px;
   flex-shrink: 0;
 }
 
 .bb3d-detail-value {
   font-size: 12px;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
   word-break: break-all;
 }
 
 .bb3d-mono {
-  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-family: var(--font-mono);
 }
 
 /* --- Plots Grid --- */
@@ -222,9 +222,9 @@
 }
 
 .bb3d-plot-cell {
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-md, 8px);
-  border: 1px solid var(--border-color, #1e293b);
+  border: 1px solid var(--border-color, var(--ink));
   overflow: hidden;
   min-height: 280px;
 }
@@ -239,7 +239,7 @@
   align-items: center;
   justify-content: center;
   height: 420px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   font-size: 14px;
 }
 
@@ -265,31 +265,31 @@
 
 /* --- Light theme --- */
 [data-theme="light"] .bb3d-viewport-section {
-  border-color: #e2e8f0;
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .bb3d-animation-controls {
-  background: rgba(248, 250, 252, 0.9);
-  border-top-color: #e2e8f0;
+  background: rgba(244, 240, 227, 0.9);
+  border-top-color: var(--rule-2);
 }
 
 [data-theme="light"] .bb3d-ctrl-btn {
-  border-color: #e2e8f0;
-  background: #ffffff;
-  color: #1e293b;
+  border-color: var(--rule-2);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 [data-theme="light"] .bb3d-metrics-strip {
-  background: #ffffff;
-  border-color: #e2e8f0;
+  background: var(--paper);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .bb3d-controller-details {
-  background: #ffffff;
-  border-color: #e2e8f0;
+  background: var(--paper);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .bb3d-plot-cell {
-  background: #ffffff;
-  border-color: #e2e8f0;
+  background: var(--paper);
+  border-color: var(--rule-2);
 }

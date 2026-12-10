@@ -9,7 +9,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import '../styles/CTDTPolesViewer.css';
@@ -53,13 +53,13 @@ function Tex({ tex, block = false, className = '' }) {
 
 // Darker trace colors in light mode keep lines/markers at >= 3:1 contrast.
 const LIGHT_TRACE_COLORS = {
-  '#3b82f6': '#1d4ed8',
-  '#14b8a6': '#0f766e',
-  '#f59e0b': '#b45309',
-  '#ef4444': '#b91c1c',
-  '#8b5cf6': '#6d28d9',
-  '#10b981': '#047857',
-  '#ec4899': '#be185d',
+  '#1d3f6e': '#183660',
+  '#dc6a2a': '#9e4a19',
+  '#b5810f': '#8a5e0a',
+  '#b8372f': '#8e2a24',
+  '#6d4a9c': '#5a3a8a',
+  '#2f7a4b': '#2a6b42',
+  '#a8456f': '#8a3559',
 };
 
 function hashKey(s) {
@@ -90,10 +90,10 @@ function adaptAnnotation(a, isDark) {
 const PLOT_HEIGHTS = { s_plane: 430, z_plane: 430, response: 400, pole_vs_step: 360 };
 
 function ThemedPlot({ plot, isDark, revision }) {
-  const text = isDark ? '#e2e8f0' : '#1e293b';
-  const muted = isDark ? '#94a3b8' : '#475569';
-  const grid = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.18)';
-  const zero = isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(71, 85, 105, 0.45)';
+  const text = isDark ? '#dde0e7' : '#0e1626';
+  const muted = isDark ? '#6a7080' : '#3a4252';
+  const grid = isDark ? 'rgba(106, 112, 128, 0.12)' : 'rgba(106, 112, 128, 0.18)';
+  const zero = isDark ? 'rgba(106, 112, 128, 0.45)' : 'rgba(58, 66, 82, 0.45)';
   // Copy range arrays: Plotly zoom/relayout mutates them in place.
   const axis = (ax = {}) => ({
     ...ax,
@@ -110,14 +110,14 @@ function ThemedPlot({ plot, isDark, revision }) {
     ...base,
     height: PLOT_HEIGHTS[plot.id] || 380,
     autosize: true,
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255, 255, 255, 0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-    font: { family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', size: 12, color: text },
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227, 0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+    font: { family: '"EB Garamond", Georgia, serif', size: 12, color: text },
     xaxis: axis(base.xaxis),
     yaxis: axis(base.yaxis),
-    legend: { ...(base.legend || {}), bgcolor: 'rgba(0,0,0,0)', font: { size: 11, color: text } },
+    legend: { ...(base.legend || {}), bgcolor: 'rgba(14, 22, 38,0)', font: { size: 11, color: text } },
     annotations: (base.annotations || []).map((a) => adaptAnnotation(a, isDark)),
-    hoverlabel: { font: { family: 'Inter, sans-serif', size: 12 } },
+    hoverlabel: { font: { family: '"EB Garamond", Georgia, serif', size: 12 } },
     datarevision: revision,
   };
   const data = useMemo(() => {
