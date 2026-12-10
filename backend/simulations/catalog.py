@@ -1465,7 +1465,7 @@ SIMULATION_CATALOG = [
     {
         "id": "ct_impulse_response",
         "name": "CT Impulse Response Builder",
-        "description": "Build the continuous-time impulse response e^(pt)u(t) term-by-term from the Taylor/operator series expansion A(1 + pA + p\u00b2A\u00b2 + \u2026)\u03b4(t). Watch partial sums converge to the exact exponential for stable poles (p < 0) and diverge for unstable poles (p > 0).",
+        "description": "Build the continuous-time impulse response e^(pt)u(t) term-by-term from the Taylor/operator series expansion A(1 + pA + p\u00b2A\u00b2 + \u2026)\u03b4(t). The series converges for every p: the partial sums approach a decaying exponential for stable poles (p < 0) and a growing one for unstable poles (p > 0).",
         "category": "Signal Processing",
         "thumbnail": "\u2211",
         "tags": [

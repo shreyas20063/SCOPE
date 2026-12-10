@@ -562,6 +562,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** legend "T₀ = 1, T₁ = pt, Tₖ = (pt)^2/2!, Tₖ = (pt)^3/3!" — a literal subscript k.
 - **Fix:** real index digits and exponents: T₂ = (pt)²/2!, T₁₁ = (pt)¹¹/11!. Test in `backend/tests/test_ct_impulse_response_controls.py` (fails on the old code).
 
+### BUG-219 · `ct_impulse_response` · Description said the partial sums diverge for p > 0
+
+- **Severity:** wrong maths (text)
+- **Steps:** read the sim description; set p = 2, add 20 terms.
+- **Expected:** e^{pt} = Σ (pt)ᵏ/k! converges for every p and t; for p > 0 it is the *response* that grows.
+- **Actual:** "Watch partial sums converge … for stable poles (p < 0) and diverge for unstable poles (p > 0)". The sim itself shows max error 9.0e-6 at p = 2 with 20 terms.
+- **Fix:** catalog description: the series converges for every p, to a decaying exponential for p < 0 and a growing one for p > 0.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
