@@ -578,6 +578,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** legend "N=1, N=3, N=5, N=9 terms" for Taylor Terms = 5 and "… N=29 terms" for 15 — the exponent 2k+1 labelled as a count.
 - **Fix:** "k+1 terms (degree 2k+1)", e.g. "5 terms (degree 9)". Test `backend/tests/test_complex_poles_modes_labels.py` checks the label and that the curve equals the 5-term Maclaurin sum (label assertion fails on the old code).
 
+### BUG-221 · `complex_poles_modes` · Pole annotations "s₁ = -0.00+3.16j" and "+0.00j" on real poles
+
+- **Severity:** visual
+- **Steps:** b = 0 (undamped) → s-plane plot; b = 10 (overdamped).
+- **Actual:** "s₁ = -0.00+3.16j" (σ = −0.0) and real poles "s₁ = -1.13+0.00j", while the info panel next to it was already clean.
+- **Fix:** round, then normalise −0.0; real poles print without an imaginary part. Test in `backend/tests/test_complex_poles_modes_labels.py` (fails on the old code). Browser: "s₁ = 0.00+10.00j" at b = 0.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

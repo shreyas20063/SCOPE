@@ -399,6 +399,14 @@ class ComplexPolesModesSimulator(BaseSimulator):
         s1_r, s1_i = self._pole_s1.real, self._pole_s1.imag
         s2_r, s2_i = self._pole_s2.real, self._pole_s2.imag
 
+        def pole_label(name: str, re: float, im: float) -> str:
+            # round first, then + 0.0: σ = 0 gave "s₁ = -0.00+3.16j" and real
+            # poles carried a "+0.00j" (BUG-221)
+            re, im = round(re, 2) + 0.0, round(im, 2) + 0.0
+            if im == 0.0:
+                return f"{name} = {re:.2f}"
+            return f"{name} = {re:.2f}{'+' if im > 0 else '-'}{abs(im):.2f}j"
+
         traces.append({
             "x": [s1_r],
             "y": [s1_i],
@@ -406,7 +414,7 @@ class ComplexPolesModesSimulator(BaseSimulator):
             "mode": "markers+text",
             "marker": {"symbol": "x", "size": 14, "color": self.BLUE,
                        "line": {"width": 3, "color": self.BLUE}},
-            "text": [f"s₁ = {s1_r:.2f}{'+' if s1_i >= 0 else ''}{s1_i:.2f}j"],
+            "text": [pole_label("s₁", s1_r, s1_i)],
             "textposition": "top right",
             "textfont": {"color": self.BLUE, "size": 11},
             "name": "Pole s₁",
@@ -419,7 +427,7 @@ class ComplexPolesModesSimulator(BaseSimulator):
             "mode": "markers+text",
             "marker": {"symbol": "x", "size": 14, "color": self.RED,
                        "line": {"width": 3, "color": self.RED}},
-            "text": [f"s₂ = {s2_r:.2f}{'+' if s2_i >= 0 else ''}{s2_i:.2f}j"],
+            "text": [pole_label("s₂", s2_r, s2_i)],
             "textposition": "bottom right",
             "textfont": {"color": self.RED, "size": 11},
             "name": "Pole s₂",
