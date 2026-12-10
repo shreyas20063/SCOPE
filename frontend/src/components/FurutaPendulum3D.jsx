@@ -69,43 +69,43 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
   // Color palette - refined, non-neon
   const COLORS = useMemo(() => ({
     // Primary elements
-    arm: 0xa855f7,           // Purple
-    armEmissive: 0x7c3aed,
-    pendulum: 0x3b82f6,      // Blue
-    pendulumEmissive: 0x2563eb,
-    pivot: 0xffffff,         // Bright white
-    pivotMetal: 0xc0c0c0,    // Silver
+    arm: 0x1d3f6e,           // Navy (textbook accent-2)
+    armEmissive: 0x000000,
+    pendulum: 0x3a4252,      // Ink-2
+    pendulumEmissive: 0x000000,
+    pivot: 0x0e1626,         // Ink
+    pivotMetal: 0x9aa0ad,    // Ink-4
 
     // Mass - dynamic (energy reactive)
-    mass: 0xf97316,          // Softer orange
-    massEmissive: 0xea580c,
-    massGlow: 0xfb923c,
-    massHighEnergy: 0xef4444, // Red when high energy
-    massLowEnergy: 0x10b981, // Green when stabilized
+    mass: 0xdc6a2a,          // Tangerine
+    massEmissive: 0x9e4a19,
+    massGlow: 0xe08a52,
+    massHighEnergy: 0xb8372f, // Brick when high energy
+    massLowEnergy: 0x2f7a4b, // Forest when stabilized
 
-    // Environment - darker for contrast
-    ground: 0x0a0f1a,        // Deep navy
-    groundAccent: 0x1a2744,  // Subtle blue accent
-    gridMain: 0x334155,      // Subtle gray grid
-    gridSecondary: 0x2a3f5f, // Dim blue-gray
+    // Environment - printed page
+    ground: 0xebe5d2,        // Paper-2
+    groundAccent: 0xddd5b8,  // Paper-3
+    gridMain: 0x9aa0ad,      // Ink-4 grid
+    gridSecondary: 0xc8ccd6, // Rule
 
     // Trail effects - gradient
-    trailStart: 0x3b82f6,    // Blue (newest)
-    trailMid: 0x8b5cf6,      // Purple (middle)
-    trailEnd: 0xf97316,      // Softer orange (oldest)
+    trailStart: 0x1d3f6e,    // Navy (newest)
+    trailMid: 0x6d4a9c,      // Plum (middle)
+    trailEnd: 0xdc6a2a,      // Tangerine (oldest)
 
     // Status
-    stable: 0x10b981,        // Green
-    unstable: 0xef4444,      // Red
+    stable: 0x2f7a4b,        // Forest
+    unstable: 0xb8372f,      // Brick
 
     // Accent colors for physics viz
-    velocityArrow: 0xf59e0b, // Amber velocity
-    forceArrow: 0xef4444,    // Red force
-    energyHigh: 0xef4444,    // Red high energy
-    energyLow: 0x10b981,     // Green low energy
+    velocityArrow: 0xb5810f, // Ochre velocity
+    forceArrow: 0xb8372f,    // Brick force
+    energyHigh: 0xb8372f,    // Brick high energy
+    energyLow: 0x2f7a4b,     // Forest low energy
 
-    // Background - deep space
-    background: 0x050a15,    // Near black with blue tint
+    // Background - the page itself
+    background: 0xf4f0e3,    // Paper
   }), []);
 
   // Enhanced motion trail configuration
@@ -122,8 +122,8 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
 
     // Scene with fog for depth
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(COLORS.background);
-    scene.fog = new THREE.Fog(COLORS.background, 3, 8);
+    scene.background = new THREE.Color(COLORS.ground);
+    scene.fog = new THREE.Fog(COLORS.ground, 3, 8);
     sceneRef.current = scene;
 
     // Camera with cinematic FOV
@@ -142,8 +142,8 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMapping = THREE.NoToneMapping;  // printed palette: colours as specified (ACES washed paper and inks out)
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
@@ -205,7 +205,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
   // Clean studio lighting
   const setupPremiumLighting = (scene) => {
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    scene.add(new THREE.HemisphereLight(0xb0d0ff, 0x404040, 0.25));
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xddd5b8, 0.35));
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
     keyLight.position.set(3, 6, 4);
@@ -229,18 +229,24 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
 
   // Enhanced environment
   const setupEnvironment = (scene) => {
-    // Ground with subtle gradient
-    const groundGeometry = new THREE.CircleGeometry(1.8, 64);
-    const groundMaterial = new THREE.MeshStandardMaterial({
-      color: COLORS.ground,
-      roughness: 0.9,
-      metalness: 0.02,
-    });
+    // One continuous sheet: the ground is unlit and exactly the background
+    // colour, so there is no horizon or "sky"; a transparent shadow catcher
+    // on top keeps the contact shadows.
+    const groundGeometry = new THREE.CircleGeometry(40, 64);
+    const groundMaterial = new THREE.MeshBasicMaterial({ color: COLORS.ground });
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.002;
-    ground.receiveShadow = true;
     scene.add(ground);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.CircleGeometry(1.8, 64),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = -0.001;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
 
     // Inner highlight circle
     const highlightGeometry = new THREE.RingGeometry(0, 0.5, 64);
@@ -447,8 +453,8 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     const massGeometry = new THREE.SphereGeometry(0.024, 36, 36);
     const massMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.mass,
-      roughness: 0.08,
-      metalness: 0.5,
+      roughness: 0.45,
+      metalness: 0.05,
       emissive: COLORS.massEmissive,
       emissiveIntensity: 0.2,
     });

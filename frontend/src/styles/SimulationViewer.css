@@ -1953,9 +1953,10 @@
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  background: rgba(14, 22, 38, 0.7);
-  border: 1px solid rgba(106, 112, 128, 0.3);
-  color: var(--ink-3);
+  background: rgba(244, 240, 227, 0.88);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
   backdrop-filter: blur(8px);
   opacity: 0.8;
   transition: opacity 0.2s ease;
@@ -3365,7 +3366,8 @@
   border: 1px solid var(--rule);
 }
 
-[data-theme] [class*="-info-panel"] .param-chip {
+[data-theme] [class*="-info-panel"] .param-chip,
+[data-theme] .pid-chip {
   background: var(--paper);
   color: var(--ink-2);
   border: 1px solid var(--rule);
