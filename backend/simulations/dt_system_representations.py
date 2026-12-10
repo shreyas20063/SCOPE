@@ -109,7 +109,10 @@ def _format_delay_polynomial(coeffs: List[float], var_token) -> str:
             if ac == 1.0:
                 terms.append(f"{sign}{tok}")
             else:
-                terms.append(f"{sign}{ac_str}{tok}")
+                # "1/3R" reads as 1/(3R): put a dot after a fractional
+                # coefficient (BUG-239)
+                dot = "·" if "/" in ac_str else ""
+                terms.append(f"{sign}{ac_str}{dot}{tok}")
         first = False
     return "".join(terms) if terms else "0"
 

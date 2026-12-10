@@ -717,6 +717,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "(1)/(1 − 6/5R + 0)" and "(1)/(1 − 6/5z⁻¹ +)" — substring(0, 12) cut inside "0.64R²" and the bracket was closed after it, with no ellipsis; FIR nodes cut at 20 chars silently.
 - **Fix:** shortening cuts at a term boundary and marks it: "(1)/(1 − 6/5R …)", "y[n] = x[n] + 6/5·y[n−1] …". Browser: second-order, moving-average and leaky-integrator nodes checked.
 
+### BUG-239 · `dt_system_representations` · Fractional coefficients written against the variable: "1/3R" = 1/(3R)?
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Moving Average (3), Leaky Integrator, Second-order, Two-tap FIR presets; read H(R), H(z).
+- **Expected:** H(R) = 1/3 + 1/3·R + 1/3·R², i.e. (1/3)R.
+- **Actual:** "1/3 + 1/3R + 1/3R²", "1 − 9/10z⁻¹", "1 + 1/2R²" — by ordinary precedence 1/(3R), 9/(10z⁻¹), ….
+- **Fix:** a dot after fractional coefficients ("1/3·R", "9/10·z⁻¹"). Test `backend/tests/test_dt_system_representations_text.py` evaluates the displayed H(R) and H(z) for every preset (implicit product binding tighter than "/") against b/a, and checks h[n] against lfilter (4 presets fail on the old text).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
