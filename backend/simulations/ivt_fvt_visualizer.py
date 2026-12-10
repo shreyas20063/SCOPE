@@ -106,6 +106,7 @@ class IVTFVTSimulator(BaseSimulator):
                 "ivt_valid": True,
                 "fvt_valid": True,
                 "fvt_reason": None,
+                "roc_sigma": -1.0,   # X(s) exists for Re(s) > roc_sigma
             },
             "step_response": {
                 "label": "(1 − e⁻²ᵗ) u(t)",
@@ -116,6 +117,7 @@ class IVTFVTSimulator(BaseSimulator):
                 "ivt_valid": True,
                 "fvt_valid": True,
                 "fvt_reason": None,
+                "roc_sigma": 0.0,   # X(s) exists for Re(s) > roc_sigma
             },
             "oscillatory_decay": {
                 "label": "e⁻⁰·⁵ᵗ cos(3t) u(t)",
@@ -126,6 +128,7 @@ class IVTFVTSimulator(BaseSimulator):
                 "ivt_valid": True,
                 "fvt_valid": True,
                 "fvt_reason": None,
+                "roc_sigma": -0.5,   # X(s) exists for Re(s) > roc_sigma
             },
             "unstable_exp": {
                 "label": "eᵗ u(t)  [UNSTABLE]",
@@ -136,6 +139,7 @@ class IVTFVTSimulator(BaseSimulator):
                 "ivt_valid": True,
                 "fvt_valid": False,
                 "fvt_reason": "Pole at s=1 (RHP) — x(t) diverges to ∞, no finite limit exists",
+                "roc_sigma": 1.0,   # X(s) exists for Re(s) > roc_sigma
             },
             "pure_oscillation": {
                 "label": "cos(3t) u(t)  [OSCILLATES]",
@@ -146,6 +150,7 @@ class IVTFVTSimulator(BaseSimulator):
                 "ivt_valid": True,
                 "fvt_valid": False,
                 "fvt_reason": "Poles on jω axis (s=±3j) — x(t) oscillates forever, no limit",
+                "roc_sigma": 0.0,   # X(s) exists for Re(s) > roc_sigma
             },
         }
 
@@ -214,6 +219,11 @@ class IVTFVTSimulator(BaseSimulator):
         product = x * kernel
         product_clipped = np.clip(product, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
 
+        # Outside the ROC the Laplace integral diverges: no value exists. The
+        # title printed a 300-digit number for e^t at s = 0.01 beside the
+        # formula s/(s−1) evaluated where X(s) is undefined (BUG-249).
+        in_roc = s > config["roc_sigma"]
+
         # Numerical integral: sX(s) = integral_0^inf x(t) * s * e^{-st} dt
         # Use the unclipped product for accuracy
         sXs_numerical = float(_trapz(product, t))
@@ -229,6 +239,9 @@ class IVTFVTSimulator(BaseSimulator):
         try:
             sXs_analytical = float(config["sXs_func"](s))
         except (ValueError, ZeroDivisionError):
+            sXs_analytical = float("nan")
+        if not in_roc:
+            sXs_numerical = None
             sXs_analytical = float("nan")
 
         # IVT/FVT limits. sX(s) is rational, so it reaches its limit at rate
@@ -258,6 +271,7 @@ class IVTFVTSimulator(BaseSimulator):
             "log_s": log_s,
             "sXs_numerical": sXs_numerical,
             "sXs_analytical": sXs_analytical,
+            "in_roc": in_roc,
             "active_id": active_id,
             "config": config,
             "t_display_max": t_display_max,
@@ -462,7 +476,8 @@ class IVTFVTSimulator(BaseSimulator):
 
         # Annotation showing integral value
         annotation = {
-            "text": f"Area = sX(s) = {sXs_num:.4f}",
+            "text": (f"Area = sX(s) = {sXs_num:.4f}" if sXs_num is not None
+                     else "Area diverges: X(s) undefined here"),
             "xref": "paper",
             "yref": "paper",
             "x": 0.98,
@@ -479,7 +494,8 @@ class IVTFVTSimulator(BaseSimulator):
 
         return self._build_plot(
             data, "product_integral",
-            f"Product & Integral:  sX(s) = {sXs_num:.4f}",
+            (f"Product & Integral:  sX(s) = {sXs_num:.4f}" if sXs_num is not None else
+             f"Product & Integral:  diverges (s outside ROC Re(s) > {data['config']['roc_sigma']:g})"),
             "t (seconds)", "x(t) · s e⁻ˢᵗ", traces, annotation,
         )
 
@@ -518,7 +534,9 @@ class IVTFVTSimulator(BaseSimulator):
                 "log_s": float(self.parameters["log_s"]),
 
                 # Computed values
-                "sXs_numerical": round(data["sXs_numerical"], 6),
+                "sXs_numerical": round(data["sXs_numerical"], 6) if data["sXs_numerical"] is not None else None,
+                "in_roc": data["in_roc"],
+                "roc_text": f"Re(s) > {config['roc_sigma']:g}",
                 "sXs_analytical": round(sXs_analytical, 6) if not np.isnan(sXs_analytical) else None,
                 "sXs_formula": config["sXs_formula"],
                 "Xs_formula": config["Xs_formula"],

@@ -795,6 +795,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "x(0⁺) 1.0000 | lim sX(s), s→∞ 0.9901 ✓ VALID" and "x(∞) 0.0 | lim s→0 0.0099" — the values at the slider ends labelled as limits (damped oscillation: 0.9941 / 0.0006).
 - **Fix:** sX(s) is rational (error O(1/s)), so it is evaluated at s = 10⁹ / 10⁻⁹, where the 4-decimal value is the limit: 1.0000 / 0.0000. Test `backend/tests/test_ivt_fvt_limits.py` asserts lim = x(0⁺), lim = x(∞) for every valid signal (all fail on the old code). Browser: cards read 1.0000 / 0.0000.
 
+### BUG-249 · `ivt_fvt_visualizer` · Outside the ROC: a 300-digit "sX(s)" and a meaningless "analytical" value
+
+- **Severity:** wrong maths / visual
+- **Steps:** Enable Failure Mode (e^t u(t), ROC Re(s) > 1) → log₁₀(s) = −2.
+- **Expected:** the Laplace integral diverges for s ≤ 1; X(s) does not exist there.
+- **Actual:** product-plot title "sX(s) = 1077726990037166137032614989…" (300 digits); card "sX(s) 1.0777e+299 | analytical −0.0101" (s/(s−1) evaluated outside its ROC).
+- **Fix:** each signal carries its ROC abscissa; outside it the card shows "sX(s) diverges, ROC Re(s) > 1", the title "diverges (s outside ROC Re(s) > 1)", the annotation "Area diverges". Test in `backend/tests/test_ivt_fvt_limits.py` (fails on the old code). Browser: s = 0.01 → "diverges / ROC Re(s) > 1"; s = 10 → 1.1111 = 10/9.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

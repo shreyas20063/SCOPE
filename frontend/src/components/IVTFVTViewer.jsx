@@ -120,9 +120,19 @@ function IVTFVTViewer({ metadata, plots, isUpdating }) {
           <div className="ivt-card-row">
             <span className="ivt-card-key">sX(s)</span>
             <span className="ivt-card-val" style={{ color: 'var(--accent-color)' }}>
-              {sXsNumerical != null ? Number(sXsNumerical).toFixed(4) : '—'}
+              {/* outside the ROC the integral diverges (BUG-249) */}
+              {metadata?.in_roc === false ? 'diverges'
+                : sXsNumerical != null ? Number(sXsNumerical).toFixed(4) : '—'}
             </span>
           </div>
+          {metadata?.in_roc === false && (
+            <div className="ivt-card-row">
+              <span className="ivt-card-key">ROC</span>
+              <span className="ivt-card-val" style={{ color: 'var(--text-secondary)' }}>
+                {metadata.roc_text}
+              </span>
+            </div>
+          )}
           {metadata?.sXs_analytical != null && (
             <div className="ivt-card-row">
               <span className="ivt-card-key">analytical</span>
