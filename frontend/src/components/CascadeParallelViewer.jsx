@@ -78,15 +78,16 @@ function SystemInfoBadge({ systemInfo }) {
       </div>
       <div className="cp-badge-row">
         <span className="cp-badge-label">Type</span>
+        {/* Paper text palette; the dark-theme pastels were 1.8–2.7:1 (BUG-215) */}
         <span className="cp-badge-pill" style={{
-          background: poles_are_complex ? 'rgba(90, 58, 138,0.2)' : poles_are_repeated ? 'rgba(181, 129, 15,0.2)' : 'rgba(220, 106, 42,0.2)',
-          color: poles_are_complex ? '#9278bd' : poles_are_repeated ? '#cf9e3a' : '#dc6a2a',
+          background: poles_are_complex ? 'rgba(109, 74, 156,0.12)' : poles_are_repeated ? 'rgba(160, 111, 12,0.12)' : 'rgba(185, 86, 30,0.12)',
+          color: poles_are_complex ? '#6d4a9c' : poles_are_repeated ? '#a06f0c' : '#b9561e',
         }}>
           {poleType}
         </span>
         <span className="cp-badge-pill" style={{
-          background: is_stable ? 'rgba(47, 122, 75,0.2)' : 'rgba(184, 55, 47,0.2)',
-          color: is_stable ? '#5c9c72' : '#d26a62',
+          background: is_stable ? 'rgba(47, 122, 75,0.12)' : 'rgba(184, 55, 47,0.12)',
+          color: is_stable ? '#2f7a4b' : '#b8372f',
         }}>
           {is_stable ? 'STABLE' : 'UNSTABLE'}
         </span>

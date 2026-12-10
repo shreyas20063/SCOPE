@@ -532,6 +532,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** step 3 said H(z) = z/(z − p)² (that is the transform of n·pⁿ⁻¹); the parallel diagram showed 1.000/(1 − pz⁻¹) in both branches, i.e. 2/(1 − pz⁻¹). The plots were right.
 - **Fix:** step 3 prints z²/(z − p)² and the squared partial fraction; the diagram's repeated branch shows 1/(1-pz⁻¹) (Mode 1 · pⁿ) and pz⁻¹/(1-pz⁻¹)² (Mode 2 · n·pⁿ). Repeated cases added to `backend/tests/test_cascade_parallel_step_text.py` (step 3 fails on the old code).
 
+### BUG-215 · `cascade_parallel` · Pole-type and stability pills in dark-theme pastels (1.8–2.7:1)
+
+- **Severity:** visual
+- **Steps:** any pole configuration; look at the Type / STABLE pills.
+- **Actual:** "Repeated" #cf9e3a at 1.76:1, "STABLE" #5c9c72 at 2.21:1 (all five pastel variants below 3).
+- **Fix:** paper text palette (plum, deep ochre, deep tangerine, forest, brick) on 12 % washes. Browser: no contrast findings for real-distinct, complex, repeated, stable and unstable cases.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
