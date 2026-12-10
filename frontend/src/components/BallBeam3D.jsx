@@ -14,7 +14,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass';
 
 const SPEED_OPTIONS = [0.5, 1, 2, 4];
@@ -44,28 +43,34 @@ function BallBeam3D({ animation, isStable }) {
   useEffect(() => { playingRef.current = isPlaying; }, [isPlaying]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
 
+  // Textbook palette, same roles as the Furuta scene: tangerine driven body
+  // (the motor-tilted beam), ochre ball, slate support, on one paper sheet.
   const COLORS = useMemo(() => ({
-    beam: 0x3b82f6,
-    beamEmissive: 0x2563eb,
-    ball: 0xf97316,
-    ballEmissive: 0xea580c,
-    ballStable: 0x10b981,
-    ballUnstable: 0xef4444,
-    pivot: 0xffffff,
-    torque: 0xa855f7,
-    support: 0x64748b,
-    supportEmissive: 0x475569,
-    ground: 0x080e1a,
-    gridMain: 0x334155,
-    gridSecondary: 0x1a2744,
-    background: 0x060c18,
-    trailStart: 0x3b82f6,
-    trailMid: 0x8b5cf6,
-    trailEnd: 0xf97316,
+    beam: 0xdc6a2a,          // Tangerine (textbook accent)
+    beamEdge: 0x0e1626,      // Ink
+    beamEmissive: 0x000000,
+    groove: 0xb9561e,        // Deep tangerine channel
+    beamCap: 0x1d3f6e,       // Navy (accent-2)
+    ball: 0xb5810f,          // Golden ochre
+    ballEmissive: 0x000000,
+    ballStable: 0x2f7a4b,    // Forest
+    ballUnstable: 0xb8372f,  // Brick
+    pivot: 0x0e1626,         // Ink
+    torque: 0x6d4a9c,        // Plum: reads against the tangerine beam
+    support: 0x9aa0ad,       // Ink-4 steel: recedes behind beam and ball
+    supportEmissive: 0x000000,
+    ground: 0xebe5d2,        // Paper floor; background and fog use the same colour
+    gridMain: 0x9aa0ad,
+    gridSecondary: 0xc8ccd6,
+    trailStart: 0x1d3f6e,
+    trailMid: 0x6d4a9c,
+    trailEnd: 0xdc6a2a,
   }), []);
 
   // Scale factors
   const BEAM_Y = 0.6;  // pivot height above ground
+  const BEAM_HALF_T = 0.0175;  // half the beam thickness; the ball and groove sit on it
+  const ballDisplayRadius = (r) => Math.max(r * 3, 0.045);  // scaled up for visibility
 
   const initScene = useCallback(() => {
     if (!containerRef.current) return;
@@ -73,8 +78,8 @@ function BallBeam3D({ animation, isStable }) {
     const height = containerRef.current.clientHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(COLORS.background);
-    scene.fog = new THREE.Fog(COLORS.background, 8, 20);
+    scene.background = new THREE.Color(COLORS.ground);
+    scene.fog = new THREE.Fog(COLORS.ground, 8, 20);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 100);
@@ -89,19 +94,17 @@ function BallBeam3D({ animation, isStable }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    // No tone mapping: ACES filmic bleaches paper and printed inks.
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Post-processing: bloom
+    // No bloom: on a paper background (luminance ~0.94, above the 0.85
+    // threshold) it washed the whole frame. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height), 0.2, 0.3, 0.85
-    );
-    composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composerRef.current = composer;
 
@@ -168,7 +171,7 @@ function BallBeam3D({ animation, isStable }) {
 
   const setupLighting = (scene) => {
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    scene.add(new THREE.HemisphereLight(0xb0d0ff, 0x404040, 0.25));
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xddd5b8, 0.35));
 
     const key = new THREE.DirectionalLight(0xffffff, 1.0);
     key.position.set(3, 6, 4);
@@ -189,15 +192,23 @@ function BallBeam3D({ animation, isStable }) {
   };
 
   const setupEnvironment = (scene) => {
-    const groundGeo = new THREE.PlaneGeometry(8, 8);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: COLORS.ground, roughness: 0.85, metalness: 0.15,
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    // One continuous sheet: the floor is unlit and exactly the background
+    // colour, so there is no horizon; a shadow catcher keeps contact shadows.
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(40, 64),
+      new THREE.MeshBasicMaterial({ color: COLORS.ground })
+    );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
-    ground.receiveShadow = true;
+    ground.position.y = -0.001;
     scene.add(ground);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
 
     // Grid
     const gridGroup = new THREE.Group();
@@ -207,7 +218,7 @@ function BallBeam3D({ animation, isStable }) {
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
         color: i === 0 ? COLORS.gridMain : COLORS.gridSecondary,
-        transparent: true, opacity: i === 0 ? 0.3 : 0.1,
+        transparent: true, opacity: i === 0 ? 0.45 : 0.2,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -215,7 +226,7 @@ function BallBeam3D({ animation, isStable }) {
       const pts = [new THREE.Vector3(-4, 0, i * 0.5), new THREE.Vector3(4, 0, i * 0.5)];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: COLORS.gridSecondary, transparent: true, opacity: 0.08,
+        color: COLORS.gridSecondary, transparent: true, opacity: 0.18,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -228,10 +239,10 @@ function BallBeam3D({ animation, isStable }) {
     const ballRad = animation?.ball_radius || 0.015;
 
     // Pivot support (vertical pillar)
-    const supportGeo = new THREE.CylinderGeometry(0.03, 0.04, BEAM_Y, 12);
+    const supportGeo = new THREE.CylinderGeometry(0.045, 0.06, BEAM_Y, 24);
     const supportMat = new THREE.MeshStandardMaterial({
-      color: COLORS.support, emissive: COLORS.supportEmissive, emissiveIntensity: 0.05,
-      roughness: 0.2, metalness: 0.9,
+      color: COLORS.support, emissive: COLORS.supportEmissive, emissiveIntensity: 0,
+      roughness: 0.5, metalness: 0.15,
     });
     const support = new THREE.Mesh(supportGeo, supportMat);
     support.position.y = BEAM_Y / 2;
@@ -239,10 +250,9 @@ function BallBeam3D({ animation, isStable }) {
     scene.add(support);
 
     // Pivot point (bright sphere at top of support)
-    const pivotGeo = new THREE.SphereGeometry(0.025, 16, 16);
+    const pivotGeo = new THREE.SphereGeometry(0.04, 24, 24);
     const pivotMat = new THREE.MeshStandardMaterial({
-      color: COLORS.pivot, emissive: 0x3b82f6, emissiveIntensity: 0.25,
-      roughness: 0.05, metalness: 1.0,
+      color: COLORS.pivot, roughness: 0.4, metalness: 0.2,
     });
     const pivot = new THREE.Mesh(pivotGeo, pivotMat);
     pivot.position.y = BEAM_Y;
@@ -255,10 +265,10 @@ function BallBeam3D({ animation, isStable }) {
     obj.beamGroup = beamGroup;
 
     // Beam body (long rectangular bar)
-    const beamGeo = new THREE.BoxGeometry(beamLen, 0.025, 0.08);
+    const beamGeo = new THREE.BoxGeometry(beamLen, BEAM_HALF_T * 2, 0.1);
     const beamMat = new THREE.MeshStandardMaterial({
-      color: COLORS.beam, emissive: COLORS.beamEmissive, emissiveIntensity: 0.1,
-      roughness: 0.12, metalness: 0.6,
+      color: COLORS.beam, emissive: COLORS.beamEmissive, emissiveIntensity: 0,
+      roughness: 0.45, metalness: 0.08,
     });
     const beam = new THREE.Mesh(beamGeo, beamMat);
     beam.castShadow = true;
@@ -269,15 +279,14 @@ function BallBeam3D({ animation, isStable }) {
     // Beam wireframe
     const beamEdgeGeo = new THREE.EdgesGeometry(beamGeo);
     const beamEdgeMat = new THREE.LineBasicMaterial({
-      color: 0x60a5fa, transparent: true, opacity: 0.3,
+      color: COLORS.beamEdge, transparent: true, opacity: 0.35,
     });
     beam.add(new THREE.LineSegments(beamEdgeGeo, beamEdgeMat));
 
     // Beam end caps (glowing markers)
-    const capGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.09, 12);
+    const capGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.11, 20);
     const capMat = new THREE.MeshStandardMaterial({
-      color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.15,
-      roughness: 0.1, metalness: 0.8,
+      color: COLORS.beamCap, roughness: 0.45, metalness: 0.1,
     });
     [-beamLen / 2, beamLen / 2].forEach(xPos => {
       const cap = new THREE.Mesh(capGeo, capMat);
@@ -287,23 +296,23 @@ function BallBeam3D({ animation, isStable }) {
     });
 
     // Track groove on top of beam (ball rolls on this)
-    const grooveGeo = new THREE.BoxGeometry(beamLen - 0.04, 0.006, 0.025);
+    const grooveGeo = new THREE.BoxGeometry(beamLen - 0.04, 0.006, 0.03);
     const grooveMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b, roughness: 0.3, metalness: 0.5,
+      color: COLORS.groove, roughness: 0.5, metalness: 0.15,
     });
     const groove = new THREE.Mesh(grooveGeo, grooveMat);
-    groove.position.y = 0.0125 + 0.003;
+    groove.position.y = BEAM_HALF_T + 0.003;
     beamGroup.add(groove);
 
     // Ball (sphere that slides along beam)
-    const displayBallRad = Math.max(ballRad * 2, 0.03);  // scale up for visibility
+    const displayBallRad = ballDisplayRadius(ballRad);
     const ballGeo = new THREE.SphereGeometry(displayBallRad, 24, 24);
     const ballMat = new THREE.MeshStandardMaterial({
-      color: COLORS.ball, emissive: COLORS.ballEmissive, emissiveIntensity: 0.2,
-      roughness: 0.08, metalness: 0.5,
+      color: COLORS.ball, emissive: COLORS.ballEmissive, emissiveIntensity: 0,
+      roughness: 0.45, metalness: 0.05,
     });
     const ball = new THREE.Mesh(ballGeo, ballMat);
-    ball.position.y = 0.0125 + displayBallRad;
+    ball.position.y = BEAM_HALF_T + displayBallRad;
     ball.castShadow = true;
     beamGroup.add(ball);
     obj.ball = ball;
@@ -327,7 +336,7 @@ function BallBeam3D({ animation, isStable }) {
     obj.ballLight = ballLight;
 
     // Torque arrow (shows control input direction — curved arrow at pivot)
-    const arrowGeo = new THREE.ConeGeometry(0.02, 0.08, 8);
+    const arrowGeo = new THREE.ConeGeometry(0.032, 0.1, 16);
     const arrowMat = new THREE.MeshBasicMaterial({
       color: COLORS.torque, transparent: true, opacity: 0.8,
     });
@@ -346,7 +355,7 @@ function BallBeam3D({ animation, isStable }) {
 
     for (let i = 0; i < TRAIL_LENGTH; i++) {
       const t = i / TRAIL_LENGTH;
-      const size = 0.012 * (1 - t * 0.5);
+      const size = 0.014 * (1 - t * 0.5);
       const opacity = 0.7 * Math.pow(1 - t, 0.7);
 
       const color = new THREE.Color();
@@ -378,8 +387,8 @@ function BallBeam3D({ animation, isStable }) {
     }
     if (obj.ballMat) {
       const color = new THREE.Color(COLORS.ball);
-      if (vel > 0.5) color.lerp(new THREE.Color(0xef4444), (vel - 0.5) * 2);
-      else if (vel < 0.1) color.lerp(new THREE.Color(0x10b981), (0.1 - vel) * 10);
+      if (vel > 0.5) color.lerp(new THREE.Color(COLORS.ballUnstable), (vel - 0.5) * 2);
+      else if (vel < 0.1) color.lerp(new THREE.Color(COLORS.ballStable), (0.1 - vel) * 10);
       obj.ballMat.color.copy(color);
       obj.ballMat.emissiveIntensity = 0.15 + vel * 0.1;
     }
@@ -407,11 +416,11 @@ function BallBeam3D({ animation, isStable }) {
       obj.beam.scale.x = beamLen / obj.initialBeamLen;
     }
     if (obj.initialBallRad && obj.ball) {
-      const radScale = Math.max(ballRad * 2, 0.03) / (obj.displayBallRad || 0.03);
+      const radScale = ballDisplayRadius(ballRad) / (obj.displayBallRad || ballDisplayRadius(0));
       obj.ball.scale.setScalar(radScale);
     }
 
-    const displayBallRad = Math.max(ballRad * 2, 0.03);
+    const displayBallRad = ballDisplayRadius(ballRad);
 
     // Beam tilt: rotate around z-axis at pivot
     obj.beamGroup.rotation.z = -alpha;  // negative for visual consistency
@@ -451,7 +460,7 @@ function BallBeam3D({ animation, isStable }) {
     const cosA = Math.cos(alpha);
     const sinA = Math.sin(alpha);
     const ballWorldX = clampedR * cosA;
-    const ballWorldY = BEAM_Y - clampedR * sinA + (0.0125 + displayBallRad) * cosA;
+    const ballWorldY = BEAM_Y - clampedR * sinA + (BEAM_HALF_T + displayBallRad) * cosA;
 
     // Trail
     if (obj.trails) {

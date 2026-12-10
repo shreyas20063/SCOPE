@@ -100,7 +100,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 53 | `nonlinear_control_lab` | Nonlinear Control Lab | Control Systems | not started | | |
 | 54 | `mimo_design_studio` | MIMO State-Space Design Studio | Control Systems | not started | | |
 | 55 | `inverted_pendulum_3d` | Inverted Pendulum 3D | Control Systems | not started | | |
-| 56 | `ball_beam_3d` | Ball & Beam 3D | Control Systems | not started | | |
+| 56 | `ball_beam_3d` | Ball & Beam 3D | Control Systems | not started |  | pre-note (from the 3D restyle): when ball radius changes, updatePositions rescales the ball but never updates ball.position.y, so it should sink into / float above the beam; verify in the UI |
 | 57 | `coupled_tanks_3d` | Coupled Tanks 3D | Control Systems | not started | | |
 
 ## Shared layer (reskin)
