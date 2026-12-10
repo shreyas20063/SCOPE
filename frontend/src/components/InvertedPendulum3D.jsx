@@ -14,7 +14,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -45,26 +44,30 @@ function InvertedPendulum3D({ animation, isStable }) {
   useEffect(() => { playingRef.current = isPlaying; }, [isPlaying]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
 
+  // Textbook palette, same roles as the Furuta scene: tangerine driven body,
+  // navy rod, ochre bob, slate rail, all on one paper sheet.
   const COLORS = useMemo(() => ({
-    cart: 0x3b82f6,
-    cartEmissive: 0x2563eb,
-    rail: 0x64748b,
-    railEmissive: 0x475569,
-    pendulum: 0x3b82f6,
-    pendEmissive: 0x2563eb,
-    bob: 0xf97316,
-    bobEmissive: 0xea580c,
-    bobStable: 0x10b981,
-    bobUnstable: 0xef4444,
-    pivot: 0xffffff,
-    force: 0xa855f7,
-    ground: 0x080e1a,
-    gridMain: 0x334155,
-    gridSecondary: 0x1a2744,
-    background: 0x060c18,
-    trailStart: 0x3b82f6,
-    trailMid: 0x8b5cf6,
-    trailEnd: 0xf97316,
+    cart: 0xdc6a2a,          // Tangerine (textbook accent)
+    cartEdge: 0x0e1626,      // Ink
+    cartEmissive: 0x000000,
+    rail: 0x9aa0ad,          // Ink-4 steel: the track recedes behind the cart
+    railCap: 0x3a4252,       // Ink-2 (slate)
+    railEmissive: 0x000000,
+    pendulum: 0x1d3f6e,      // Navy (accent-2)
+    pendEmissive: 0x000000,
+    bob: 0xb5810f,           // Golden ochre
+    bobEmissive: 0x000000,
+    bobStable: 0x2f7a4b,     // Forest
+    bobUnstable: 0xb8372f,   // Brick
+    pivot: 0x0e1626,         // Ink
+    wheel: 0x3a4252,
+    force: 0x6d4a9c,         // Plum: reads against the tangerine cart
+    ground: 0xebe5d2,        // Paper floor; background and fog use the same colour
+    gridMain: 0x9aa0ad,
+    gridSecondary: 0xc8ccd6,
+    trailStart: 0x1d3f6e,
+    trailMid: 0x6d4a9c,
+    trailEnd: 0xdc6a2a,
   }), []);
 
   // Scale factors
@@ -78,8 +81,8 @@ function InvertedPendulum3D({ animation, isStable }) {
     const height = containerRef.current.clientHeight;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(COLORS.background);
-    scene.fog = new THREE.Fog(COLORS.background, 8, 20);
+    scene.background = new THREE.Color(COLORS.ground);
+    scene.fog = new THREE.Fog(COLORS.ground, 8, 20);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.01, 100);
@@ -94,19 +97,17 @@ function InvertedPendulum3D({ animation, isStable }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    // No tone mapping: ACES filmic bleaches paper and printed inks.
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Post-processing: bloom
+    // No bloom: on a paper background (luminance ~0.94, above the 0.85
+    // threshold) it washed the whole frame. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height), 0.2, 0.3, 0.85
-    );
-    composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composerRef.current = composer;
 
@@ -173,7 +174,7 @@ function InvertedPendulum3D({ animation, isStable }) {
 
   const setupLighting = (scene) => {
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-    scene.add(new THREE.HemisphereLight(0xb0d0ff, 0x404040, 0.25));
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xddd5b8, 0.35));
 
     const key = new THREE.DirectionalLight(0xffffff, 1.0);
     key.position.set(3, 6, 4);
@@ -194,15 +195,23 @@ function InvertedPendulum3D({ animation, isStable }) {
   };
 
   const setupEnvironment = (scene) => {
-    const groundGeo = new THREE.PlaneGeometry(8, 8);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: COLORS.ground, roughness: 0.85, metalness: 0.15,
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    // One continuous sheet: the floor is unlit and exactly the background
+    // colour, so there is no horizon; a shadow catcher keeps contact shadows.
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(40, 64),
+      new THREE.MeshBasicMaterial({ color: COLORS.ground })
+    );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
-    ground.receiveShadow = true;
+    ground.position.y = -0.001;
     scene.add(ground);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ opacity: 0.16 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
 
     // Grid
     const gridGroup = new THREE.Group();
@@ -212,7 +221,7 @@ function InvertedPendulum3D({ animation, isStable }) {
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
         color: i === 0 ? COLORS.gridMain : COLORS.gridSecondary,
-        transparent: true, opacity: i === 0 ? 0.3 : 0.1,
+        transparent: true, opacity: i === 0 ? 0.45 : 0.2,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -220,7 +229,7 @@ function InvertedPendulum3D({ animation, isStable }) {
       const pts = [new THREE.Vector3(-4, 0, i * 0.5), new THREE.Vector3(4, 0, i * 0.5)];
       const geo = new THREE.BufferGeometry().setFromPoints(pts);
       const mat = new THREE.LineBasicMaterial({
-        color: COLORS.gridSecondary, transparent: true, opacity: 0.08,
+        color: COLORS.gridSecondary, transparent: true, opacity: 0.18,
       });
       gridGroup.add(new THREE.Line(geo, mat));
     }
@@ -231,10 +240,10 @@ function InvertedPendulum3D({ animation, isStable }) {
     const obj = objectsRef.current;
 
     // Rail
-    const railGeo = new THREE.BoxGeometry(RAIL_HALF * 2, 0.02, 0.06);
+    const railGeo = new THREE.BoxGeometry(RAIL_HALF * 2, 0.03, 0.09);
     const railMat = new THREE.MeshStandardMaterial({
-      color: COLORS.rail, emissive: COLORS.railEmissive, emissiveIntensity: 0.05,
-      roughness: 0.2, metalness: 0.9,
+      color: COLORS.rail, emissive: COLORS.railEmissive, emissiveIntensity: 0,
+      roughness: 0.5, metalness: 0.15,
     });
     const rail = new THREE.Mesh(railGeo, railMat);
     rail.position.y = CART_Y - 0.06;
@@ -242,10 +251,9 @@ function InvertedPendulum3D({ animation, isStable }) {
     scene.add(rail);
 
     // Rail end caps
-    const capGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.08, 12);
+    const capGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.11, 20);
     const capMat = new THREE.MeshStandardMaterial({
-      color: 0x64748b, emissive: 0x475569, emissiveIntensity: 0.15,
-      roughness: 0.1, metalness: 0.8,
+      color: COLORS.railCap, roughness: 0.5, metalness: 0.15,
     });
     [-RAIL_HALF, RAIL_HALF].forEach(xPos => {
       const cap = new THREE.Mesh(capGeo, capMat);
@@ -263,8 +271,8 @@ function InvertedPendulum3D({ animation, isStable }) {
     // Cart body
     const cartGeo = new THREE.BoxGeometry(0.3, 0.12, 0.2);
     const cartMat = new THREE.MeshStandardMaterial({
-      color: COLORS.cart, emissive: COLORS.cartEmissive, emissiveIntensity: 0.1,
-      roughness: 0.1, metalness: 0.6,
+      color: COLORS.cart, emissive: COLORS.cartEmissive, emissiveIntensity: 0,
+      roughness: 0.45, metalness: 0.08,
     });
     const cart = new THREE.Mesh(cartGeo, cartMat);
     cart.castShadow = true;
@@ -274,14 +282,14 @@ function InvertedPendulum3D({ animation, isStable }) {
     // Cart wireframe
     const cartEdgeGeo = new THREE.EdgesGeometry(cartGeo);
     const cartEdgeMat = new THREE.LineBasicMaterial({
-      color: 0x60a5fa, transparent: true, opacity: 0.4,
+      color: COLORS.cartEdge, transparent: true, opacity: 0.35,
     });
     cart.add(new THREE.LineSegments(cartEdgeGeo, cartEdgeMat));
 
     // Wheels
-    const wheelGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.22, 16);
+    const wheelGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.23, 20);
     const wheelMat = new THREE.MeshStandardMaterial({
-      color: 0xc0c0c0, roughness: 0.15, metalness: 0.95,
+      color: COLORS.wheel, roughness: 0.55, metalness: 0.15,
     });
     [-0.1, 0.1].forEach(xOff => {
       const wheel = new THREE.Mesh(wheelGeo, wheelMat);
@@ -291,10 +299,9 @@ function InvertedPendulum3D({ animation, isStable }) {
     });
 
     // Pivot point (on top of cart)
-    const pivotGeo = new THREE.SphereGeometry(0.02, 16, 16);
+    const pivotGeo = new THREE.SphereGeometry(0.03, 20, 20);
     const pivotMat = new THREE.MeshStandardMaterial({
-      color: COLORS.pivot, emissive: 0xffffff, emissiveIntensity: 0.25,
-      roughness: 0.05, metalness: 1.0,
+      color: COLORS.pivot, roughness: 0.4, metalness: 0.2,
     });
     const pivot = new THREE.Mesh(pivotGeo, pivotMat);
     pivot.position.y = 0.06;
@@ -308,10 +315,10 @@ function InvertedPendulum3D({ animation, isStable }) {
 
     // Pendulum rod
     const pendLength = animation?.pend_length || 0.5;
-    const rodGeo = new THREE.CylinderGeometry(0.008, 0.008, pendLength, 12);
+    const rodGeo = new THREE.CylinderGeometry(0.015, 0.015, pendLength, 20);
     const rodMat = new THREE.MeshStandardMaterial({
-      color: COLORS.pendulum, emissive: COLORS.pendEmissive, emissiveIntensity: 0.15,
-      roughness: 0.12, metalness: 0.6,
+      color: COLORS.pendulum, emissive: COLORS.pendEmissive, emissiveIntensity: 0,
+      roughness: 0.45, metalness: 0.08,
     });
     const rod = new THREE.Mesh(rodGeo, rodMat);
     rod.position.y = pendLength / 2;
@@ -321,10 +328,10 @@ function InvertedPendulum3D({ animation, isStable }) {
     obj.rodMat = rodMat;
 
     // Bob (mass at end)
-    const bobGeo = new THREE.SphereGeometry(0.04, 24, 24);
+    const bobGeo = new THREE.SphereGeometry(0.058, 36, 36);
     const bobMat = new THREE.MeshStandardMaterial({
-      color: COLORS.bob, emissive: COLORS.bobEmissive, emissiveIntensity: 0.2,
-      roughness: 0.08, metalness: 0.5,
+      color: COLORS.bob, emissive: COLORS.bobEmissive, emissiveIntensity: 0,
+      roughness: 0.45, metalness: 0.05,
     });
     const bob = new THREE.Mesh(bobGeo, bobMat);
     bob.position.y = pendLength;
@@ -334,7 +341,7 @@ function InvertedPendulum3D({ animation, isStable }) {
     obj.bobMat = bobMat;
 
     // Bob glow
-    const bobGlowGeo = new THREE.SphereGeometry(0.06, 16, 16);
+    const bobGlowGeo = new THREE.SphereGeometry(0.08, 20, 20);
     const bobGlowMat = new THREE.MeshBasicMaterial({
       color: COLORS.bob, transparent: true, opacity: 0.2,
     });
@@ -348,7 +355,7 @@ function InvertedPendulum3D({ animation, isStable }) {
     obj.bobLight = bobLight;
 
     // Force arrow (shows control input direction)
-    const arrowGeo = new THREE.ConeGeometry(0.02, 0.08, 8);
+    const arrowGeo = new THREE.ConeGeometry(0.032, 0.1, 16);
     const arrowMat = new THREE.MeshBasicMaterial({
       color: COLORS.force, transparent: true, opacity: 0.8,
     });
@@ -368,7 +375,7 @@ function InvertedPendulum3D({ animation, isStable }) {
 
     for (let i = 0; i < TRAIL_LENGTH; i++) {
       const t = i / TRAIL_LENGTH;
-      const size = 0.012 * (1 - t * 0.5);
+      const size = 0.014 * (1 - t * 0.5);
       const opacity = 0.7 * Math.pow(1 - t, 0.7);
 
       const color = new THREE.Color();
@@ -400,8 +407,8 @@ function InvertedPendulum3D({ animation, isStable }) {
     }
     if (obj.bobMat) {
       const color = new THREE.Color(COLORS.bob);
-      if (vel > 0.5) color.lerp(new THREE.Color(0xef4444), (vel - 0.5) * 2);
-      else if (vel < 0.1) color.lerp(new THREE.Color(0x10b981), (0.1 - vel) * 10);
+      if (vel > 0.5) color.lerp(new THREE.Color(COLORS.bobUnstable), (vel - 0.5) * 2);
+      else if (vel < 0.1) color.lerp(new THREE.Color(COLORS.bobStable), (0.1 - vel) * 10);
       obj.bobMat.color.copy(color);
       obj.bobMat.emissiveIntensity = 0.15 + vel * 0.1;
     }
