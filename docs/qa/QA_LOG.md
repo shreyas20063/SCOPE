@@ -30,7 +30,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
   update and match the control, spot-check the maths by hand, no console errors,
   no failed requests, no NaN / blank plots / stuck spinners. Layout at desktop
   width and at 375 px. Hub flows where the sim produces/consumes.
-- Screenshots: `docs/qa/screens/` (`before/` = pre-reskin; `<sim_id>-*.png` for bugs).
+- Screenshots: `docs/qa/screens/` (`before/` = pre-reskin, `after/` = end of QA — same headless-Chrome capture, 1440×1000, 12 s virtual time; `<sim_id>-*.png` for bugs).
 
 ## Conventions
 
