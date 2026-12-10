@@ -102,6 +102,7 @@ class AliasingQuantizationSimulator(BaseSimulator):
         self._downsampled = None
         self._downsampled_time = None
         self._new_sr = None
+        self._signal_bw_hz = 0.0
         self._freqs_orig = None
         self._psd_orig_db = None
         self._freqs_down = None
@@ -130,6 +131,7 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
         # Load real audio file from assets (matching PyQt5)
         self._load_audio()
+        self._signal_bw_hz = self._measure_bandwidth(self._audio, self._original_sr)
         # Load real test image from assets (matching PyQt5)
         self._load_test_image()
 
@@ -183,6 +185,27 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
         except Exception:
             self._generate_synthetic_audio()
+
+    # Content within this many dB of the spectral peak counts as "present" for
+    # the Nyquist check (1 % amplitude). The spectrum plot is in dB, so this is
+    # the same judgement a student makes by eye against the new-Nyquist line.
+    BANDWIDTH_THRESHOLD_DB = -40.0
+
+    @classmethod
+    def _measure_bandwidth(cls, audio: np.ndarray, sample_rate: float) -> float:
+        """Highest frequency whose PSD is within BANDWIDTH_THRESHOLD_DB of the peak.
+
+        Nyquist requires fs > 2 * (highest frequency present). The old check
+        used a hard-coded 3520 Hz, the top partial of the synthetic fallback
+        clip, but the real clip that loads has content up to ~7 kHz (BUG-169).
+        """
+        x = np.asarray(audio, dtype=float)
+        if x.size < 16 or not np.any(x):
+            return 0.0
+        freqs, psd = signal.welch(x, sample_rate, nperseg=min(4096, x.size))
+        level_db = 10 * np.log10(psd / psd.max() + 1e-30)
+        present = np.nonzero(level_db >= cls.BANDWIDTH_THRESHOLD_DB)[0]
+        return float(freqs[present[-1]]) if present.size else 0.0
 
     def _generate_synthetic_audio(self) -> None:
         """Fallback: Generate synthetic audio signal."""
@@ -933,6 +956,10 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
         if mode == "aliasing":
             factor = self.parameters["downsample_factor"]
+            # Nyquist: content above the new Nyquist frequency folds back unless
+            # the anti-aliasing low-pass removed it first.
+            exceeds_nyquist = self._signal_bw_hz > self._new_sr / 2.0
+            aa_on = bool(self.parameters["anti_aliasing"])
             return {
                 **base_metadata,
                 "original_sr": int(self._original_sr),
@@ -941,7 +968,9 @@ class AliasingQuantizationSimulator(BaseSimulator):
                 "nyquist_new": self._new_sr / 2.0,
                 "downsample_factor": factor,
                 "anti_aliasing": self.parameters["anti_aliasing"],
-                "aliasing_risk": self._new_sr < 2 * 3520,  # Highest frequency in our audio
+                "signal_bandwidth_hz": round(self._signal_bw_hz),
+                "aliasing_risk": exceeds_nyquist and not aa_on,
+                "aliasing_prevented": exceeds_nyquist and aa_on,
                 **self._audio_playback(self._downsampled, self._new_sr),
             }
 

@@ -148,6 +148,8 @@ const AliasingTab = memo(function AliasingTab({ metadata, plots }) {
   const nyquistOrig = metadata?.nyquist_original || 22050;
   const nyquistNew = metadata?.nyquist_new || 5512;
   const aliasingRisk = metadata?.aliasing_risk;
+  const aliasingPrevented = metadata?.aliasing_prevented;
+  const bandwidth = metadata?.signal_bandwidth_hz;
 
   return (
     <div className="aq-aliasing-tab">
@@ -171,8 +173,21 @@ const AliasingTab = memo(function AliasingTab({ metadata, plots }) {
             {aaEnabled ? 'ON' : 'OFF'}
           </span>
         </div>
-        <div className={`aq-aliasing-badge ${aliasingRisk ? 'warning' : 'safe'}`}>
-          {aliasingRisk ? 'Aliasing Risk' : 'Safe'}
+        {bandwidth > 0 && (
+          <div className="aq-status-item" title="Highest frequency within 40 dB of the spectral peak">
+            <span className="aq-status-label">Signal bandwidth:</span>
+            <span className="aq-status-value">≈ {bandwidth.toLocaleString()} Hz</span>
+          </div>
+        )}
+        <div
+          className={`aq-aliasing-badge ${aliasingRisk ? 'warning' : 'safe'}`}
+          title={aliasingRisk
+            ? 'Content above the new Nyquist frequency folds back into the band'
+            : aliasingPrevented
+              ? 'The anti-aliasing filter removed the content above the new Nyquist frequency'
+              : 'The new sampling rate exceeds twice the signal bandwidth'}
+        >
+          {aliasingRisk ? 'Aliasing' : aliasingPrevented ? 'Anti-aliased' : 'Safe'}
         </div>
       </div>
 

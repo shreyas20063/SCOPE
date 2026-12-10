@@ -127,6 +127,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** SP01/SP02 read only the Bode trace; full run unchanged (0 of 12,568 values differ, 99/99 vs MATLAB).
 - **Re-verified:** 1 Hz now shows five periods over 0–5000 ms; 1 Hz with RC = 0.1 ms stays within ±5 V; 300 Hz with RC = 10 ms ripple 0.81 V (tanh formula 0.83 V at steady state).
 
+### BUG-169 · `aliasing_quantization` · Aliasing verdict used a hard-coded 3520 Hz and ignored the anti-aliasing filter
+
+- **Severity:** wrong maths (Nyquist verdict)
+- **Steps:** Audio Aliasing tab → Downsampling Factor 4, 5 or 6 → badge reads "Safe"; tick *Anti-Aliasing Filter* at factor 10 → badge still reads "Aliasing Risk".
+- **Expected:** the verdict follows fs_new > 2·(signal bandwidth), and reports the filter's effect when it is on.
+- **Actual:** `aliasing_risk = new_sr < 2*3520` ("highest frequency in our audio"). 3520 Hz is the top partial of the *synthetic fallback* clip; the real `audio_sample.wav` that loads has content to ≈6.4 kHz (−40 dB), so factors 4–6 alias while the badge said Safe. The flag also ignored the AA filter.
+- **Screenshot:** `screens/aliasing_quantization-BUG-169-before.png`, `…-after.png`
+- **Fix:** bandwidth measured once from the loaded clip (highest frequency within 40 dB of the Welch PSD peak, the same judgement the dB spectrum plot invites against its new-Nyquist line); metadata `aliasing_risk` = exceeds Nyquist and filter off, `aliasing_prevented` = exceeds Nyquist and filter on; the banner shows "Signal bandwidth ≈ 6,363 Hz" and the badge reads Aliasing / Anti-aliased / Safe. Tests: `backend/tests/test_aliasing_verdict.py`.
+- **Benchmarks:** unchanged (0 of 12,568 values; 99/99 vs MATLAB). Note: SP03 does not exercise this sim at all, see Needs decision.
+- **Re-verified:** ×4 AA off → "Aliasing"; AA on → "Anti-aliased"; ×1–×3 → "Safe".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
