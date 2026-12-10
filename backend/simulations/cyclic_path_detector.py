@@ -471,11 +471,17 @@ class CyclicPathDetectorSimulator(BaseSimulator):
         h = self._compute_impulse_response(preset["coeffs"], n_steps)
         cycles = self._find_cycles(preset["nodes"], preset["edges"])
         is_cyclic = len(cycles) > 0
+        # An unanswered quiz must not print FIR/IIR: "FIR" means 0 cycles
+        # (BUG-211). The cycle overlay is already withheld in get_state().
+        hide_verdict = (self.parameters["mode"] == "quiz"
+                        and not self._quiz_answered)
 
-        return [self._create_impulse_plot(h, n_steps, is_cyclic, preset_key)]
+        return [self._create_impulse_plot(h, n_steps, is_cyclic, preset_key,
+                                          hide_verdict)]
 
     def _create_impulse_plot(self, h: np.ndarray, n_steps: int,
-                             is_cyclic: bool, preset_key: str) -> Dict:
+                             is_cyclic: bool, preset_key: str,
+                             hide_verdict: bool = False) -> Dict:
         """Build impulse response stem plot."""
         n = np.arange(len(h))
 
@@ -502,7 +508,8 @@ class CyclicPathDetectorSimulator(BaseSimulator):
 
         return {
             "id": "impulse_response",
-            "title": f"Impulse Response h[n]  —  {classification}",
+            "title": ("Impulse Response h[n]" if hide_verdict
+                      else f"Impulse Response h[n]  —  {classification}"),
             "data": [
                 # Stem lines
                 {
@@ -557,7 +564,7 @@ class CyclicPathDetectorSimulator(BaseSimulator):
                 "showlegend": False,
                 "datarevision": data_rev,
                 "uirevision": "impulse_response",
-                "annotations": [
+                "annotations": [] if hide_verdict else [
                     {
                         "x": 0.98,
                         "y": 0.95,

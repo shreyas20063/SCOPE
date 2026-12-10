@@ -501,6 +501,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** three different systems on one screen: the label said Y = R·X/(1−R) + X/(1−R) = (1+R)/(1−R) (h = {1, 2, 2, …}); the coefficients plotted 1/(1−R) (h = {1, 1, 1, …}); the code comment said "y[n] = x[n] + 2y[n−1]".
 - **Fix:** label and coefficients now describe the drawn diagram (cycle count, the quiz answer, unchanged at 1). Test `backend/tests/test_cyclic_path_presets.py` solves each preset's drawn graph for H(R) independently and checks both the plotted h[n] and the operator label for all 7 presets (System A fails both on the old code; the other six pass). Browser: System A shows "Y = R·X / (1 − R)" and h = 0, 1, 1, 1, ….
 
+### BUG-211 · `cyclic_path_detector` · Quiz printed FIR/IIR before the answer
+
+- **Severity:** functional (quiz gives the answer away)
+- **Steps:** Mode → Quiz; look at the impulse-response plot before clicking 0/1/2/3.
+- **Expected:** nothing on screen states whether the diagram is cyclic until the student answers (the backend already withholds the cycle highlight).
+- **Actual:** plot title "Impulse Response h[n] — FIR (Finite)" plus an "FIR (Finite)" badge: for every FIR question that means "0 cycles".
+- **Fix:** the title suffix and badge are omitted while a quiz question is unanswered; both return after answering and in Explore mode. Test in `backend/tests/test_cyclic_path_presets.py` (fails on the old code). Browser: pre-answer title "Impulse Response h[n]", no badge; after answering "… — FIR (Finite)".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

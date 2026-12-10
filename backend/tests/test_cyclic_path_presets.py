@@ -69,3 +69,19 @@ def test_operator_label_matches_drawn_diagram(key):
     g = graph_transfer(PRESETS[key])
     assert sp.simplify(label_transfer(PRESETS[key]["operator_form"]) - g) == 0, key
 
+
+def test_quiz_hides_fir_iir_verdict_until_answered():
+    """BUG-211: the plot said "FIR (Finite)" / "IIR (Infinite)" before the
+    answer, which gives away 0 cycles for every FIR question."""
+    sim = CyclicPathDetectorSimulator("cyclic_path_detector")
+    sim.initialize({"mode": "quiz"})
+    for _ in range(10):
+        sim.handle_action("new_quiz", {})
+        plot = sim.get_plots()[0]
+        text = plot["title"] + " ".join(a.get("text", "") for a in plot["layout"].get("annotations", []))
+        assert "FIR" not in text and "IIR" not in text
+        sim.handle_action("check_answer", {"answer_index": 0})
+        plot = sim.get_plots()[0]
+        assert "FIR" in plot["title"] or "IIR" in plot["title"]
+    sim.update_parameter("mode", "explore")
+    assert "FIR" in sim.get_plots()[0]["title"]
