@@ -747,6 +747,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "IIR" pill #9278bd at 2.37:1; the H(R)/H(z) node colours (#dc6a2a, #b5810f) used as text in the challenge prompt and node labels at ~2.9:1; "MARGINALLY STABLE" in #b5810f.
 - **Fix:** deep tangerine / deep ochre / plum (same hues). Browser: no contrast findings for FIR, IIR, marginal presets and three challenges.
 
+### BUG-243 · `laplace_roc` · Repeated poles inverted as simple poles
+
+- **Severity:** wrong maths
+- **Steps:** Signal Type → Custom Rational, numerator 1, denominator 1, 2, 1 (H(s) = 1/(s + 1)²), causal ROC.
+- **Expected:** x(t) = t·e^(−t)u(t): 0, 0.368, 0.271 at t = 0, 1, 2.
+- **Actual:** 0.99, 0.371, 0.136 — e^(−t)u(t): residue's r/(s − p)² term was inverted as r·e^(pt).
+- **Fix:** the m-th term of a repeated pole inverts to r·t^(m−1)/(m−1)!·e^(pt). Test `backend/tests/test_laplace_roc_inverse.py` compares with scipy.signal.impulse (state space; anti-causal via x(−t) ↔ X(−s)): double/triple-pole cases fail on the old code, simple-pole controls pass on both. Benchmarks: 25/25, 0 of 12,568 values differ (TR01 uses a simple pole).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

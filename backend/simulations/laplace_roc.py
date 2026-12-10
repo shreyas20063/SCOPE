@@ -7,6 +7,8 @@ different time-domain signals (causal, anti-causal, two-sided) depending on
 which ROC region is selected. The continuous-time twin of the Z Transform ROC Explorer.
 """
 
+import math
+
 import numpy as np
 from scipy import signal as sp_signal
 from typing import Any, Dict, List, Optional
@@ -381,7 +383,15 @@ class LaplaceROCSimulator(BaseSimulator):
         u_pos = t >= 0      # u(t): right-sided
         u_neg = t < 0        # u(-t-epsilon): left-sided (strictly t<0)
 
+        # scipy.signal.residue lists a pole of multiplicity M as M consecutive
+        # entries with terms r/(s − p)^m, m = 1..M, whose inverse is
+        # r·t^(m−1)/(m−1)!·e^(pt) (×u(t), or −… ×u(−t) left-sided). Every term
+        # used to be inverted as r·e^(pt) (BUG-243).
+        mult, prev_pole = 0, None
         for residue, pole in zip(self._residues, self._residue_poles):
+            mult = mult + 1 if prev_pole is not None and abs(pole - prev_pole) < 1e-9 else 1
+            prev_pole = pole
+            residue = residue * t ** (mult - 1) / math.factorial(mult - 1)
             pole_real = float(np.real(pole))
 
             # Determine if this pole contributes right-sided or left-sided
