@@ -852,6 +852,12 @@ class PhasePortraitSimulator(BaseSimulator):
         traces = []
         if self._trajectories:
             traj = self._trajectories[-1]
+            # Forward response from the initial condition only. The stored
+            # trajectory also runs backward in time (for the portrait), and a
+            # damped system blows up in reverse time: the pendulum's t ∈ [−20, 0]
+            # branch reached |x| ≈ 6·10⁴ and flattened the real response (BUG-300).
+            keep = [i for i, t in enumerate(traj["t"]) if t >= 0.0]
+            traj = {k: [traj[k][i] for i in keep] for k in ("t", "x1", "x2")}
             traces.append({
                 "x": traj["t"], "y": traj["x1"],
                 "mode": "lines",
