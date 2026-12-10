@@ -283,7 +283,7 @@ class LensOpticsSimulator(BaseSimulator):
 
         atmo_psf, _ = self._gaussian_psf(sigma_um, pixel_size, grid_size)
 
-        combined = fftconvolve(airy, atmo_psf, mode='same')
+        combined = fftconvolve(airy, self._centered_kernel(atmo_psf), mode='same')
         # Same total energy as the diffraction-limited PSF (peak 1), so peak
         # values and cross-sections compare on one scale (BUG-185).
         combined = combined / np.sum(combined) * np.sum(airy)
@@ -403,6 +403,19 @@ class LensOpticsSimulator(BaseSimulator):
                 padded = padded[:target_size, :target_size]
             return padded
 
+    @staticmethod
+    def _centered_kernel(kernel: np.ndarray) -> np.ndarray:
+        """Odd-sized copy of a kernel whose peak sits at index size // 2.
+
+        fftconvolve(mode='same') keeps an output aligned with its input only
+        for a kernel centred at (k - 1) // 2. The PSF grids put r = 0 at
+        k // 2, which for even k shifted every result by one pixel down and
+        right (BUG-188). Dropping the first row and column (the far tail)
+        re-centres it.
+        """
+        rows, cols = kernel.shape
+        return kernel[1 - rows % 2:, 1 - cols % 2:]
+
     def _convolve_with_psf(self, image: np.ndarray, psf: np.ndarray) -> np.ndarray:
         """Convolve image with PSF.
 
@@ -412,6 +425,7 @@ class LensOpticsSimulator(BaseSimulator):
         frame darkened up to 65 % at the edge and 5 % even 10 px in, and
         PSNR / edge preservation measured that artefact (2.5-3 dB low).
         """
+        psf = self._centered_kernel(psf)
         psf_normalized = psf / np.sum(psf)
         pad = min(psf.shape[0] // 2, image.shape[0] - 1, image.shape[1] - 1)
         extended = np.pad(image, pad, mode='reflect')

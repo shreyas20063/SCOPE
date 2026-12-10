@@ -308,6 +308,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Noted while testing:** the brute-force oracle first disagreed because `fftconvolve(mode='same')` with an even kernel shifts the result one sample, which the simulator itself does: see BUG-188.
 - **Benchmarks:** none use lens_optics.
 
+### BUG-188 · `lens_optics` · Blurred image (and the seeing PSF) shifted one pixel down-right
+
+- **Severity:** wrong maths
+- **Steps:** Test Pattern → *Point Sources* → compare source and blurred-peak positions; or Resolution Chart → *Edge Preservation*.
+- **Expected:** a centre-symmetric PSF blurs each point source in place; quality metrics compare aligned images.
+- **Actual:** `fftconvolve(mode='same')` keeps alignment only for a kernel centred at (k−1)//2, but the PSF grids put r = 0 at k//2 (k = 256), so every source blurred to (y+1, x+1) and the seeing PSF peaked at (129, 129): the cross-section through the grid centre missed the peak, and MSE / PSNR / SSIM / edge preservation compared misaligned images. The resolution chart read Edge Preservation −0.21 (SSIM 0.67, PSNR 15.0 dB) purely from the shift.
+- **Fix:** `_centered_kernel` drops the first row and column of even kernels (far tail) so both convolutions (image ⊛ PSF, Airy ⊛ seeing) are exactly centred. Aligned metrics: Edge Target PSNR 30.1 dB / edge 0.73; Resolution Chart SSIM 0.86, PSNR 18.8 dB, edge +0.89; Star Field PSNR 35.0 dB. Tests: `backend/tests/test_lens_alignment.py` (point sources blur in place with and without seeing, symmetric spill, PSF peak at the grid centre; 3 / 3 fail on the old code).
+- **Benchmarks:** none use lens_optics.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
