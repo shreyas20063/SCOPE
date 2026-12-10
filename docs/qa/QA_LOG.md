@@ -725,6 +725,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "1/3 + 1/3R + 1/3R²", "1 − 9/10z⁻¹", "1 + 1/2R²" — by ordinary precedence 1/(3R), 9/(10z⁻¹), ….
 - **Fix:** a dot after fractional coefficients ("1/3·R", "9/10·z⁻¹"). Test `backend/tests/test_dt_system_representations_text.py` evaluates the displayed H(R) and H(z) for every preset (implicit product binding tighter than "/") against b/a, and checks h[n] against lfilter (4 presets fail on the old text).
 
+### BUG-240 · `dt_system_representations` · Direct Form II text contradicted the diagram's feedback signs
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Second-order preset → click the Diff Eq → Block Diagram arrow.
+- **Expected:** text and diagram agree: feedback gains +6/5 and −0.64 (−aₖ), as drawn.
+- **Actual:** "Feedback taps (a): ['-6/5', '0.64']" — the opposite signs, as a Python list repr — and "max(M, N−1) delay elements" with M, N never defined.
+- **Fix:** "Feedforward gains b₀…: 1", "Feedback gains −a₁…: 6/5, −16/25", "Shared delay line: max(0, 2) = 2 delay elements". Test in `backend/tests/test_dt_system_representations_text.py` (fails on the old text for every preset).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

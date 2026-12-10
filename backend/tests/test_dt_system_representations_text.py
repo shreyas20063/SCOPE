@@ -46,3 +46,20 @@ def test_displayed_system_functions_equal_the_system(preset):
         assert abs(got - true) < 1e-9 * max(1, abs(true)), (preset, m[key]["display"])
     imp = np.zeros(len(m["impulse_response"]["h"])); imp[0] = 1.0
     assert np.allclose(m["impulse_response"]["h"], lfilter(b, a, imp))
+
+
+@pytest.mark.parametrize("preset", PRESETS)
+def test_direct_form_text_matches_the_diagram(preset):
+    """BUG-240: the DF-II text listed aₖ as "feedback taps" (the diagram
+    shows −aₖ), as Python list reprs, with an undefined max(M, N−1)."""
+    s = SystemRepresentationSimulator("dt_system_representations")
+    s.initialize({"preset": preset})
+    m = s.get_state()["metadata"]
+    steps = " | ".join(m["conversions"]["de_to_bd"]["steps"])
+    assert "[" not in steps.replace("x[n", "").replace("y[n", "") and "'" not in steps
+    assert f"= {m['block_diagram']['delay_count']} delay" in steps
+    a = m["a_coeffs"]
+    if len(a) > 1:
+        line = next(t for t in m["conversions"]["de_to_bd"]["steps"] if "Feedback" in t)
+        vals = [eval(v.strip().replace("−", "-")) for v in line.split(":", 1)[1].split(",")]
+        assert np.allclose(vals, [-c for c in a[1:]]), line

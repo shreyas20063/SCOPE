@@ -269,12 +269,18 @@ def _build_conversion_steps(b: List[float], a: List[float],
     ]
 
     # DE → Block Diagram
+    # The diagram labels the feedback branches with −aₖ (the gains that
+    # multiply the delayed w[n]); this text used to list aₖ as "feedback
+    # taps", the opposite signs, as Python lists with an undefined
+    # "max(M, N−1)" (BUG-240).
+    n_delays = max(len(b), len(a)) - 1
+    fb = ", ".join(_fmt_coeff(-c) for c in a[1:]) or "none"
     de_to_bd_steps = [
         f"Start with: {_format_diff_eq(b, a)}",
         "Direct Form II realization:",
-        f"  Feedforward taps (b): {[_fmt_coeff(c) for c in b]}",
-        f"  Feedback taps (a): {[_fmt_coeff(c) for c in a[1:]]}",
-        "  Shared delay line with max(M, N−1) delay elements",
+        f"  Feedforward gains b₀…: {', '.join(_fmt_coeff(c) for c in b)}",
+        f"  Feedback gains −a₁…: {fb}",
+        f"  Shared delay line: max({len(b) - 1}, {len(a) - 1}) = {n_delays} delay element{'s' if n_delays != 1 else ''}",
         "  Feedback enters before delay, feedforward taps after",
     ]
 
