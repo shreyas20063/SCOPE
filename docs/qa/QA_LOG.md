@@ -1178,6 +1178,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the plot sat beside the 280 px equilibria panel; its plot area was 110 × 398 px for an x-range twice the y-range. The stacking breakpoint was on the viewport (768 px), which ignores the sidebar.
 - **Fix:** `.pp-viewer` is a size container; below 760 px of its own width the panels stack under the portrait. 893 px window: plot area 406 × 248; 1600 px window: still two columns (636 + 280 px).
 
+### BUG-299 · `phase_portrait` · Clicking the portrait never added a trajectory
+
+- **Severity:** functional (core interaction)
+- **Steps:** click anywhere on the phase plane ("Click on the phase portrait to add initial conditions").
+- **Expected:** a trajectory from the clicked point.
+- **Actual:** nothing. The handler used Plotly's plotly_click, which only fires on a hoverable point; the vector field is hoverinfo 'skip' and clicks on the equilibrium markers were deliberately ignored — so no click could ever reach add_trajectory.
+- **Fix:** the native click on the plot area is mapped to data coordinates through the axis ranges (the IC lands exactly where clicked); clicks ending a zoom/pan drag, on the modebar, or on an equilibrium marker are ignored. Browser: click at (2, 1) → "IC: (2.00, 0.98)", trajectory spirals into the origin.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

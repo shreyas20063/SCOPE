@@ -9,7 +9,7 @@
  * - Time series plot for latest trajectory
  */
 
-import React, { useState, useMemo, useCallback, useEffect, memo } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, memo } from 'react';
 import Plot from './ThemedPlot';
 import '../styles/PhasePortrait.css';
 
@@ -254,19 +254,36 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
   }, [eqKey]);
 
   // --- Click handler for adding trajectories ---
-  const handlePlotClick = useCallback((event) => {
-    if (!event?.points?.[0]) return;
-    const pt = event.points[0];
-    // Skip clicks on existing trajectory/equilibrium traces — only use empty-area clicks
-    // Trace indices 0..N are vector field arrows, equilibria markers, and trajectory lines.
-    // Use the plotly event's xaxis/yaxis coordinates for background clicks.
-    const x1 = pt.x;
-    const x2 = pt.y;
-    if (typeof x1 !== 'number' || typeof x2 !== 'number') return;
+  // Plotly's plotly_click only fires on a hoverable point, but the vector
+  // field is hoverinfo:'skip' and marker clicks were ignored, so clicking the
+  // portrait never added a trajectory (BUG-299). Use the native click on the
+  // plot area and map pixels to data through the axis ranges — the initial
+  // condition lands exactly where the user clicked.
+  const phaseRef = useRef(null);
+  const downRef = useRef(null);
+  const handleMouseDown = useCallback((e) => {
+    downRef.current = { x: e.clientX, y: e.clientY };
+  }, []);
+  const handlePlotAreaClick = useCallback((e) => {
+    const down = downRef.current;
+    downRef.current = null;
+    // a box-zoom / pan drag also ends in a click: ignore anything that moved
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (e.target.closest?.('.modebar, .legend')) return;
+    const gd = phaseRef.current?.querySelector('.js-plotly-plot');
+    const area = gd?.querySelector('.nsewdrag');
+    const xa = gd?._fullLayout?.xaxis;
+    const ya = gd?._fullLayout?.yaxis;
+    if (!area || !xa || !ya) return;
+    // clicking an equilibrium marker selects nothing here (as before)
+    if ((gd._hoverdata || []).some(p => String(p.data?.mode || '').startsWith('markers'))) return;
+    const r = area.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    const fy = (e.clientY - r.top) / r.height;
+    if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return;
+    const x1 = xa.range[0] + fx * (xa.range[1] - xa.range[0]);
+    const x2 = ya.range[1] - fy * (ya.range[1] - ya.range[0]);
     if (!isFinite(x1) || !isFinite(x2)) return;
-    // Filter: ignore clicks on scatter markers (equilibria, IC dots) to prevent
-    // accidentally adding trajectories on top of existing points
-    if (pt.data?.mode === 'markers' || pt.data?.mode === 'markers+text') return;
     if (onButtonClick) {
       onButtonClick('add_trajectory', { x1, x2 });
     }
@@ -323,7 +340,8 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
 
       <div className="pp-main-layout">
         {/* Left: Phase portrait */}
-        <div className="pp-phase-container">
+        <div className="pp-phase-container" ref={phaseRef}
+             onMouseDown={handleMouseDown} onClick={handlePlotAreaClick}>
           {phasePlot && (
             <Plot
               data={phasePlot.data || []}
@@ -334,7 +352,6 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
                 modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
                 displaylogo: false,
               }}
-              onClick={handlePlotClick}
               style={{ width: '100%', height: '100%' }}
               useResizeHandler
             />
