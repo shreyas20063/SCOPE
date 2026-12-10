@@ -57,7 +57,7 @@
 }
 
 .ncl-eq-label {
-  color: var(--primary-color);
+  color: var(--accent-deep);  /* --primary-color was 2.88:1 (BUG-303) */
   font-weight: 600;
   font-family: var(--font-body);
 }

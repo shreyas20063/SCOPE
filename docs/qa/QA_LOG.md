@@ -1210,6 +1210,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** nothing changed, then or afterwards — the canvas takes its coordinate frame from the vector-field grid; with the field off the backend sent none, the draw effect returned early, and the old picture (arrows included) stayed on screen.
 - **Fix:** the grid is always sent (it is the frame) with a `show_vector_field` flag; the canvas draws arrows only when the flag is on. Browser (canvas pixel hashes): off removes the arrows, on restores the identical image, and with the field off an IC change redraws. Test added to `backend/tests/test_nonlinear_control_lab_controls.py` (fails on the old code).
 
+### BUG-303 · `nonlinear_control_lab` · "Equilibrium:" label below 3:1
+
+- **Severity:** visual
+- **Actual:** the plant header's "Equilibrium:" label in --primary-color: 2.88:1.
+- **Fix:** --accent-deep. Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
