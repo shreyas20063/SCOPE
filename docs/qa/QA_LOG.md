@@ -1216,6 +1216,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the plant header's "Equilibrium:" label in --primary-color: 2.88:1.
 - **Fix:** --accent-deep. Browser: no contrast findings.
 
+### BUG-304 · `mimo_design_studio` · LQR/LQG fail after switching to a preset of different size
+
+- **Severity:** functional
+- **Steps:** System Preset Aircraft Lateral (2 inputs) → DC Motor (flex) (1 input); Design Mode LQR; Compute Controller.
+- **Expected:** an LQR gain for the 4-state, 1-input motor.
+- **Actual:** no controller — "R diagonal has 2 entries, expected 1": applying a preset only refilled A/B/C/D, leaving the Q/R/Qw/Rv diagonals and desired poles sized for the previous plant (the resize helper existed but only Hub imports called it).
+- **Fix:** applying a preset resizes the design parameters to its (n, m, p). Browser: DC Motor LQR → K = [0.9236, 0.4475, 0.4906, 0.2902] (= CARE), CL stable; R field shows "1". Test `backend/tests/test_mimo_preset_resize.py` (all three designs across preset switches, LQR K vs CARE; fails on the old code). Benchmarks unchanged.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -532,6 +532,12 @@ class MIMODesignStudioSimulator(BaseSimulator):
         self.parameters["matrix_b"] = self._matrix_to_expr(preset["B"])
         self.parameters["matrix_c"] = self._matrix_to_expr(preset["C"])
         self.parameters["matrix_d"] = self._matrix_to_expr(preset["D"])
+        # Size the design weights and desired poles for this plant, as a Hub
+        # import does: switching to the single-input DC motor left R = "1, 1"
+        # and LQR/LQG failed out of the box with "R diagonal has 2 entries,
+        # expected 1" (BUG-304).
+        self._resize_design_params(
+            len(preset["A"]), len(preset["B"][0]), len(preset["C"]))
 
     @staticmethod
     def _matrix_to_expr(mat: List[List[float]]) -> str:
