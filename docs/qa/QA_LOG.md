@@ -53,7 +53,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 6 | `dc_motor` | DC Motor Feedback Control | Control Systems | fixed | BUG-175, BUG-176 | H(s), poles, 1/β, 4.32 % overshoot (ζ=0.707) checked; Hub push/panel ok; mobile ok |
 | 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | fixed | BUG-177, BUG-178 | CL gain/BW/rise time hand-checked at default and two corners; mobile ok |
 | 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | fixed | BUG-179, BUG-180, BUG-181 | Parseval symmetry of hybrid correlations verified (0.5991 = 0.5991 is correct); audio round trip SNR 100 dB; 3 inner tabs ok; mobile ok; 1 needs decision |
-| 9 | `fourier_series` | Fourier Series | Transforms | not started | | |
+| 9 | `fourier_series` | Fourier Series | Transforms | pass |  | a_k = 4/(πk) and 8/(π²k²) checked; Gibbs peak 1.1798 = (2/π)Si(π); extremes ok; component gradient re-themed; mobile ok |
 | 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | not started | | |
 | 11 | `lens_optics` | Lens Optics | Optics | not started | | |
 | 12 | `modulation_techniques` | Modulation Techniques | Signal Processing | not started | | |

@@ -407,14 +407,16 @@ class FourierSeriesSimulator(BaseSimulator):
 
     @staticmethod
     def _generate_colors(n: int) -> List[str]:
-        """Generate dark-mode friendly colors for n items."""
-        # Gradient from cyan to yellow (both visible on dark backgrounds)
+        """Distinct colours for n component traces, legible on the paper theme.
+
+        Gradient from navy (29, 63, 110) to tangerine (220, 106, 42), the
+        textbook accents; every step keeps >= 3:1 contrast on the page.
+        """
         colors = []
         for i in range(n):
             t = i / max(n - 1, 1)
-            # Interpolate from cyan (0, 200, 220) to yellow (253, 231, 37)
-            r = int(0 + t * (253 - 0))
-            g = int(200 + t * (231 - 200))
-            b = int(220 + t * (37 - 220))
+            r = int(29 + t * (220 - 29))
+            g = int(63 + t * (106 - 63))
+            b = int(110 + t * (42 - 110))
             colors.append(f"rgb({r},{g},{b})")
         return colors
