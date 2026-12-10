@@ -399,6 +399,22 @@ class CascadeParallelSimulator(BaseSimulator):
             sign = "+" if z.imag >= 0 else "-"
             return f"{z.real:.4f} {sign} {abs(z.imag):.4f}j"
 
+        # Precedence-safe pieces (BUG-213): complex values are bracketed and
+        # a negative real folds into the operator, so "1 - p z⁻¹" never
+        # prints as "1 - -0.6000 z⁻¹" or "1 - 0.5000 + 0.5000j z⁻¹".
+        def atom(z: complex) -> str:
+            return f"({fmt_complex(z)})" if abs(z.imag) >= 1e-10 else fmt_complex(z)
+
+        def minus(z: complex) -> str:
+            if abs(z.imag) < 1e-10 and z.real < 0:
+                return f"+ {abs(z.real):.4f}"
+            return f"- {atom(z)}"
+
+        def plus(z: complex) -> str:
+            if abs(z.imag) < 1e-10 and z.real < 0:
+                return f"- {abs(z.real):.4f}"
+            return f"+ {atom(z)}"
+
         def fmt_a2(val: float) -> str:
             return f"+ {val:.4f}" if val >= 0 else f"- {abs(val):.4f}"
 
@@ -423,20 +439,20 @@ class CascadeParallelSimulator(BaseSimulator):
             {
                 "step": 1,
                 "title": "Factor the Characteristic Polynomial",
-                "equation": f"z² - ({a1:.2f})z - ({a2:.2f}) = (z - {fmt_complex(p1)})(z - {fmt_complex(p2)})",
+                "equation": f"z² - ({a1:.2f})z - ({a2:.2f}) = (z {minus(p1)})(z {minus(p2)})",
                 "description": f"Discriminant = {self._discriminant:.4f}. {pole_desc}.",
             },
             {
                 "step": 2,
                 "title": "Cascade (Series) Form",
-                "equation": f"H(z) = 1/(1 - {fmt_complex(p1)} z⁻¹) · 1/(1 - {fmt_complex(p2)} z⁻¹)",
+                "equation": f"H(z) = 1/(1 {minus(p1)} z⁻¹) · 1/(1 {minus(p2)} z⁻¹)",
                 "description": "Two first-order sections in series — output of first feeds into second.",
             },
             {
                 "step": 3,
                 "title": "Partial Fraction → Parallel Form",
                 "equation": (
-                    f"H(z) = {fmt_complex(self._A1)}/(1 - {fmt_complex(p1)} z⁻¹) + {fmt_complex(self._A2)}/(1 - {fmt_complex(p2)} z⁻¹)"
+                    f"H(z) = {atom(self._A1)}/(1 {minus(p1)} z⁻¹) {plus(self._A2)}/(1 {minus(p2)} z⁻¹)"
                     if not self._poles_are_repeated
                     else f"H(z) = z/(z - {p1.real:.4f})²  →  h[n] = (n+1)·({p1.real:.4f})ⁿ"
                 ),
@@ -450,7 +466,7 @@ class CascadeParallelSimulator(BaseSimulator):
                 "step": 4,
                 "title": "Individual Geometric Modes",
                 "equation": (
-                    f"h[n] = {fmt_complex(self._A1)}·({fmt_complex(p1)})ⁿ + {fmt_complex(self._A2)}·({fmt_complex(p2)})ⁿ"
+                    f"h[n] = {atom(self._A1)}·({fmt_complex(p1)})ⁿ {plus(self._A2)}·({fmt_complex(p2)})ⁿ"
                     if not self._poles_are_repeated
                     else f"h[n] = ({p1.real:.4f})ⁿ + n·({p1.real:.4f})ⁿ = (n+1)·({p1.real:.4f})ⁿ"
                 ),

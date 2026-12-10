@@ -233,10 +233,13 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
 
       {/* H1 block */}
       <rect x="70" y="25" width="110" height="40" rx="6" fill={blockFill} stroke={lineColor} strokeWidth="2" />
+      {/* Symbolic in the block, value underneath: numeric labels printed
+          "1--0.600z⁻¹" and an unbracketed complex pole, and overflowed the
+          block (BUG-213). */}
       <text x="125" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
-        1/(1-{p1Str}z⁻¹)
+        1/(1-p₁z⁻¹)
       </text>
-      <text x="125" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">H₁(z)</text>
+      <text x="125" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">p₁ = {p1Str}</text>
 
       {/* Arrow between blocks */}
       <line x1="180" y1="45" x2="208" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
@@ -244,9 +247,9 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
       {/* H2 block */}
       <rect x="210" y="25" width="110" height="40" rx="6" fill={blockFill} stroke={lineColor} strokeWidth="2" />
       <text x="265" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
-        1/(1-{p2Str}z⁻¹)
+        1/(1-p₂z⁻¹)
       </text>
-      <text x="265" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">H₂(z)</text>
+      <text x="265" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">p₂ = {p2Str}</text>
 
       {/* Output */}
       <line x1="320" y1="45" x2="348" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
@@ -265,8 +268,6 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
 
   const A1Str = fmtPole(A1Real, A1Imag);
   const A2Str = fmtPole(A2Real, A2Imag);
-  const p1Str = fmtPole(p1Real, p1Imag);
-  const p2Str = fmtPole(p2Real, p2Imag);
 
   return (
     <svg viewBox="0 0 400 150" className="cp-block-diagram" aria-label="Parallel form block diagram">
@@ -294,9 +295,9 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <line x1="60" y1="35" x2="90" y2="35" stroke={line1Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p1)" />
       <rect x="92" y="17" width="140" height="36" rx="6" fill={blockFill} stroke={line1Color} strokeWidth="1.5" />
       <text x="162" y="33" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
-        {A1Str}/(1-{p1Str}z⁻¹)
+        A₁/(1-p₁z⁻¹)
       </text>
-      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 1</text>
+      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 1 · A₁ = {A1Str}</text>
       <line x1="232" y1="35" x2="300" y2="35" stroke={line1Color} strokeWidth="1.5" />
 
       {/* Lower branch */}
@@ -304,9 +305,9 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <line x1="60" y1="110" x2="90" y2="110" stroke={line2Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p2)" />
       <rect x="92" y="92" width="140" height="36" rx="6" fill={blockFill} stroke={line2Color} strokeWidth="1.5" />
       <text x="162" y="108" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
-        {A2Str}/(1-{p2Str}z⁻¹)
+        A₂/(1-p₂z⁻¹)
       </text>
-      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 2</text>
+      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 2 · A₂ = {A2Str}</text>
       <line x1="232" y1="110" x2="300" y2="110" stroke={line2Color} strokeWidth="1.5" />
 
       {/* Adder */}

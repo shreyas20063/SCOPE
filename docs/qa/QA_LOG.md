@@ -516,6 +516,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** tangerine text on a 10 % tangerine wash, contrast 2.71.
 - **Fix:** solid tangerine with paper text, like the other quiz "next" buttons (DT/CT comparator, pole behaviour). Browser: no contrast findings.
 
+### BUG-213 · `cascade_parallel` · Pole/residue expressions printed with wrong precedence, double minus, and overflowing blocks
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** a₁ = 1, a₂ = −0.5 (complex poles) or a₁ = −1.2 (negative pole) → Decompose → step through.
+- **Expected:** each displayed expression equals H(z) = 1/(1 − a₁z⁻¹ − a₂z⁻²).
+- **Actual:** step 2 "1/(1 - 0.5000 + 0.5000j z⁻¹)", step 3 "0.5000 - 0.5000j/(…)", step 4 "0.5000 - 0.5000j·(…)ⁿ" — by precedence different expressions; negative poles "1/(1--0.600z⁻¹)"; complex labels overflowed the cascade blocks (text x 55–195 in a 70–180 box) and parallel blocks (66–258 in 92–232).
+- **Fix:** precedence-safe formatting in the step text (complex values bracketed, negative reals fold into the operator). Diagram blocks show the symbolic section (1/(1-p₁z⁻¹), A₁/(1-p₁z⁻¹)) with the value as a caption (p₁ = 0.500+0.500j, Mode 1 · A₁ = …). Test `backend/tests/test_cascade_parallel_step_text.py` parses every displayed equation and evaluates it against H(z) at a test point and against the h[n] recursion (complex cases fail on the old code). Browser: all 8 labels inside their blocks at the complex case.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
