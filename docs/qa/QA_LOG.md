@@ -317,6 +317,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** `_centered_kernel` drops the first row and column of even kernels (far tail) so both convolutions (image ⊛ PSF, Airy ⊛ seeing) are exactly centred. Aligned metrics: Edge Target PSNR 30.1 dB / edge 0.73; Resolution Chart SSIM 0.86, PSNR 18.8 dB, edge +0.89; Star Field PSNR 35.0 dB. Tests: `backend/tests/test_lens_alignment.py` (point sources blur in place with and without seeing, symmetric spill, PSF peak at the grid centre; 3 / 3 fail on the old code).
 - **Benchmarks:** none use lens_optics.
 
+### BUG-189 · `lens_optics` · Quality Metrics values unreadable on paper
+
+- **Severity:** visual
+- **Steps:** Quality Metrics tab.
+- **Expected:** every value legible.
+- **Actual:** `MetricRow` defaulted to an inline `#dde0e7` (the old dark-theme text colour): Aperture, Focal Length, Wavelength, NA, Rayleigh limit, EE50/EE80, peak, PSNR, MSE and Edge Preservation rendered at 1.16:1 contrast, i.e. invisible. Units read "um" next to "μm" on the plot axes. Screens: `screens/BUG-189-before.png`.
+- **Fix:** default value colour `var(--ink)`; ochre values use the deeper text ochre (#a06f0c); "um" → "μm" (status bar, PSF tab, metric cards); "Peak Intensity" relabelled "Sampled Peak" (since BUG-185 it is the pixel-sampled peak relative to a perfect lens, distinct from the Strehl ratio). Contrast linter: 0 low-contrast elements on all three tabs (`screens/BUG-189-after.png`).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

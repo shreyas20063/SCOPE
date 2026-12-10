@@ -67,7 +67,7 @@ const MetricRow = memo(function MetricRow({ label, value, unit, color }) {
   return (
     <div className="lens-metric-row">
       <span className="lens-metric-label">{label}</span>
-      <span className="lens-metric-value" style={{ color: color || '#dde0e7' }}>
+      <span className="lens-metric-value" style={{ color: color || 'var(--ink)' }}>
         {value}{unit && <span className="lens-metric-unit"> {unit}</span>}
       </span>
     </div>
@@ -120,7 +120,7 @@ const ImagesTab = memo(function ImagesTab({ metadata, plots }) {
         </div>
         <div className="lens-status-item">
           <span className="lens-status-label">Airy:</span>
-          <span className="lens-status-value">{lensInfo.airy_radius_um || '—'} um</span>
+          <span className="lens-status-value">{lensInfo.airy_radius_um || '—'} μm</span>
         </div>
         {atmosphereEnabled && (
           <div className="lens-status-item seeing">
@@ -231,19 +231,19 @@ const PSFTab = memo(function PSFTab({ metadata, plots }) {
       <div className="lens-psf-banner">
         <div className="lens-psf-metric">
           <span className="lens-psf-metric-label">FWHM</span>
-          <span className="lens-psf-metric-value">{psfMetrics.fwhm_um || '—'} um</span>
+          <span className="lens-psf-metric-value">{psfMetrics.fwhm_um || '—'} μm</span>
         </div>
         <div className="lens-psf-metric">
           <span className="lens-psf-metric-label">EE50</span>
-          <span className="lens-psf-metric-value">{psfMetrics.ee50_um || '—'} um</span>
+          <span className="lens-psf-metric-value">{psfMetrics.ee50_um || '—'} μm</span>
         </div>
         <div className="lens-psf-metric">
           <span className="lens-psf-metric-label">EE80</span>
-          <span className="lens-psf-metric-value">{psfMetrics.ee80_um || '—'} um</span>
+          <span className="lens-psf-metric-value">{psfMetrics.ee80_um || '—'} μm</span>
         </div>
         <div className="lens-psf-metric">
           <span className="lens-psf-metric-label">Airy Radius</span>
-          <span className="lens-psf-metric-value">{lensInfo.airy_radius_um || '—'} um</span>
+          <span className="lens-psf-metric-value">{lensInfo.airy_radius_um || '—'} μm</span>
         </div>
         <div className="lens-psf-metric">
           <span className="lens-psf-metric-label">Strehl</span>
@@ -337,11 +337,11 @@ const MetricsTab = memo(function MetricsTab({ metadata, plots }) {
 
         {/* PSF Metrics */}
         <MetricCard title="PSF Metrics" icon="PSF" color="#8e4f9e">
-          <MetricRow label="FWHM" value={psfMetrics.fwhm_um} unit="um" color="#2f7a4b" />
-          <MetricRow label="Airy Radius" value={lensInfo.airy_radius_um} unit="um" color="#b5810f" />
-          <MetricRow label="EE50 Radius" value={psfMetrics.ee50_um} unit="um" />
-          <MetricRow label="EE80 Radius" value={psfMetrics.ee80_um} unit="um" />
-          <MetricRow label="Peak Intensity" value={psfMetrics.peak_intensity} />
+          <MetricRow label="FWHM" value={psfMetrics.fwhm_um} unit="μm" color="#2f7a4b" />
+          <MetricRow label="Airy Radius" value={lensInfo.airy_radius_um} unit="μm" color="#a06f0c" />
+          <MetricRow label="EE50 Radius" value={psfMetrics.ee50_um} unit="μm" />
+          <MetricRow label="EE80 Radius" value={psfMetrics.ee80_um} unit="μm" />
+          <MetricRow label="Sampled Peak" value={psfMetrics.peak_intensity} />
           <MetricRow label="Strehl Ratio" value={psfMetrics.strehl_ratio} color="#4d7fb3" />
         </MetricCard>
 
@@ -350,7 +350,7 @@ const MetricsTab = memo(function MetricsTab({ metadata, plots }) {
           <MetricRow label="SSIM" value={qualityMetrics.ssim} color="#2f7a4b" />
           <MetricRow label="PSNR" value={qualityMetrics.psnr} unit="dB" />
           <MetricRow label="MSE" value={qualityMetrics.mse} />
-          <MetricRow label="Contrast Reduction" value={qualityMetrics.contrast_reduction} unit="%" color="#b5810f" />
+          <MetricRow label="Contrast Reduction" value={qualityMetrics.contrast_reduction} unit="%" color="#a06f0c" />
           <MetricRow label="Edge Preservation" value={qualityMetrics.edge_preservation} />
         </MetricCard>
       </div>
