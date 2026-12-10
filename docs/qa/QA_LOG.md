@@ -929,6 +929,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** n = 7, with eigenvalues −0.165 ± 1.300j and −0.087 that are not poles of G(s), plotted as "Eigenvalues (Poles)"; Apply Minimal Realization left n = 7. Balanced truncation kept Hankel singular values above an absolute 1e-8; the redundant states' HSVs came out of the Gramian solve at ~1.5e-8 (numerical zero).
 - **Fix:** HSVs are judged relative to the largest (keep σᵢ > 1e-6·σ₁, never below the old absolute tol). Test `backend/tests/test_ss_minreal_relative.py`: n = 4 with the true poles, every G entry reproduced, and a SISO pole-zero cancellation removed (MIMO case fails on the old code). 312 state-space/MIMO tests pass; benchmarks 25/25, 0 of 12,568 differ. Browser: "n=4", eigenvalues −0.150 ± 1.216j, −0.150 ± 1.574j.
 
+### BUG-267 · `signal_flow_scope` · Import button text 2.5:1
+
+- **Severity:** visual
+- **Actual:** accent toolbar button text #dc6a2a on a tangerine wash, 2.52:1.
+- **Fix:** deep tangerine #b9561e text (hover unchanged). Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

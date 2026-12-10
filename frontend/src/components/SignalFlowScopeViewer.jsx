@@ -847,7 +847,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 }
 .sfs-btn:hover { border-color: #dc6a2a; color: #dc6a2a; background: rgba(220, 106, 42,0.08); }
 .sfs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.sfs-btn-accent { border-color: #dc6a2a; color: #dc6a2a; background: rgba(220, 106, 42,0.08); }
+.sfs-btn-accent { border-color: #dc6a2a; color: #b9561e; background: rgba(220, 106, 42,0.08); } /* text was #dc6a2a, 2.5:1 (BUG-267) */
 .sfs-btn-accent:hover { background: #dc6a2a; color: #f4f0e3; }
 .sfs-btn-xs { padding: 2px 7px; font-size: 10px; }
 .sfs-btn-ghost:hover { border-color: #b8372f; color: #b8372f; background: rgba(184, 55, 47,0.08); }
