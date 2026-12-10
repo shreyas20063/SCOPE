@@ -825,6 +825,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** dotted marker "Peak = 750.625" (the grid sample nearest ω₀) and "Poles: s = -0.0 ± j5.0"; for ζ > 0 the marker also used the nearest grid sample rather than |H(jω_peak)|.
 - **Fix:** undamped → "ω_peak = 5.000 rad/s (|H| → ∞, undamped)" and no finite marker; otherwise the exact K/√((K − Mω²)² + (Bω)²) at ω_peak (2.552 = 1/(2ζ√(1−ζ²)) at ζ = 0.2); −0.0 normalised. Test `backend/tests/test_resonance_anatomy_peak.py` (both cases fail on the old code).
 
+### BUG-253 · `eigenfunction_tester` · Every complex exponential called an eigenfunction, even outside the ROC
+
+- **Severity:** wrong maths (concept)
+- **Steps:** LTI System → Unstable 1/(s − 1), Test Signal → e^(−t); or Integrator with e^(−t) / e^(jt); Quiz mode.
+- **Expected:** e^(st) is an eigenfunction of the causal system only for s in the ROC Re(s) > max Re(p): for 1/(s − 1), y(t) = e^(−t)∫₀^∞ e^(2τ)dτ diverges.
+- **Actual:** "✓ e⁻ᵗ IS an eigenfunction … λ = H(s) = −0.5000" with y(t) = −0.5·e^(−t) plotted; same for the integrator; the quiz key marked these "yes"; the description said "eigenfunctions of ALL LTI systems".
+- **Fix:** one condition (not a pole, Re(s) > max Re(p)) drives the verdict, plots and quiz key; outside the ROC the banner explains the divergence and H(s) as analytic continuation; description qualified. Test `backend/tests/test_eigenfunction_roc.py` (11 system/signal cases + quiz key; out-of-ROC cases fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

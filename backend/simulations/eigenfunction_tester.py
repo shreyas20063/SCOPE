@@ -233,7 +233,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         plots = self._build_plots(signal_data)
 
         test_signal = str(self.parameters["test_signal"])
-        is_eigen = test_signal in self.EIGENFUNCTION_SIGNALS
+        is_eigen = bool(signal_data.get("is_eigenfunction", False))
+        outside_roc = bool(signal_data.get("outside_roc", False))
         s_val = signal_data.get("s_value")
         eigenvalue = signal_data.get("eigenvalue")
         at_pole = signal_data.get("at_pole", False)
@@ -262,6 +263,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                 "correct": self._quiz_correct,
                 "user_answer": self._quiz_user_answer,
                 "expected": "yes" if self._quiz_answer else "no",
+                "signal_is_exponential": self._quiz_signal in self.EIGENFUNCTION_SIGNALS,
+                "roc_sigma": self._roc_sigma() if len(self._poles) else None,
                 "quiz_system_label": quiz_system_label,
                 "quiz_signal_label": quiz_signal_info.get("label", ""),
                 "quiz_signal_latex": quiz_signal_info.get("latex", ""),
@@ -291,6 +294,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                 "test_signal_latex": self._get_signal_info(test_signal).get("latex", ""),
                 "is_eigenfunction": is_eigen and not at_pole,
                 "at_pole": at_pole,
+                "outside_roc": outside_roc,
+                "roc_sigma": self._roc_sigma() if len(self._poles) else None,
                 "s_value": s_meta,
                 "eigenvalue": ev_meta,
                 "signal_palette": self.SIGNAL_PALETTE,
@@ -333,6 +338,24 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         if abs(den_val) < self.POLE_THRESHOLD:
             return complex(float("inf"), 0), True
         return num_val / den_val, False
+
+    # ── Eigenfunction condition ──────────────────────────────────────
+    #
+    # e^{st} (for all t) is an eigenfunction of the causal system h(t) only
+    # when ∫h(τ)e^{−sτ}dτ converges, i.e. s lies in the ROC Re(s) > max Re(p).
+    # The sim used to declare every exponential an eigenfunction with
+    # λ = H(s) — e.g. e^{−t} through 1/(s − 1), whose output diverges
+    # (BUG-253).
+
+    def _roc_sigma(self) -> float:
+        return float(np.max(np.real(self._poles))) if len(self._poles) else float("-inf")
+
+    def _is_eigenfunction(self, signal_key: str) -> bool:
+        s = self._get_s_for_signal(signal_key)
+        if s is None:
+            return False
+        _, at_pole = self._evaluate_H(s)
+        return (not at_pole) and s.real > self._roc_sigma() + 1e-9
 
     # ── Signal computation ────────────────────────────────────────────
 
@@ -394,6 +417,17 @@ class EigenfunctionTesterSimulator(BaseSimulator):
             return {
                 "t": t, "x_real": x_real, "y_real": y_real,
                 "ratio": ratio, "eigenvalue": None, "at_pole": True,
+                "is_eigenfunction": False, "s_value": s,
+                "signal_key": signal_key, "is_complex_signal": abs(s.imag) > 1e-10,
+            }
+
+        if s.real <= self._roc_sigma() + 1e-9:
+            # Outside (or on the edge of) the ROC: y(t) diverges; H(s) is only
+            # the analytic continuation of the transfer function here.
+            return {
+                "t": t, "x_real": np.clip(x_real, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE),
+                "y_real": np.full_like(t, np.nan), "ratio": np.full_like(t, np.nan),
+                "eigenvalue": None, "at_pole": False, "outside_roc": True,
                 "is_eigenfunction": False, "s_value": s,
                 "signal_key": signal_key, "is_complex_signal": abs(s.imag) > 1e-10,
             }
@@ -716,7 +750,6 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                         "sin_t", "unit_step", "t_squared"]
         self._quiz_signal = random.choice(quiz_signals)
 
-        self._quiz_answer = self._quiz_signal in self.EIGENFUNCTION_SIGNALS
         self._quiz_generated = True
         self._quiz_answered = False
         self._quiz_correct = None
@@ -726,6 +759,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         self.parameters["test_signal"] = self._quiz_signal
         self.parameters["system_preset"] = self._quiz_system
         self._load_system()
+        # same condition as the explore verdict (s in the ROC, not a pole)
+        self._quiz_answer = self._is_eigenfunction(self._quiz_signal)
 
     def _reset_quiz(self) -> None:
         self._quiz_system = None

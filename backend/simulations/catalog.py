@@ -2187,7 +2187,7 @@ SIMULATION_CATALOG = [
     {
         "id": "eigenfunction_tester",
         "name": "Eigenfunction Tester Lab",
-        "description": "Test which signals are eigenfunctions of LTI systems. Complex exponentials e^{st} are eigenfunctions of ALL LTI systems with eigenvalue H(s). Verify this for multiple systems and signal types, with vector diagrams in the s-plane.",
+        "description": "Test which signals are eigenfunctions of LTI systems. A complex exponential e^{st} is an eigenfunction of every LTI system whose transfer function converges at s (s in the ROC), with eigenvalue H(s). Verify this for multiple systems and signal types, with vector diagrams in the s-plane.",
         "category": "Transforms",
         "thumbnail": "\u03bb",
         "tags": [
