@@ -208,6 +208,16 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** `HUB_PRODUCER_ONLY = True` on the six; invariant test `backend/tests/test_hub_producer_only_flags.py` (any sim documenting producer-only must be flagged; fails 6× on the old code).
 - **Re-verified:** with the Hub holding dc_motor's system, dc_motor and mass_spring_system load with no banner. Hub panel contents checked: G(s) = 0.25/(s + 0.05) = αγ/(s + αβγ), A = −0.05, B = 1, C = 0.25.
 
+### BUG-177 · `feedback_system_analysis` (+7 sims, 16 sliders) · Slider readout rounded to 2 decimals: β = 0.0041 read "0.00"
+
+- **Severity:** broken control (wrong value readout)
+- **Steps:** open Feedback System Analysis → the β slider reads **0.00** while the analysis panel uses β = 0.0041.
+- **Expected:** the readout shows the slider's value at its own step size.
+- **Actual:** `ControlPanel` always used `toFixed(2)`. Affected: every slider with a step below 0.01: feedback_system_analysis β (1e-4); LQG noise sliders in furuta_pendulum, mass_spring_system, inverted_pendulum_3d, ball_beam_3d, coupled_tanks_3d; controller_tuning_lab lqg_qw1/qw2/rv; lead_lag_designer lag_wm; ball_beam_3d ball_radius (0.015 m read "0.02").
+- **Screenshot:** `screens/feedback_system_analysis-BUG-177-before.png`, `…-after.png`
+- **Fix:** readout decimals = the step's decimals, never fewer than two (coarse sliders unchanged).
+- **Re-verified:** β reads 0.0041 / 0.0000 / 0.0100 at default / min / max; other sliders keep 2 decimals.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
