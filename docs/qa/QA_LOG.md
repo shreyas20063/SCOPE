@@ -55,7 +55,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | fixed | BUG-179, BUG-180, BUG-181 | Parseval symmetry of hybrid correlations verified (0.5991 = 0.5991 is correct); audio round trip SNR 100 dB; 3 inner tabs ok; mobile ok; 1 needs decision |
 | 9 | `fourier_series` | Fourier Series | Transforms | pass |  | a_k = 4/(πk) and 8/(π²k²) checked; Gibbs peak 1.1798 = (2/π)Si(π); extremes ok; component gradient re-themed; mobile ok |
 | 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | fixed | BUG-182, BUG-183, BUG-184 | All 7 controllers; every slider at min/max (no NaN; trends: R↑ → peak torque 5.00→2.29 Nm; sensor noise↑ → slower observer Ts 0.58→0.66 s); playback pause/scrub/rewind/speed; 3D on a paper ground; mobile scrollWidth = viewport at 320/375/768 (sims 1–10 + home re-checked) |
-| 11 | `lens_optics` | Lens Optics | Optics | not started | | |
+| 11 | `lens_optics` | Lens Optics | Optics | fixed | BUG-185, BUG-186, BUG-187, BUG-188, BUG-189, BUG-190 | f/#, NA, Airy radius 1.22λN, Rayleigh 1.22λ/D checked; MTF = circular-aperture theory to 3 dp, cutoff 1/(λN); Strehl, FWHM, EE50/EE80 exact from the OTF (closed-form Airy + brute-force oracles); all 4 patterns, every slider min/max, atmosphere on/off: no NaN; 3 viewer tabs legible (contrast linter 0); scrollWidth = viewport at 320/375/768 on all tabs |
 | 12 | `modulation_techniques` | Modulation Techniques | Signal Processing | not started | | |
 | 13 | `second_order_system` | Second-Order System Response | Control Systems | not started | | |
 | 14 | `block_diagram_builder` | Block Diagram Builder | Control Systems | not started | | |
