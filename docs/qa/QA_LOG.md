@@ -271,6 +271,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** `new THREE.WebGLRenderer()` throws "Error creating WebGL context"; the error climbs to the plots-section ErrorBoundary and the entire left column (info panel, 3D view, all three plots) is replaced by "Something went wrong". Screens: `screens/BUG-183-before.png`.
 - **Fix:** `Scene3DBoundary` wraps each of the five Three.js scene mounts; `ErrorBoundary` gained an optional `fallback` prop (default unchanged). Without WebGL only the 3D card shows a "3D view unavailable" notice; everything else renders (`screens/BUG-183-after.png`). With WebGL the canvas renders as before (in-app browser check).
 
+### BUG-184 · shared header (all sims) · On phones the page scrolls sideways and Share is off-screen
+
+- **Severity:** visual (reskin regression)
+- **Steps:** Open any simulation at ≤ 640 px width (375 px phone); e.g. `/simulation/furuta_pendulum` or `/simulation/rc_lowpass_filter`.
+- **Expected:** breadcrumb and actions on one row inside the screen.
+- **Actual:** page is 459 px wide in a 375 px viewport; Share sits at x = 415 (off-screen), Push to Hub floats mid-row. The reskin made `.sim-head__bar` `nowrap` on mobile, but the legacy ≤ 768 px rule still stretched `.header-actions` to `width: 100%` with `space-between`, so the block started after the breadcrumb and ran 84 px past the edge. Also the "← Contents" label sat at the top of its 44 px touch box, 13 px above the buttons' centre line. Screens: `screens/BUG-184-before.png`.
+- **Fix:** `.sim-head__bar .header-actions { width: auto; nowrap; flex-end }` in the mobile block; `.back-button` inline-flex + centred. Page width = viewport at 320, 375 and 768 px; desktop unchanged (`screens/BUG-184-after.png`).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

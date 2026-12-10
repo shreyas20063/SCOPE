@@ -63,7 +63,7 @@
 .breadcrumb .separator { color: var(--ink-4); }
 .breadcrumb .current { color: var(--ink); font-weight: 700; }
 
-.back-button { display: inline-block; white-space: nowrap; }
+.back-button { display: inline-flex; align-items: center; white-space: nowrap; }
 
 /* Eyebrow: category in tangerine, counts in ink-3 */
 .sim-head__eyebrow {
@@ -239,6 +239,15 @@
   .sim-head__bar {
     margin-bottom: 18px;
     flex-wrap: nowrap;
+  }
+
+  /* One row with the breadcrumb: the legacy <=768px rule stretches the
+     actions to width:100%, which pushed them past the screen edge. */
+  .sim-head__bar .header-actions {
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   /* The title right below repeats the trail: keep only "← Contents" */
