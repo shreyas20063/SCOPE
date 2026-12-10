@@ -1067,6 +1067,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Expected:** RHP pole: GM −3.52 dB (the curve starts on the negative real axis at L(0) = −1.5; below K = 2/3 the loop destabilises), PM 36.9°; 2nd order: PM 3.8° at 16.6 rad/s; 1/s²: PM 0°.
 - **Actual:** RHP pole: no GM; 2nd order: no PM (crossover outside the plot window); 1/s²: PM 360°. The sim had its own copy of the margin code fixed in BUG-273/274/278 (phase on np.angle's branch, first crossover only, plot-window grid), with PM the raw 180° + φ.
 - **Fix:** one shared `backend/core/freq_margins.py` used by both Nyquist sims: analysis grid spanning every pole/zero, phase anchored to its low-frequency asymptote, all crossovers (nearest instability), PM wrapped into (−180°, 180°] and an ω = 0 phase crossover when L(0) < 0 (python-control conventions). In nyquist_bode_comparison this changes only the lead loop (PM 230.5° → −129.5°) and loops with L(0) < 0 (2/(s−1): GM −6.02 dB at ω = 0); its PM bracket is now drawn from the level the curve actually sits near. Both sims match python-control `margin` on every preset × 15 gains (one ±180° tie). Tests: `test_nyquist_stability_verdict.py` (independent root-finding reference; fails on the old code), `test_nyquist_bode_margins.py`.
+- **Benchmarks:** NY01_nyquist_rhp_stable (this preset at K 1) gains gain_margin_db −3.52 and phase_crossover_freq 0.0 (were None): the ω = 0 crossing, matching python-control. NY01's paper-table fields (N, PM 36.87°) and the MATLAB comparison are unchanged — the MATLAB script records no GM for NY01. All other 12,566 values identical. (Found one fix late — see mistakes log; not silent.)
 - **Correction (same day):** this entry first cited the Time Delay preset at K 20 as "GM +3.93 dB, PM 52.4°, a stable loop". That loop is unstable (Z = 2; the exact delay loop's critical gain is ≈ 3.8). For it the nearest-instability rule reports the far −540° crossing (+3.93 dB) rather than the stabilising boundary at 3.67 rad/s (−14.4 dB, which the old first-crossing code happened to show) — see needs-decision. For stable gains (K ≤ 3.5) old and new agree.
 
 ### BUG-285 · `nyquist_stability` · "Conditional" preset was not conditionally stable (and its default cancelled a pole)
@@ -1099,6 +1100,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Steps:** press ▶ or step along the D-contour; read the s readout.
 - **Actual:** "s = 0.000 + -51.174j" on the lower half of the contour.
 - **Fix:** sign folded into the operator, real minus. Browser: "s = 0.000 − 800.163j", "s = 0.000 + 39.162j".
+
+### BUG-289 · `controller_tuning_lab` · Phase margin 341°–472° on Type-2 and open-loop-unstable loops; no GM for unstable plants
+
+- **Severity:** wrong maths
+- **Steps:** Plant Double Integrator, Controller PI (Kp 2, Ki 1); Plant Unstable, Controller PID (Kp 2, Ki 1, Kd 0.5); read the margins.
+- **Expected:** PM −19.0° (CL unstable) and PM 72.6°, GM −6.06 dB (L(0) < 0 puts the Nyquist curve's start on the negative real axis).
+- **Actual:** PM 341.0° and PM 432.6° with no GM — `scipy.signal.bode` unwraps from np.angle's branch at the first sample, and the margin code took the first crossing of −180° only. 10 of 42 plant × controller loops disagreed with python-control.
+- **Fix:** the Bode phase is anchored to its low-frequency asymptote (zero shift for Type 0/1 loops, so plots and published values elsewhere are untouched) and the margins use the shared rules in `core/freq_margins.py` (all crossovers, PM wrapped, ω = 0 crossing), keeping the existing grid and linear ω interpolation. 0 of 42 disagree now. Test `backend/tests/test_controller_tuning_margins.py` (independent root-finding reference; fails on the old code); test_controller_tuning.py passes (161 with the Nyquist tests). Benchmarks CD01/CD02/CS07/AT01 bit-identical.
 
 ## Needs decision
 

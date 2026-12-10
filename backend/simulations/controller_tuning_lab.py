@@ -5,6 +5,8 @@ from ._pid_tuning import PIDTuningMixin
 from ._modern_control import ModernControlMixin
 import numpy as np
 from scipy import signal, optimize
+
+from core.freq_margins import dc_gain, low_freq_phase, margins
 from math import factorial
 
 # NumPy 2.0 compat
@@ -656,6 +658,12 @@ class ControllerTuningLabSimulator(PIDTuningMixin, ModernControlMixin, BaseSimul
         try:
             sys = signal.TransferFunction(self._ol_num, self._ol_den)
             w, mag, phase = signal.bode(sys, n=500)
+            # scipy unwraps from np.angle's branch at the first sample, so a
+            # Type-2 loop (double integrator + PI) started near +180° and its
+            # PM came out 341° (BUG-289). Put the curve on the branch of its
+            # low-frequency asymptote (a zero shift for Type 0/1 loops).
+            phase = phase + 360.0 * np.round(
+                (low_freq_phase(self._ol_num, self._ol_den) - phase[0]) / 360.0)
             return w, mag, phase
         except Exception:
             w = np.logspace(-2, 3, 500)
@@ -804,39 +812,22 @@ class ControllerTuningLabSimulator(PIDTuningMixin, ModernControlMixin, BaseSimul
 
         return metrics
 
-    @staticmethod
     def _compute_stability_margins(
-        w: np.ndarray, mag_db: np.ndarray, phase_deg: np.ndarray,
+        self, w: np.ndarray, mag_db: np.ndarray, phase_deg: np.ndarray,
     ) -> tuple[float | None, float | None, float | None, float | None]:
-        """Compute gain and phase margins from Bode data."""
-        gm_db = None
-        pm_deg = None
-        w_gc = None
-        w_pc = None
+        """Gain and phase margins from the (anchored) Bode data.
 
+        Shared rule set (core/freq_margins.py): every crossover, the one
+        nearest instability reported, PM wrapped into (−180°, 180°], and an
+        ω = 0 phase crossover when L(0) < 0 (open-loop-unstable plants had no
+        GM). Linear ω interpolation is kept so single-crossover values — the
+        published benchmarks — are unchanged (BUG-289).
+        """
         if len(w) < 2:
-            return gm_db, pm_deg, w_gc, w_pc
-
-        # Gain crossover: first sign change of |L(jw)| through 0 dB.
-        cur, nxt = mag_db[:-1], mag_db[1:]
-        gc_cross = ((cur >= 0) & (nxt < 0)) | ((cur <= 0) & (nxt > 0))
-        if gc_cross.any():
-            i = int(np.argmax(gc_cross))
-            frac = np.clip((0 - mag_db[i]) / (mag_db[i + 1] - mag_db[i] + 1e-15), 0, 1)
-            w_gc = float(w[i] + frac * (w[i + 1] - w[i]))
-            phase_at_gc = float(phase_deg[i] + frac * (phase_deg[i + 1] - phase_deg[i]))
-            pm_deg = float(180.0 + phase_at_gc)
-
-        # Phase crossover: first sign change of phase through -180°.
-        cur, nxt = phase_deg[:-1], phase_deg[1:]
-        pc_cross = ((cur >= -180) & (nxt < -180)) | ((cur <= -180) & (nxt > -180))
-        if pc_cross.any():
-            i = int(np.argmax(pc_cross))
-            frac = np.clip((-180 - phase_deg[i]) / (phase_deg[i + 1] - phase_deg[i] + 1e-15), 0, 1)
-            w_pc = float(w[i] + frac * (w[i + 1] - w[i]))
-            mag_at_pc = float(mag_db[i] + frac * (mag_db[i + 1] - mag_db[i]))
-            gm_db = float(-mag_at_pc)
-
+            return None, None, None, None
+        m = margins(w, mag_db, phase_deg, dc_gain(self._ol_num, self._ol_den), interp="linear")
+        gm_db, pm_deg = m["gain_margin_db"], m["phase_margin_deg"]
+        w_gc, w_pc = m["gain_crossover_freq"], m["phase_crossover_freq"]
         return gm_db, pm_deg, w_gc, w_pc
 
     # =========================================================================

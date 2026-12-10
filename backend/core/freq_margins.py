@@ -84,12 +84,16 @@ def analysis_response(
     return omega, H, mag_db, phase, idx
 
 
-def _crossings(omega: np.ndarray, f: np.ndarray, other: np.ndarray):
-    """(ω, other(ω)) at every sign change of f, log-ω interpolated."""
+def _crossings(omega: np.ndarray, f: np.ndarray, other: np.ndarray, interp: str = "log"):
+    """(ω, other(ω)) at every sign change of f; ω interpolated in log ω
+    (or linearly, for callers whose published values were computed so)."""
     out = []
     for i in np.where(np.diff(np.sign(f)))[0]:
         frac = -f[i] / (f[i + 1] - f[i]) if f[i + 1] != f[i] else 0.0
-        w = omega[i] * (omega[i + 1] / omega[i]) ** frac
+        if interp == "linear":
+            w = omega[i] + frac * (omega[i + 1] - omega[i])
+        else:
+            w = omega[i] * (omega[i + 1] / omega[i]) ** frac
         out.append((float(w), float(other[i] + frac * (other[i + 1] - other[i]))))
     return out
 
@@ -101,14 +105,14 @@ def _wrap_pm(pm: float) -> float:
 
 
 def margins(omega: np.ndarray, mag_db: np.ndarray, phase: np.ndarray,
-            dc: Optional[float] = None) -> Dict[str, Optional[float]]:
+            dc: Optional[float] = None, interp: str = "log") -> Dict[str, Optional[float]]:
     """Margins nearest instability over all crossovers (unrounded; None = ∞).
 
     Phase crossovers are crossings of any odd multiple of 180°, i.e. every
     pass of the Nyquist curve over the negative real axis; ``dc`` = L(0)
     (see dc_gain) adds the ω = 0 crossing when it is negative.
     """
-    gcs = [(w, _wrap_pm(180.0 + ph)) for w, ph in _crossings(omega, mag_db, phase)]
+    gcs = [(w, _wrap_pm(180.0 + ph)) for w, ph in _crossings(omega, mag_db, phase, interp)]
     pcs = []
     if dc is not None and dc < 0:
         pcs.append((0.0, -20.0 * np.log10(abs(dc))))
@@ -116,7 +120,7 @@ def margins(omega: np.ndarray, mag_db: np.ndarray, phase: np.ndarray,
         for k in range(int(np.floor((phase.min() - 180.0) / 360.0)),
                        int(np.ceil((phase.max() - 180.0) / 360.0)) + 1):
             level = 180.0 + 360.0 * k
-            pcs += [(w, -m) for w, m in _crossings(omega, phase - level, mag_db)]
+            pcs += [(w, -m) for w, m in _crossings(omega, phase - level, mag_db, interp)]
     out: Dict[str, Optional[float]] = {
         "gain_margin_db": None, "phase_margin_deg": None,
         "gain_crossover_freq": None, "phase_crossover_freq": None,
