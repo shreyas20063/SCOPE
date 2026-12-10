@@ -1124,6 +1124,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the LQG diagram's K block reads just "K"; only L appeared (metrics strip).
 - **Fix:** a K badge in the metrics strip next to L (the diagram block is too narrow for the values). Browser, 2nd-order plant: "K 0.1029, 0.01999 | L −0.6168, 3.154".
 
+### BUG-292 · `lead_lag_designer` · Type-2 loops read PM 319°; no GM when L(0) < 0
+
+- **Severity:** wrong maths
+- **Steps:** Plant Custom, numerator 1, denominator 1, 1, 0, 0, lead and lag off; then numerator 2, denominator 1, −1.
+- **Expected:** PM −41.0° (unstable); GM −6.02 dB at ω = 0 for 2/(s−1).
+- **Actual:** PM 319.0°; no GM. The Bode phase and Nichols curve also started near +179° for the Type-2 loop, on the far side of the (−180°, 0 dB) critical point. Same unanchored-phase / one-direction-crossing code as BUG-273/274.
+- **Fix:** margins through `core/freq_margins.py` (same log interpolation and grid as before), and the loop/plant phase in the Bode-phase and Nichols plots anchored to their low-frequency asymptotes. Matches python-control on 64 plant × lead × lag × K cases. Test `backend/tests/test_lead_lag_margins.py` (fails on the old code). Benchmark LL01 bit-identical (only the two NY01 fields from BUG-284 differ from baseline); MATLAB comparison passes.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

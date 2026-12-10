@@ -12,6 +12,8 @@ from .base_simulator import BaseSimulator
 import numpy as np
 from scipy import signal
 
+from core.freq_margins import dc_gain, low_freq_phase, margins as shared_margins
+
 # NumPy 2.0 compat
 _trapz = np.trapezoid if hasattr(np, 'trapezoid') else np.trapz
 
@@ -201,32 +203,26 @@ class LeadLagDesignerSimulator(BaseSimulator):
         return num_val / den_val
 
     @staticmethod
-    def _compute_margins(w: np.ndarray, H: np.ndarray) -> dict:
-        """Compute PM, GM, gain crossover ωgc, phase crossover ωpc."""
+    def _anchored_phase(H: np.ndarray, anchor: float) -> np.ndarray:
+        """Unwrapped phase (deg) shifted onto the branch of its low-frequency
+        asymptote ``anchor`` (the grid starts 50× below every corner)."""
+        ph = np.degrees(np.unwrap(np.angle(H)))
+        return ph + 360.0 * np.round((anchor - ph[0]) / 360.0)
+
+    @classmethod
+    def _compute_margins(cls, w: np.ndarray, H: np.ndarray,
+                         num: np.ndarray, den: np.ndarray) -> dict:
+        """PM, GM, ωgc, ωpc by the shared rules (core/freq_margins.py).
+
+        The old version unwrapped from np.angle's branch (1/(s²(s+1)) read
+        PM 319° instead of −41°), took only crossings in one direction, and
+        had no ω = 0 crossing for L(0) < 0 (2/(s−1): no GM) — BUG-292.
+        """
         mag_db = 20 * np.log10(np.maximum(np.abs(H), 1e-30))
-        phase_deg = np.degrees(np.unwrap(np.angle(H)))
-
-        # Gain crossover: |H| crosses 0 dB from above
-        wgc, pm = None, None
-        for i in range(len(mag_db) - 1):
-            if mag_db[i] > 0 and mag_db[i + 1] <= 0:
-                frac = mag_db[i] / (mag_db[i] - mag_db[i + 1])
-                wgc = w[i] * (w[i + 1] / w[i]) ** frac
-                phase_at_gc = phase_deg[i] + frac * (phase_deg[i + 1] - phase_deg[i])
-                pm = 180.0 + phase_at_gc
-                break
-
-        # Phase crossover: phase crosses -180° from above
-        wpc, gm = None, None
-        for i in range(len(phase_deg) - 1):
-            if phase_deg[i] > -180 and phase_deg[i + 1] <= -180:
-                frac = (phase_deg[i] + 180) / (phase_deg[i] - phase_deg[i + 1])
-                wpc = w[i] * (w[i + 1] / w[i]) ** frac
-                mag_at_pc = mag_db[i] + frac * (mag_db[i + 1] - mag_db[i])
-                gm = -mag_at_pc
-                break
-
-        return {"pm": pm, "gm": gm, "wgc": wgc, "wpc": wpc}
+        phase_deg = cls._anchored_phase(H, low_freq_phase(num, den))
+        m = shared_margins(w, mag_db, phase_deg, dc_gain(num, den))
+        return {"pm": m["phase_margin_deg"], "gm": m["gain_margin_db"],
+                "wgc": m["gain_crossover_freq"], "wpc": m["phase_crossover_freq"]}
 
     # =========================================================================
     # LaTeX label helpers
@@ -321,8 +317,12 @@ class LeadLagDesignerSimulator(BaseSimulator):
         H_lead = self._freq_response(num_lead, den_lead, w)
         H_lag = self._freq_response(num_lag, den_lag, w)
 
+        # Phase branch anchors for the plots (loop and plant start on their
+        # low-frequency asymptotes, not on np.angle's branch — BUG-292)
+        self._phase_anchor = {"L": low_freq_phase(num_L, den_L), "G": low_freq_phase(num_G, den_G)}
+
         # Margins
-        margins = self._compute_margins(w, H_L)
+        margins = self._compute_margins(w, H_L, num_L, den_L)
 
         # Closed-loop step response — computed once, shared by metrics + plot
         step = self._step_response_data(num_T, den_T)
@@ -613,10 +613,11 @@ class LeadLagDesignerSimulator(BaseSimulator):
     def _plot_bode_phase(self, w, H_G, H_C, H_L, margins, pm_target, show_comp):
         """Bode phase plot with PM annotation and target line."""
         traces = []
-        phase_L = np.degrees(np.unwrap(np.angle(H_L)))
+        anchor = getattr(self, "_phase_anchor", {"L": 0.0, "G": 0.0})
+        phase_L = self._anchored_phase(H_L, anchor["L"])
 
         if show_comp:
-            phase_G = np.degrees(np.unwrap(np.angle(H_G)))
+            phase_G = self._anchored_phase(H_G, anchor["G"])
             phase_C = np.degrees(np.unwrap(np.angle(H_C)))
             traces.append({
                 "x": w.tolist(), "y": phase_G.tolist(),
@@ -886,7 +887,7 @@ class LeadLagDesignerSimulator(BaseSimulator):
     def _plot_nichols(self, w, H_L, margins):
         """Nichols chart: OL gain (dB) vs OL phase (deg)."""
         mag_db = 20 * np.log10(np.maximum(np.abs(H_L), 1e-30))
-        phase_deg = np.degrees(np.unwrap(np.angle(H_L)))
+        phase_deg = self._anchored_phase(H_L, getattr(self, "_phase_anchor", {"L": 0.0})["L"])
 
         traces = [{
             "x": phase_deg.tolist(), "y": mag_db.tolist(),
