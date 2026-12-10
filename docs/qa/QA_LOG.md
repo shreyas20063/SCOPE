@@ -973,6 +973,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** G(s) Apply button 2.71:1 (--primary-color text); "Marginal" stability badge #b5810f at 2.60:1.
 - **Fix:** --accent-deep text; deep ochre #a06f0c badge. Browser: no contrast findings (stable / unstable presets).
 
+### BUG-273 · `nyquist_bode_comparison` · Bode phase on the wrong 360° branch for Type-2 and open-loop-unstable plants
+
+- **Severity:** wrong maths
+- **Steps:** Transfer Function → Custom, numerator 1, denominator 1, 1, 0, 0 (G = 1/(s²(s+1))).
+- **Expected:** phase starting at −180.6°, PM −41.0° (closed loop unstable).
+- **Actual:** phase plot from +179.4°, PM +319.0°; with 0.5(s+1)/(s(s−1)) PM +323° and no phase crossover (true: PM −36.9°, GM +6.0 dB at 1 rad/s).
+- **Cause:** `np.unwrap` keeps the first sample on np.angle's (−180°, 180°] branch.
+- **Fix:** the phase is shifted by the multiple of 360° that puts it on the low-frequency asymptote ∠(b₀/a₀) − 90°·(net integrators), negative ratio taken as −180°. All margins now agree with python-control `margin` on 16 cases (Type 0/1/2, lead, NMP, OL-unstable). Test `backend/tests/test_nyquist_bode_margins.py` (closed-form ω and margins; 2 fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -321,11 +321,30 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         magnitude = np.clip(magnitude, 1e-30, None)  # Avoid log(0)
         self._magnitude_db = 20.0 * np.log10(magnitude)
         self._phase_deg = np.unwrap(np.angle(self._H)) * 180.0 / np.pi
+        # np.unwrap starts on the (-180°, 180°] branch of the first sample, so a
+        # Type-2 plant began at +179.4° instead of -180.6° and every margin read
+        # off it was 360° out (PM 319° for 1/(s²(s+1)), BUG-273). Shift the whole
+        # curve by the multiple of 360° that puts it on the low-frequency
+        # asymptote ∠(b₀/a₀) − 90°·(poles at 0 − zeros at 0), a negative ratio
+        # taken as −180° (lag convention).
+        self._phase_deg = self._phase_deg + 360.0 * np.round(
+            (self._low_freq_phase() - self._phase_deg[0]) / 360.0)
 
         # Nyquist display clipping: mask extreme |H| once, reused by plot + state.
         self._nyq_clip_mask = np.abs(self._H) < self.NYQUIST_MAG_CLIP
         self._nyq_real_clipped = np.where(self._nyq_clip_mask, np.real(self._H), np.nan)
         self._nyq_imag_clipped = np.where(self._nyq_clip_mask, np.imag(self._H), np.nan)
+
+    def _low_freq_phase(self) -> float:
+        """Phase (deg) of the ω → 0⁺ asymptote of N(jω)/D(jω)."""
+        N = np.atleast_1d(np.asarray(self._num_coeffs, float))
+        D = np.atleast_1d(np.asarray(self._den_coeffs, float))
+        num, den = np.trim_zeros(N, "b"), np.trim_zeros(D, "b")
+        if len(num) == 0 or len(den) == 0:
+            return 0.0
+        q = (len(D) - len(den)) - (len(N) - len(num))   # net integrators
+        ratio_phase = 0.0 if num[-1] / den[-1] > 0 else -180.0
+        return ratio_phase - 90.0 * q
 
     def _compute_stability_margins(self) -> None:
         """Compute gain margin, phase margin, and stability status."""
