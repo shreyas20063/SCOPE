@@ -683,7 +683,7 @@
 }
 
 .metrics-table-row:nth-child(even) {
-  background: rgba(14, 22, 38, 0.3);
+  background: var(--paper-2);
 }
 
 .metric-col {
@@ -912,6 +912,18 @@
 
   --border-subtle: rgba(106, 112, 128, 0.25);
   --border-medium: rgba(106, 112, 128, 0.4);
+
+  /* Hue tokens as full-strength inks: the light variants were picked for
+     the old dark background and fail contrast on paper. */
+  --color-cyan: var(--c-steel-deep);
+  --color-coral: var(--c-brick);
+  --color-green: var(--c-forest);
+  --color-amber: var(--c-ochre-deep);
+  --color-purple: var(--c-plum);
+  --bg-card: var(--paper);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 }
 
 [data-theme="light"] .insight-title {

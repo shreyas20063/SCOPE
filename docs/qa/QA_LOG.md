@@ -52,7 +52,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 5 | `ct_dt_poles` | CT/DT Poles Conversion | Transforms | pass |  | FE/BE/Tustin/ZOH poles, s_eq = ln z/T (incl. ln(−2)/3), marginal/unstable ratings, 3 scenarios checked; mobile ok |
 | 6 | `dc_motor` | DC Motor Feedback Control | Control Systems | fixed | BUG-175, BUG-176 | H(s), poles, 1/β, 4.32 % overshoot (ζ=0.707) checked; Hub push/panel ok; mobile ok |
 | 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | fixed | BUG-177, BUG-178 | CL gain/BW/rise time hand-checked at default and two corners; mobile ok |
-| 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | not started | | |
+| 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | fixed | BUG-179, BUG-180, BUG-181 | Parseval symmetry of hybrid correlations verified (0.5991 = 0.5991 is correct); audio round trip SNR 100 dB; 3 inner tabs ok; mobile ok; 1 needs decision |
 | 9 | `fourier_series` | Fourier Series | Transforms | not started | | |
 | 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | not started | | |
 | 11 | `lens_optics` | Lens Optics | Optics | not started | | |
@@ -267,6 +267,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 3. **Benchmark SP03_sampling is hollow.** It passes parameters `aliasing_quantization` does not have (`signal_freq`, `sample_rate`, `num_bits`), reads a `time_domain` plot that does not exist (its traces come back `None`), and hard-codes `nyquist_freq: 10.0`, `is_aliased: False`. It is SKIPPED by compare.py (no MATLAB result), so the 99 metrics are unaffected, but '25 benchmarks' counts it. Rewrite it against the real sim (e.g. downsampled-signal samples vs MATLAB `downsample`), or drop it from the count.
 
 4. **Hub semantics of dc_motor.** It pushes its *closed-loop* H(s) = αγ/(s+αβγ) into the 'control' slot shown as G(s). A consumer (e.g. root locus) then closes a second loop around an already-closed loop. Decide whether producers of closed-loop systems should push the open-loop plant (γ/s for the first-order motor) or label the payload as closed-loop.
+
+5. **fourier_phase_vs_magnitude: Uniform Magnitude / Uniform Phase sliders are inert.** Reconstructions are min-max normalized for display, so a uniform magnitude value (0.1–100) is a pure scale and changes nothing (images and metrics byte-identical at 0.1 and 100), and a uniform phase φ₀ only multiplies the real, even IFFT of |X| by cos φ₀: no change for |φ₀| < π/2, an inverted image beyond. Options: drop the sliders, replace 'uniform phase' with zero/random phase, or keep them with a one-line note explaining why the value does not matter (itself a nice lesson).
 
 ## Benchmarks
 

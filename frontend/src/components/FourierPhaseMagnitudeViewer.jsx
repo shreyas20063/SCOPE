@@ -264,7 +264,7 @@ const SourcesTab = memo(function SourcesTab({ source1, source2, type }) {
       </div>
 
       <div className="sources-grid">
-        <SourceCard source={source1} sourceNum={1} color="#4d7fb3" type={type} />
+        <SourceCard source={source1} sourceNum={1} color="#3d6f9f" type={type} />
 
         {/* Divider */}
         <div className="source-divider">
@@ -273,7 +273,7 @@ const SourcesTab = memo(function SourcesTab({ source1, source2, type }) {
           <div className="divider-line"></div>
         </div>
 
-        <SourceCard source={source2} sourceNum={2} color="#d26a62" type={type} />
+        <SourceCard source={source2} sourceNum={2} color="#b8372f" type={type} />
       </div>
 
       {/* CTA to Hybrid Tab */}
@@ -332,7 +332,7 @@ const HybridTab = memo(function HybridTab({ hybrids, source1, source2, type }) {
               <AudioPlayer
                 audioData={hybrid1?.audio}
                 label="Play Hybrid"
-                color="#5c9c72"
+                color="#2f7a4b"
                 large
               />
             )}
@@ -382,7 +382,7 @@ const HybridTab = memo(function HybridTab({ hybrids, source1, source2, type }) {
               <AudioPlayer
                 audioData={hybrid2?.audio}
                 label="Play Hybrid"
-                color="#cf9e3a"
+                color="#a06f0c"
                 large
               />
             )}
