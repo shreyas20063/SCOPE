@@ -3408,3 +3408,21 @@
   font-size: 16px;
   color: var(--ink-2);
 }
+
+/* 3D scene hints ("Drag to rotate · Scroll to zoom"): the same paper chip as
+   the Furuta camera hint. Their own rules drew ink-3 text at 60 % opacity
+   straight on the scene: 1.65:1 (BUG-206). */
+[data-theme] .ms-3d-hint,
+[data-theme] .ip3d-3d-hint,
+[data-theme] .bb3d-3d-hint,
+[data-theme] .ct3d-3d-hint {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius, 6px);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  background: rgba(244, 240, 227, 0.9);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  opacity: 0.95;
+}

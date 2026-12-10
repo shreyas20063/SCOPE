@@ -462,6 +462,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** exact initial conditions by the initial-value theorem — step: y(0⁺) = 0, y′(0⁺) = bA/m, base held at A; impulse of area A: y(0⁺) = bA/m, y′(0⁺) = A(k − b²/m)/m, base back at 0 (drawn as an A·δ(t) marker at t = 0); trapezoidal dissipation integral. Impulse peak now 2.845 = scipy; total energy constant after the input (step 7 J, impulse 38 J, as hand-computed). Controller modes unchanged. Tests: `backend/tests/test_mass_spring_base_inputs.py` (scipy step/impulse oracle at 4 (m, k, b), energy conservation, plot range; 10 fail on the old code).
 - **Benchmarks:** none use mass_spring_system.
 
+### BUG-206 · 3D sims (seen in `mass_spring_system`) · "Drag to rotate · Scroll to zoom" hint unreadable
+
+- **Severity:** visual
+- **Steps:** any 3D view (mass_spring_system, inverted_pendulum_3d, ball_beam_3d, coupled_tanks_3d).
+- **Actual:** hint drawn in ink-3 at 60 % opacity directly on the scene: 1.65:1.
+- **Fix:** one shared rule gives all four hints the Furuta camera-hint paper chip (ink-2 on paper, rule border, mono). Contrast linter 0.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
