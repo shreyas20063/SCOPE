@@ -99,7 +99,7 @@ const MetricsPanel = memo(function MetricsPanel({ metrics }) {
         <MetricCard label="Energy Ratio" value={metrics.energy_ratio} unit="x" color="#2f7a4b" />
         <MetricCard label="Original Peak" value={metrics.original?.peak_amplitude} color="#1d3f6e" />
         <MetricCard label="Transformed Peak" value={metrics.transformed?.peak_amplitude} color="#b8372f" />
-        <MetricCard label="Transformed DC" value={metrics.transformed?.dc_component} color="#b5810f" />
+        <MetricCard label="Transformed DC" value={metrics.transformed?.dc_component} color="#a06f0c" />
       </div>
     </div>
   );

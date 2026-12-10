@@ -427,6 +427,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** scrollWidth 513 px: the action buttons (Undo, Redo, Clear, Presets, SVG, PNG, Export to Signal Scope) sit in a `nowrap` toolbar section.
 - **Fix:** toolbar sections wrap at ≤ 768 px. scrollWidth = viewport at 320 / 375 / 768 on both mobile tabs.
 
+### BUG-202 · `signal_operations` · Operation badges and the DC metric unreadable on paper
+
+- **Severity:** visual
+- **Steps:** set Time Scale a ≠ 1 (and the other operations) → "Active:" badges; Signal Properties → Transformed DC.
+- **Expected:** legible badges.
+- **Actual:** badge colours are sent by the backend as Tailwind hex values (the CSS codemod cannot reach them): amber `#f59e0b` text on its own 15 % tint read 1.74:1; the Transformed DC value used plain ochre (2.99:1).
+- **Fix:** backend sends textbook ink hues at text weight (brick, deep ochre #a06f0c, navy, plum, forest); DC metric uses deep ochre. Contrast linter: 0 with all five operations active. No numerical change.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -282,16 +282,18 @@ class SignalOperationsSimulator(BaseSimulator):
         reverse = self.parameters["time_reverse"]
         dc = self.parameters["dc_offset"]
 
+        # Badge colours are text on paper: textbook ink hues at text weight
+        # (the Tailwind originals, e.g. amber #f59e0b, read at 1.7:1, BUG-202).
         if A != 1.0:
-            ops.append({"name": "Amplitude", "symbol": f"A = {A:g}", "color": "#ef4444"})
+            ops.append({"name": "Amplitude", "symbol": f"A = {A:g}", "color": "#b8372f"})
         if a != 1.0:
-            ops.append({"name": "Time Scale", "symbol": f"a = {a:g}", "color": "#f59e0b"})
+            ops.append({"name": "Time Scale", "symbol": f"a = {a:g}", "color": "#a06f0c"})
         if t0 != 0.0:
-            ops.append({"name": "Time Shift", "symbol": f"t₀ = {t0:g}", "color": "#3b82f6"})
+            ops.append({"name": "Time Shift", "symbol": f"t₀ = {t0:g}", "color": "#1d3f6e"})
         if reverse:
-            ops.append({"name": "Time Reverse", "symbol": "f(−t)", "color": "#8b5cf6"})
+            ops.append({"name": "Time Reverse", "symbol": "f(−t)", "color": "#6d4a9c"})
         if dc != 0.0:
-            ops.append({"name": "DC Offset", "symbol": f"DC = {dc:g}", "color": "#10b981"})
+            ops.append({"name": "DC Offset", "symbol": f"DC = {dc:g}", "color": "#2f7a4b"})
 
         return ops
 
