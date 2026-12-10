@@ -890,6 +890,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "highpass" badge 2.65:1 and the Apply button 2.76:1 (tangerine on tangerine washes).
 - **Fix:** --accent-deep text. Browser: no contrast findings.
 
+### BUG-262 · `delay_instability` · Animation buttons (▶ step, ◀ step, ▶ Play) did nothing
+
+- **Severity:** functional
+- **Steps:** click ▶ (step), ◀, or ▶ Play.
+- **Expected:** the step counter "n = k / 24" advances and the robots move.
+- **Actual:** "n = — / 24" forever; Play toggled to ⏸ but nothing advanced. main.py routes "step_forward"/"step_backward" to simulator methods of those names and, when absent, silently returns get_state(); this simulator implemented them only inside handle_action (direct handle_action worked; the HTTP route returned step 0).
+- **Fix:** step_forward()/step_backward() methods delegating to handle_action (local fix; a scan found no other simulator handling these actions only in handle_action). Test `backend/tests/test_delay_instability_animation.py` drives the /execute route (fails on the old code). Browser: ▶ +1, ◀ −1, Play advances, Reset → —.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

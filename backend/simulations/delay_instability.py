@@ -164,6 +164,15 @@ class DelayInstabilitySimulator(BaseSimulator):
 
         return self.get_state()
 
+    # main.py routes "step_forward"/"step_backward" to methods of these names
+    # and, when a simulator has none, just returns get_state() — so ▶, ◀ and
+    # Play (repeated step_forward) never reached handle_action (BUG-262).
+    def step_forward(self) -> Dict[str, Any]:
+        return self.handle_action("step_forward", {})
+
+    def step_backward(self) -> Dict[str, Any]:
+        return self.handle_action("step_backward", {})
+
     # ── 4. MATH ────────────────
     def _compute(self) -> None:
         """Compute step responses for all three delay cases.
