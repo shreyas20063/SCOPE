@@ -524,6 +524,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** step 2 "1/(1 - 0.5000 + 0.5000j z⁻¹)", step 3 "0.5000 - 0.5000j/(…)", step 4 "0.5000 - 0.5000j·(…)ⁿ" — by precedence different expressions; negative poles "1/(1--0.600z⁻¹)"; complex labels overflowed the cascade blocks (text x 55–195 in a 70–180 box) and parallel blocks (66–258 in 92–232).
 - **Fix:** precedence-safe formatting in the step text (complex values bracketed, negative reals fold into the operator). Diagram blocks show the symbolic section (1/(1-p₁z⁻¹), A₁/(1-p₁z⁻¹)) with the value as a caption (p₁ = 0.500+0.500j, Mode 1 · A₁ = …). Test `backend/tests/test_cascade_parallel_step_text.py` parses every displayed equation and evaluates it against H(z) at a test point and against the h[n] recursion (complex cases fail on the old code). Browser: all 8 labels inside their blocks at the complex case.
 
+### BUG-214 · `cascade_parallel` · Repeated pole: wrong H(z) in step 3 and a parallel diagram summing to 2/(1 − pz⁻¹)
+
+- **Severity:** wrong maths
+- **Steps:** a₁ = 1, a₂ = −0.25 (or a₁ = −1.2, a₂ = −0.36) → Decompose → step 3; look at the Parallel diagram.
+- **Expected:** H(z) = 1/(1 − pz⁻¹)² = z²/(z − p)² = 1/(1 − pz⁻¹) + pz⁻¹/(1 − pz⁻¹)² (modes pⁿ and n·pⁿ).
+- **Actual:** step 3 said H(z) = z/(z − p)² (that is the transform of n·pⁿ⁻¹); the parallel diagram showed 1.000/(1 − pz⁻¹) in both branches, i.e. 2/(1 − pz⁻¹). The plots were right.
+- **Fix:** step 3 prints z²/(z − p)² and the squared partial fraction; the diagram's repeated branch shows 1/(1-pz⁻¹) (Mode 1 · pⁿ) and pz⁻¹/(1-pz⁻¹)² (Mode 2 · n·pⁿ). Repeated cases added to `backend/tests/test_cascade_parallel_step_text.py` (step 3 fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

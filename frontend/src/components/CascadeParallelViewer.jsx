@@ -258,7 +258,7 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
   );
 }
 
-function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, p2Real, p2Imag, isDark }) {
+function ParallelBlockDiagram({ A1Real, A1Imag, A2Real, A2Imag, repeated, isDark }) {
   const textColor = isDark ? '#ebe5d2' : '#0e1626';
   const line1Color = '#cf9e3a';
   const line2Color = '#c77b9b';
@@ -268,6 +268,13 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
 
   const A1Str = fmtPole(A1Real, A1Imag);
   const A2Str = fmtPole(A2Real, A2Imag);
+  // A repeated pole has no A₁/(1-pz⁻¹) + A₂/(1-pz⁻¹) split (that sum has a
+  // single pole); the second section is squared and gives the n·pⁿ mode.
+  // It used to show 1.000/(1-pz⁻¹) twice, i.e. 2/(1-pz⁻¹) (BUG-214).
+  const mode1 = repeated ? '1/(1-pz⁻¹)' : 'A₁/(1-p₁z⁻¹)';
+  const mode2 = repeated ? 'pz⁻¹/(1-pz⁻¹)²' : 'A₂/(1-p₂z⁻¹)';
+  const cap1 = repeated ? 'Mode 1 · pⁿ' : `Mode 1 · A₁ = ${A1Str}`;
+  const cap2 = repeated ? 'Mode 2 · n·pⁿ' : `Mode 2 · A₂ = ${A2Str}`;
 
   return (
     <svg viewBox="0 0 400 150" className="cp-block-diagram" aria-label="Parallel form block diagram">
@@ -295,9 +302,9 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <line x1="60" y1="35" x2="90" y2="35" stroke={line1Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p1)" />
       <rect x="92" y="17" width="140" height="36" rx="6" fill={blockFill} stroke={line1Color} strokeWidth="1.5" />
       <text x="162" y="33" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
-        A₁/(1-p₁z⁻¹)
+        {mode1}
       </text>
-      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 1 · A₁ = {A1Str}</text>
+      <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{cap1}</text>
       <line x1="232" y1="35" x2="300" y2="35" stroke={line1Color} strokeWidth="1.5" />
 
       {/* Lower branch */}
@@ -305,9 +312,9 @@ function ParallelBlockDiagram({ A1Real, A1Imag, p1Real, p1Imag, A2Real, A2Imag, 
       <line x1="60" y1="110" x2="90" y2="110" stroke={line2Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p2)" />
       <rect x="92" y="92" width="140" height="36" rx="6" fill={blockFill} stroke={line2Color} strokeWidth="1.5" />
       <text x="162" y="108" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
-        A₂/(1-p₂z⁻¹)
+        {mode2}
       </text>
-      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">Mode 2 · A₂ = {A2Str}</text>
+      <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{cap2}</text>
       <line x1="232" y1="110" x2="300" y2="110" stroke={line2Color} strokeWidth="1.5" />
 
       {/* Adder */}
@@ -468,9 +475,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
         <FormPanel title="Parallel (Partial Fraction) Form" visible={step >= 3} color="#4d7fb3">
           <ParallelBlockDiagram
             A1Real={info?.A1_real} A1Imag={info?.A1_imag}
-            p1Real={info?.p1_real} p1Imag={info?.p1_imag}
             A2Real={info?.A2_real} A2Imag={info?.A2_imag}
-            p2Real={info?.p2_real} p2Imag={info?.p2_imag}
+            repeated={!!info?.poles_are_repeated}
             isDark={isDark}
           />
           <StemPlot plotData={findPlot('parallel_response')} theme={theme} />

@@ -454,12 +454,13 @@ class CascadeParallelSimulator(BaseSimulator):
                 "equation": (
                     f"H(z) = {atom(self._A1)}/(1 {minus(p1)} z⁻¹) {plus(self._A2)}/(1 {minus(p2)} z⁻¹)"
                     if not self._poles_are_repeated
-                    else f"H(z) = z/(z - {p1.real:.4f})²  →  h[n] = (n+1)·({p1.real:.4f})ⁿ"
+                    # 1/(1 - p z⁻¹)² = z²/(z - p)², not z/(z - p)² (BUG-214)
+                    else f"H(z) = z²/(z {minus(p1)})² = 1/(1 {minus(p1)} z⁻¹) {plus(p1)} z⁻¹/(1 {minus(p1)} z⁻¹)²"
                 ),
                 "description": (
                     f"A₁ = {fmt_complex(self._A1)}, A₂ = {fmt_complex(self._A2)}"
                     if not self._poles_are_repeated
-                    else "Repeated pole: partial fractions yield a polynomial-times-geometric mode."
+                    else "Repeated pole: the second partial fraction is squared, giving the n·pⁿ mode."
                 ),
             },
             {

@@ -4,6 +4,8 @@ each displayed expression is parsed and evaluated, not pattern-matched.
 BUG-213: complex/negative poles printed as "1 - 0.5000 + 0.5000j z⁻¹" and
 "1 - -0.6000 z⁻¹", and complex residues as "0.5000 - 0.5000j/(…)", which
 by precedence are different expressions.
+BUG-214: for a repeated pole step 3 said H(z) = z/(z - p)²; the system is
+1/(1 - p z⁻¹)² = z²/(z - p)².
 """
 import re
 
@@ -19,7 +21,8 @@ from simulations.cascade_parallel import CascadeParallelSimulator
 Z, N = sp.symbols("z n")
 Z0 = 1.7 + 0.45j
 TR = standard_transformations + (implicit_multiplication_application, convert_xor)
-CASES = [(1.6, -0.63), (1.0, -0.5), (-0.5, 0.3), (0.5, 0.0), (-1.0, -0.8)]
+CASES = [(1.6, -0.63), (1.0, -0.5), (1.0, -0.25), (-1.2, -0.36),
+         (-0.5, 0.3), (0.5, 0.0), (-1.0, -0.8)]
 
 
 def parse(text):
