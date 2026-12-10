@@ -306,7 +306,7 @@
 .zt-result-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-deep);  /* --accent was 2.9:1 at 12px (BUG-225) */
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;

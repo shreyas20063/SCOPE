@@ -608,6 +608,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** only the double zero; the card next to it said "ROC: z ≠ 0" with nothing at the origin.
 - **Fix:** the double pole is added. Test `backend/tests/test_z_transform_properties_pz.py` checks every library signal's plotted poles/zeros against the roots of an independently written X(z) (only [1, 2, 1] fails on the old code). Browser: "x₁ poles: (0,0) (0,0)".
 
+### BUG-225 · `z_transform_properties` · "Z-Domain:" label 2.9:1
+
+- **Severity:** visual
+- **Actual:** 12 px uppercase tangerine (--accent) on the result card's tangerine wash, 2.88:1, in every property view.
+- **Fix:** --accent-deep. Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
