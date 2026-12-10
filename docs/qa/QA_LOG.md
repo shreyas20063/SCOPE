@@ -394,6 +394,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** banner "Hub contains a continuous-time system — this simulation works in discrete-time. Hub data was not applied." (BDB even supports CT). BUG-176 exempted producer-only sims from the rejected-pull banner only; the domain and SISO/MIMO checks ran first.
 - **Fix:** `useSimulation` skips the Hub pull loop entirely when `metadata.hub_producer_only` (12 sims). Checked in the browser with a CT system in the Hub: block_diagram_builder and ball_beam_3d show no banner; the DT consumer inverse_z_transform still does.
 
+### BUG-198 · `block_diagram_builder` · Parse TF drew the wrong system for factored, improper or malformed input, silently
+
+- **Severity:** wrong maths
+- **Steps:** Mode *Parse TF* → enter `1/((s+1)(s+2))`, `s^2/(s+1)`, `abc`, `1/(s+2)+`, `(s+1` → Generate Diagram.
+- **Expected:** factored forms expand (1/(s² + 3s + 2)); improper / non-causal input and malformed text are rejected with a message; the diagram is kept.
+- **Actual:** the hand parser skipped what it did not recognise: 1/((s+1)(s+2)) → 1/(2s); `abc` and `2*x+1` → H = 1; `1/(s+2)+` → 1/s; `(s+1` accepted; `s^2/(s+1)` drawn and reported as s²/(s² + s + 1) "✓ Stable" (a zero constant term in the operator-domain denominator was treated as 1); `A/(1+2A)` was parsed with variable s.
+- **Fix:** `_parse_ratio` rebuilt on sympy behind a whitelist (numbers, + − * / ^ ( ) and the variable only; integer exponents ≤ 20, not chained) — products, powers, nested fractions and z⁻¹ forms combine exactly; unknown symbols, syntax errors, unbalanced parentheses and division by zero raise; z-domain input always returns positive powers (one conversion path for Parse TF and custom-TF blocks); `_check_realisable` rejects improper CT / non-causal DT ratios after cancelling a common A or R factor; A-domain input detected as CT. The old hand parser (`_parse_polynomial`, `_tokenize_polynomial`, `_strip_outer_parens`) removed. Browser: products build the right H(s)/H(z); errors appear in the panel and leave the diagram and domain unchanged. Tests: `backend/tests/test_bdb_parse_tf.py` (numpy polynomial oracle end to end through the built diagram, 11 rejection cases; 18 / 21 fail on the old code); all 249 BDB tests pass.
+- **Note:** `audio_freq_response` carries its own copy of the old hand parser — check at sim 41.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
