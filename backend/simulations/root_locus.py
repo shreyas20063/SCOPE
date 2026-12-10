@@ -60,7 +60,11 @@ class RootLocusSimulator(BaseSimulator):
         "third_order": ("1", "1, 5, 4, 0", "1/(s(s+1)(s+4))"),
         "lead_compensated": ("1, 3", "1, 6, 5, 0", "(s+3)/(s(s+1)(s+5))"),
         "non_minimum_phase": ("1, -1", "1, 5, 6, 0", "(s-1)/(s(s+2)(s+3))"),
-        "conditionally_stable": ("1", "1, 9, 20, 12, 0", "1/(s(s+1)(s+2)(s+6))"),
+        # Ogata's example: stable for 0<K<15.6 and 67.5<K<163.6, unstable in
+        # between and beyond. The old 1/(s(s+1)(s+2)(s+6)) is merely stable for
+        # K < 24.9 — an ordinary gain limit, not conditional stability (BUG-269).
+        "conditionally_stable": ("1, 2, 4", "1, 11.4, 39, 43.6, 24, 0",
+                                 "(s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1))"),
         "fourth_order": ("1", "1, 10, 35, 50, 24", "1/((s+1)(s+2)(s+3)(s+4))"),
     }
 

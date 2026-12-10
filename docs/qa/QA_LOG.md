@@ -943,6 +943,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "— dB GM": np.angle wraps −180° → +180°, so "phase + 180" never changed sign and the −180° crossing was missed; the PM used the same wrapped phase (would be off by 360° past −180°).
 - **Fix:** unwrapped phase anchored to the low-frequency asymptote ∠c − 90°·(type). Test `backend/tests/test_root_locus_margins.py`: K = 1 / 20 / 40 → GM 26.02 / 0 / −6.02 dB at ω = 2, PM 72.9 / 0 / negative; lead-compensated double integrator PM (GM cases fail on the old code). 119 root-locus tests pass; benchmarks 25/25, 0 of 12,568 differ (RL01 records PM only, unchanged). Browser: 26.0 dB / 72.9°, −0.0 / 0.0, −6.0 dB / −15.0°.
 
+### BUG-269 · `root_locus` · "Conditionally Stable" preset was not conditionally stable
+
+- **Severity:** wrong maths (concept)
+- **Steps:** Preset System → Conditionally Stable; read Stability Ranges.
+- **Expected:** a conditionally stable system — stable for an intermediate gain range bounded by instability on both sides.
+- **Actual:** 1/(s(s+1)(s+2)(s+6)) — stable for K < 24.9, unstable above: an ordinary gain limit like every other type-1 preset.
+- **Fix:** Ogata's example (s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1)): stable 0–15.6, unstable 15.6–67.5, stable 67.5–163.6, unstable beyond (checked by a brute-force closed-loop root sweep). Test `backend/tests/test_root_locus_conditional_preset.py` (fails on the old preset).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
