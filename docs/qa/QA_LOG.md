@@ -411,6 +411,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** PNG: blocks without any wires. The export resolved CSS variables with a regex that stopped at the first ")", so the reskin's nested fallbacks (`var(--bd-wire-color, var(--accent-2))`, from my colour codemod) became invalid CSS and `.bd-wire` lost its stroke (a reskin regression). SVG: no styles were embedded at all (pre-existing), so every class-styled element (wires, adder crosses) fell back to SVG defaults (no stroke). Light-theme rules (`[data-theme…] .bd-*`) could not match in a standalone file. PNG background fell back to dark ink. Screens: `screens/BUG-199-before.png` (red-framed export over the page).
 - **Fix:** shared `prepareExportSvg()` for both formats: embeds every `.bd-*` rule with nested `var()` resolved by a bracket-matching resolver, drops dark-theme rules and strips `[data-theme]` prefixes, resolves `var()` in all attributes; PNG background falls back to paper. Exported SVG: 0 `var(` left, `.bd-wire { stroke: #3a4252 … }`; PNG shows wires and arrowheads (`screens/BUG-199-after.png`; downloads intercepted in the page, nothing saved).
 
+### BUG-200 · `block_diagram_builder` · "2×1 MISO" preset displayed as "1×2 MIMO" (and SIMO the other way)
+
+- **Severity:** visual (contradictory labels)
+- **Steps:** Presets → *2×1 MISO* (2 inputs, 1 output) → result badge; same for *1×2 SIMO*.
+- **Expected:** one convention for the same system.
+- **Actual:** preset names used inputs × outputs, the badge used the transfer-matrix size outputs × inputs, so the MISO preset read "2×1" in the menu and "1×2 MIMO" on the result.
+- **Fix:** presets named by direction ("MISO (2 in → 1 out)", "SIMO (1 in → 2 out)"); the badge names the class and the direction: "1×2 MISO · 2 in → 1 out", "2×1 SIMO · 1 in → 2 out", "2×2 MIMO · 2 in → 2 out".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -91,13 +91,13 @@ class BlockDiagramSimulator(BaseSimulator):
             "mimo": True,
         },
         "mimo_2x1_miso": {
-            "name": "2\u00d71 MISO",
+            "name": "MISO (2 in \u2192 1 out)",
             "equation": "y = G\u2081\u00b7u\u2081 + G\u2082\u00b7u\u2082",
             "system_type": "ct",
             "mimo": True,
         },
         "mimo_1x2_simo": {
-            "name": "1\u00d72 SIMO",
+            "name": "SIMO (1 in \u2192 2 out)",
             "equation": "y\u2081 = G\u2081\u00b7u,  y\u2082 = G\u2082\u00b7u",
             "system_type": "ct",
             "mimo": True,

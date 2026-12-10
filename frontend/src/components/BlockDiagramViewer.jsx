@@ -2036,7 +2036,12 @@ function MimoTfDisplay({ tfResult, systemType }) {
     <div className="bd-mimo-tf">
       <div className="bd-mimo-header">
         <span className="bd-mimo-badge">
-          {dimensions.outputs}×{dimensions.inputs} MIMO
+          {/* G is outputs × inputs; name the class and the direction so it
+              cannot be read the other way round (BUG-200) */}
+          {dimensions.outputs}×{dimensions.inputs}{' '}
+          {dimensions.outputs === 1 && dimensions.inputs > 1 ? 'MISO'
+            : dimensions.inputs === 1 && dimensions.outputs > 1 ? 'SIMO' : 'MIMO'}
+          {' · '}{dimensions.inputs} in → {dimensions.outputs} out
         </span>
         <span className={`bd-tf-bar-stability ${system_stable ? 'stable' : 'unstable'}`}>
           {system_stable ? '\u2713 System Stable' : '\u2717 System Unstable'}
