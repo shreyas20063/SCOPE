@@ -1231,6 +1231,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** no change — the parameter is never read; the step/impulse response grid already shows every input→output pair. Its range 0–3 also ignored the number of inputs.
 - **Fix:** control removed from the catalog (the simulator keeps tolerating the key for saved states). Time Span verified live (x-axis 10 → 25 s). Test added to `backend/tests/test_mimo_preset_resize.py`.
 
+### BUG-306 · `ball_beam_3d` · 3D ball sank into / floated above the beam after a radius change; end caps stayed put after a length change
+
+- **Severity:** visual (3D scene)
+- **Steps:** Ball Radius 0.015 → 0.05; Beam Length 1 → 2.
+- **Expected:** the ball resting on the beam; caps at the beam ends.
+- **Actual:** the scene is built once and parameter changes only rescale meshes: the ball was scaled about its centre at the old height (a 3.3× bigger ball cut into the beam), and the end caps and groove stayed at the 1 m beam's ends while the beam body stretched to 2 m.
+- **Fix:** each frame places the ball at beam surface + its display radius, moves the caps to ±L/2 and stretches the groove. Browser screenshot: radius 0.05 on a 2 m beam — ball tangent to the beam, caps at the ends.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -288,11 +288,12 @@ function BallBeam3D({ animation, isStable }) {
     const capMat = new THREE.MeshStandardMaterial({
       color: COLORS.beamCap, roughness: 0.45, metalness: 0.1,
     });
-    [-beamLen / 2, beamLen / 2].forEach(xPos => {
+    obj.caps = [-beamLen / 2, beamLen / 2].map(xPos => {
       const cap = new THREE.Mesh(capGeo, capMat);
       cap.position.set(xPos, 0, 0);
       cap.rotation.x = Math.PI / 2;
       beamGroup.add(cap);
+      return cap;
     });
 
     // Track groove on top of beam (ball rolls on this)
@@ -303,6 +304,7 @@ function BallBeam3D({ animation, isStable }) {
     const groove = new THREE.Mesh(grooveGeo, grooveMat);
     groove.position.y = BEAM_HALF_T + 0.003;
     beamGroup.add(groove);
+    obj.groove = groove;
 
     // Ball (sphere that slides along beam)
     const displayBallRad = ballDisplayRadius(ballRad);
@@ -411,9 +413,20 @@ function BallBeam3D({ animation, isStable }) {
     const beamLen = anim.beam_length || 1.0;
     const ballRad = anim.ball_radius || 0.015;
 
-    // Dynamic geometry scaling when parameters change
+    // Dynamic geometry scaling when parameters change. The scene is built
+    // once, so the end caps, groove and ball height must follow too: a new
+    // beam length left the caps at the old ends and the groove at the old
+    // length, and a new radius rescaled the ball about its centre, sinking a
+    // bigger ball into the beam / floating a smaller one (BUG-306).
     if (obj.initialBeamLen && obj.beam) {
       obj.beam.scale.x = beamLen / obj.initialBeamLen;
+      if (obj.caps) {
+        obj.caps[0].position.x = -beamLen / 2;
+        obj.caps[1].position.x = beamLen / 2;
+      }
+      if (obj.groove) {
+        obj.groove.scale.x = (beamLen - 0.04) / (obj.initialBeamLen - 0.04);
+      }
     }
     if (obj.initialBallRad && obj.ball) {
       const radScale = ballDisplayRadius(ballRad) / (obj.displayBallRad || ballDisplayRadius(0));
@@ -421,6 +434,8 @@ function BallBeam3D({ animation, isStable }) {
     }
 
     const displayBallRad = ballDisplayRadius(ballRad);
+    // keep the ball resting on the beam surface at any radius
+    obj.ball.position.y = BEAM_HALF_T + displayBallRad;
 
     // Beam tilt: rotate around z-axis at pivot
     obj.beamGroup.rotation.z = -alpha;  // negative for visual consistency
