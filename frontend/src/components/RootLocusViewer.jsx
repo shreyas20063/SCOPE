@@ -75,7 +75,7 @@ function TransferFunctionBanner({ metadata, onImport, onParseExpression }) {
 
   const stabilityStyles = {
     stable: { bg: 'rgba(47, 122, 75, 0.15)', color: '#2f7a4b', label: 'Stable' },
-    marginally_stable: { bg: 'rgba(181, 129, 15, 0.15)', color: '#b5810f', label: 'Marginal' },
+    marginally_stable: { bg: 'rgba(160, 111, 12, 0.12)', color: '#a06f0c', label: 'Marginal' },  // #b5810f was 2.6:1 (BUG-271)
     unstable: { bg: 'rgba(184, 55, 47, 0.15)', color: '#b8372f', label: 'Unstable' },
   };
   const stab = stabilityStyles[stability] || stabilityStyles.stable;

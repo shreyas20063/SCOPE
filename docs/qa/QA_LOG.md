@@ -967,6 +967,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "No diagram found. Export from Block Diagram Builder first." — Root Locus read localStorage key `blockDiagram_export`, which nothing in the codebase writes (BDB writes `sfs_diagram`, without a transfer function).
 - **Fix:** BDB's export adds `transfer_function.expression` (H(s)/H(z) from its SISO result; Signal Scope ignores the extra key); Root Locus reads `sfs_diagram`, parses the expression with the shared parser, and explains when the diagram is discrete-time. Browser: "Imported H(s) = (1) / (s + 2)", numerator 1, denominator 1, 2; a DT export gets "The exported diagram is discrete-time (H(z)); this root locus works on H(s)."
 
+### BUG-271 · `root_locus` · Apply button and "Marginal" badge below 3:1
+
+- **Severity:** visual
+- **Actual:** G(s) Apply button 2.71:1 (--primary-color text); "Marginal" stability badge #b5810f at 2.60:1.
+- **Fix:** --accent-deep text; deep ochre #a06f0c badge. Browser: no contrast findings (stable / unstable presets).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
