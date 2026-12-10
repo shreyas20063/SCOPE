@@ -304,8 +304,14 @@ class ZTransformROCSimulator(BaseSimulator):
             self._roc_outer = min(radii)
         elif roc_sel == "annular":
             if len(radii) >= 2:
-                self._roc_inner = min(radii)
-                self._roc_outer = max(radii)
+                # An ROC is bounded by poles but contains none: take a ring
+                # between ADJACENT pole radii. min..max contained the middle
+                # poles once there were 3+ radii (BUG-231). Prefer the ring
+                # holding |z| = 1 (the stable two-sided system), else the
+                # innermost ring.
+                rings = list(zip(radii[:-1], radii[1:]))
+                ring = next((r for r in rings if r[0] < 1.0 < r[1]), rings[0])
+                self._roc_inner, self._roc_outer = ring
             else:
                 # Can't form annular with single radius, fall back to causal
                 self._roc_inner = max(radii)

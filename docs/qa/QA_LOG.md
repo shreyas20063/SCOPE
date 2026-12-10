@@ -654,6 +654,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** nothing changes — the backend forces causal/anti-causal for these families — but the selector stays visible and keeps the chosen value.
 - **Fix:** `visible_when` limits the selector to two-sided, second-order, damped sinusoid and custom families. Test `backend/tests/test_z_transform_roc_controls.py` asserts the selector is visible exactly for the families where the selection changes the ROC (fails on the old catalog). Browser: hidden for right/left-sided, shown for two-sided/custom.
 
+### BUG-231 · `z_transform_roc` · Annular ROC spanned min..max pole radius, containing poles
+
+- **Severity:** wrong maths
+- **Steps:** Custom Rational, denominator 1, -1.5, 0.56, -0.06 (poles 1.0, 0.3, 0.2) → ROC Region → Annular.
+- **Expected:** an ROC is bounded by poles and contains none: 0.2 < |z| < 0.3 or 0.3 < |z| < 1.
+- **Actual:** "ROC: 0.2 < |z| < 1" — the pole at 0.3 inside the region of convergence.
+- **Fix:** the annulus is a ring between adjacent pole radii, preferring the one that contains |z| = 1 (the stable two-sided system), else the innermost. Two radii (every built-in family): unchanged. Test in `backend/tests/test_z_transform_roc_controls.py` (fails on the old code). Browser: poles 2, 0.5, 0.2 → "0.5 < |z| < 2, Two-sided, Stable", right-sided part n ≥ 0 from 0.2/0.5 and left-sided from 2.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -680,6 +688,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 10. cyclic_path_detector Quiz System A: the drawn diagram (+₂ has one input) was taken as ground truth for BUG-210. If the source slide 48 has a W → +₂ feed-forward wire, add that edge and use (1+R)/(1−R) instead; the quiz answer (1 cycle) is the same either way.
 
 11. z_transform_properties: the result's pole-zero set (result_pz) is computed but never drawn, and as written it is wrong — linearity drops all zeros of αX₁+βX₂, delay adds k zeros as well as k poles at the origin, multiply-by-n keeps x[n]'s poles instead of doubling them (−z·dX/dz). Either draw the result's poles/zeros derived from the rational forms (num/den arithmetic + cancellation), or delete the dead code. No visible error today.
+
+12. z_transform_roc: with 3+ distinct pole radii there are several valid annular ROCs; BUG-231 picks the ring containing |z| = 1, else the innermost. A ring selector (e.g. 'between poles k and k+1') would let students explore all of them.
 
 ## Benchmarks
 
