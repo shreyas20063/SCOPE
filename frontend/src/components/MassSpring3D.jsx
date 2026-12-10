@@ -153,8 +153,8 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // No bloom: on a paper background (luminance ~0.94, above the 0.85
-    // threshold) it washed the whole frame. OutputPass does the sRGB output.
+    // No bloom: its glow halos suit a dark backdrop; on paper they read as
+    // smudges around lit highlights. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new OutputPass());

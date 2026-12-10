@@ -15,7 +15,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass';
 
 // Smooth interpolation utilities
@@ -148,13 +147,10 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
     containerRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Post-processing: bloom
+    // No bloom: its glow halos suit a dark backdrop; on paper they read as
+    // smudges around lit highlights. OutputPass does the sRGB output.
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height), 0.2, 0.3, 0.85
-    );
-    composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composerRef.current = composer;
 
