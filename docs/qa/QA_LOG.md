@@ -255,6 +255,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Screenshot:** `screens/fourier_phase_vs_magnitude-BUG-180-181-before.png`, `…-after.png`
 - **Re-verified:** audio mode shows Analysis Mode, Audio 1, Audio 2 only.
 
+### BUG-182 · `furuta_pendulum` (+ball_beam_3d, inverted_pendulum_3d) · "Auto-Tune (Fast)" was the same 12.5 s search as "Auto-Tune (ITAE)"
+
+- **Severity:** broken control
+- **Steps:** Controller → *Auto-Tune (Fast)* → the panel shows UPDATING… for ~12 s, then results identical to *Auto-Tune (ITAE)*.
+- **Expected:** two different tuners; "Fast" quick.
+- **Actual:** both option values (`zn_closed`, `itae_optimal`) ran the same `auto_tune_lqr_itae` Nelder-Mead search (~100 nonlinear 20 s simulations for the Furuta pendulum: 12.5 s per change).
+- **Fix:** `auto_tune_lqr_itae(refine=…)`: Fast returns the best of its five starting LQR weightings (Furuta scored over a 5 s horizon like the other plants), ITAE keeps the full search unchanged. Furuta Fast 12.5 s → 2.3 s (stable, Ts 0.29 s); ITAE unchanged (Ts 0.27 s). Tests: `backend/tests/test_auto_tune_fast.py` (Fast never calls the optimizer; fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

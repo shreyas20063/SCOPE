@@ -313,7 +313,8 @@ class InvertedPendulum3DSimulator(BaseSimulator):
                 tuned = auto_tune_lqr_itae(
                     self._dynamics, x0, A, B, x_eq, u_eq,
                     output_index=2, x_ref=np.pi,
-                    u_max=200.0, duration=5.0, dt=self.DT)
+                    u_max=200.0, duration=5.0, dt=self.DT,
+                    refine=(ctrl == "itae_optimal"))
                 if tuned is not None:
                     K_auto, q_diag, r_val = tuned
                     cl_eigs = np.linalg.eigvals(A - B @ K_auto)

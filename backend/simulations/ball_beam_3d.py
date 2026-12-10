@@ -321,7 +321,8 @@ class BallBeam3DSimulator(BaseSimulator):
                 tuned = auto_tune_lqr_itae(
                     self._dynamics, x0, A, B, x_eq, u_eq,
                     output_index=0, x_ref=0.0,
-                    u_max=self.U_MAX, duration=5.0, dt=self.DT)
+                    u_max=self.U_MAX, duration=5.0, dt=self.DT,
+                    refine=(ctrl == "itae_optimal"))
                 if tuned is not None:
                     K_sf, q_diag, r_val = tuned
                     sf_info["K"] = K_sf.tolist()

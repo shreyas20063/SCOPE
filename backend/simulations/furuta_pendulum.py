@@ -319,7 +319,11 @@ class FurutaPendulumSimulator(BaseSimulator):
                         self._dynamics_wrapper, x0, A, B, x_eq, u_eq,
                         output_index=0, x_ref=0.0,
                         u_max=self.TORQUE_LIMIT,
-                        duration=self.SIMULATION_TIME, dt=self.DT)
+                        # Fast: best of 5 weightings scored over a 5 s horizon
+                        # (like the other plants); ITAE: full 20 s Nelder-Mead.
+                        duration=self.SIMULATION_TIME if ctrl == "itae_optimal" else 5.0,
+                        dt=self.DT,
+                        refine=(ctrl == "itae_optimal"))
                     if tuned is not None:
                         K_auto, q_diag, r_val = tuned
                         self._run_with_state_feedback(x0, K_auto, x_eq, u_eq)
