@@ -1915,80 +1915,97 @@ function ConnectionFlash({ position, success }) {
 // Export utilities
 // ============================================================================
 
-function exportSVG(svgElement) {
-  if (!svgElement) return;
-  const clone = svgElement.cloneNode(true);
-  clone.querySelectorAll('.bd-wire-hit, .bd-zoom-controls, .bd-instructions-overlay, .bd-gain-edit-hint').forEach(el => el.remove());
-  const serializer = new XMLSerializer();
-  const svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
-  const blob = new Blob([svgString], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'block-diagram.svg';
-  a.click();
-  URL.revokeObjectURL(url);
+/**
+ * Resolve every var(--name, fallback) in a CSS value, including nested
+ * fallbacks such as var(--bd-wire-color, var(--accent-2)). The previous
+ * regex stopped at the first ")", which turned that into invalid CSS, so the
+ * exported wires had no stroke (BUG-199). The last "var(" in a string never
+ * contains another, so resolving from the end handles any nesting.
+ */
+function resolveCssVars(value, rootStyle) {
+  let out = String(value);
+  for (let guard = 0; guard < 200; guard++) {
+    const start = out.lastIndexOf('var(');
+    if (start < 0) break;
+    let depth = 0, end = -1, comma = -1;
+    for (let k = start + 3; k < out.length; k++) {
+      const ch = out[k];
+      if (ch === '(') depth++;
+      else if (ch === ')') { depth--; if (depth === 0) { end = k; break; } }
+      else if (ch === ',' && depth === 1 && comma < 0) comma = k;
+    }
+    if (end < 0) break;
+    const name = out.slice(start + 4, comma > 0 ? comma : end).trim();
+    const fallback = comma > 0 ? out.slice(comma + 1, end).trim() : '';
+    const resolved = rootStyle.getPropertyValue(name).trim() || fallback;
+    out = out.slice(0, start) + resolved + out.slice(end + 1);
+  }
+  return out;
 }
 
-function exportPNG(svgElement) {
-  if (!svgElement) return;
+/**
+ * Standalone copy of the diagram SVG for export (SVG and PNG): UI overlays
+ * removed, explicit size, and every .bd-* rule embedded with CSS variables
+ * resolved. Rules written for the light theme ([data-theme...] prefixes) are
+ * unprefixed, since the exported file has no themed ancestor; dark-theme rules
+ * are dropped. The SVG export used to embed no styles at all (BUG-199).
+ */
+function prepareExportSvg(svgElement) {
   const clone = svgElement.cloneNode(true);
   clone.querySelectorAll('.bd-wire-hit, .bd-zoom-controls, .bd-instructions-overlay, .bd-gain-edit-hint').forEach(el => el.remove());
-
-  // Set explicit pixel dimensions — SVG rendered as <img> ignores width="100%"
   clone.setAttribute('width', CANVAS_WIDTH);
   clone.setAttribute('height', CANVAS_HEIGHT);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 
-  // Resolve all CSS variables used in the document into concrete values,
-  // then collect all .bd-* CSS rules and embed them as a <style> block.
-  // This is far more robust than walking the DOM tree to inline styles.
   const rootStyle = getComputedStyle(document.documentElement);
-  const resolveVar = (value) => {
-    // Replace var(--name, fallback) with resolved value or fallback
-    return value.replace(/var\(\s*(--[^,)]+)(?:\s*,\s*([^)]+))?\s*\)/g, (_, varName, fallback) => {
-      const resolved = rootStyle.getPropertyValue(varName).trim();
-      return resolved || (fallback ? fallback.trim() : '');
-    });
-  };
-
-  // Extract all .bd-* rules from stylesheets
   let cssText = '';
   for (const sheet of document.styleSheets) {
-    try {
-      for (const rule of sheet.cssRules) {
-        if (rule.selectorText && rule.selectorText.includes('.bd-')) {
-          // Resolve CSS variables in the rule text
-          cssText += resolveVar(rule.cssText) + '\n';
-        }
-      }
-    } catch (e) {
-      // Cross-origin stylesheets can't be read — skip
+    let rules;
+    try { rules = sheet.cssRules; } catch (e) { continue; } // cross-origin sheet
+    for (const rule of rules) {
+      const sel = rule.selectorText;
+      if (!sel || !sel.includes('.bd-') || /\[data-theme="?dark"?\]/.test(sel)) continue;
+      const unthemed = sel.split(',')
+        .map(part => part.replace(/^\s*(?::root|html)?\s*\[data-theme(?:="?light"?)?\]\s*/, '').trim())
+        .join(', ');
+      cssText += `${unthemed} { ${resolveCssVars(rule.style.cssText, rootStyle)} }\n`;
     }
   }
-
-  // Inject <style> into the SVG clone's <defs>
   const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
   styleEl.textContent = cssText;
   const defs = clone.querySelector('defs');
-  if (defs) {
-    defs.insertBefore(styleEl, defs.firstChild);
-  } else {
-    clone.insertBefore(styleEl, clone.firstChild);
-  }
+  if (defs) defs.insertBefore(styleEl, defs.firstChild);
+  else clone.insertBefore(styleEl, clone.firstChild);
 
-  // Also resolve CSS variables in inline attributes (marker fill, pattern stroke)
-  clone.querySelectorAll('marker polygon').forEach(m => {
-    const fill = m.getAttribute('fill');
-    if (fill && fill.includes('var(')) m.setAttribute('fill', resolveVar(fill));
+  // CSS variables in presentation attributes (markers, grid pattern, fills)
+  clone.querySelectorAll('*').forEach(el => {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.value.includes('var(')) el.setAttribute(attr.name, resolveCssVars(attr.value, rootStyle));
+    }
   });
-  clone.querySelectorAll('pattern line').forEach(l => {
-    const stroke = l.getAttribute('stroke');
-    if (stroke && stroke.includes('var(')) l.setAttribute('stroke', resolveVar(stroke));
-  });
+  return { clone, rootStyle };
+}
 
-  const serializer = new XMLSerializer();
-  const svgString = serializer.serializeToString(clone);
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportSVG(svgElement) {
+  if (!svgElement) return;
+  const { clone } = prepareExportSvg(svgElement);
+  const svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  downloadBlob(new Blob([svgString], { type: 'image/svg+xml' }), 'block-diagram.svg');
+}
+
+function exportPNG(svgElement) {
+  if (!svgElement) return;
+  const { clone, rootStyle } = prepareExportSvg(svgElement);
+  const svgString = new XMLSerializer().serializeToString(clone);
   const canvas = document.createElement('canvas');
   const scale = 2;
   canvas.width = CANVAS_WIDTH * scale;
@@ -1996,18 +2013,10 @@ function exportPNG(svgElement) {
   const ctx = canvas.getContext('2d');
   const img = new Image();
   img.onload = () => {
-    ctx.fillStyle = rootStyle.getPropertyValue('--background-color').trim() || '#0e1626';
+    ctx.fillStyle = rootStyle.getPropertyValue('--paper').trim() || '#f4f0e3';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'block-diagram.png';
-      a.click();
-      URL.revokeObjectURL(url);
-    }, 'image/png');
+    canvas.toBlob(blob => { if (blob) downloadBlob(blob, 'block-diagram.png'); }, 'image/png');
   };
   img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgString)));
 }

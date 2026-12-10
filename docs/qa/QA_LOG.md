@@ -403,6 +403,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** `_parse_ratio` rebuilt on sympy behind a whitelist (numbers, + − * / ^ ( ) and the variable only; integer exponents ≤ 20, not chained) — products, powers, nested fractions and z⁻¹ forms combine exactly; unknown symbols, syntax errors, unbalanced parentheses and division by zero raise; z-domain input always returns positive powers (one conversion path for Parse TF and custom-TF blocks); `_check_realisable` rejects improper CT / non-causal DT ratios after cancelling a common A or R factor; A-domain input detected as CT. The old hand parser (`_parse_polynomial`, `_tokenize_polynomial`, `_strip_outer_parens`) removed. Browser: products build the right H(s)/H(z); errors appear in the panel and leave the diagram and domain unchanged. Tests: `backend/tests/test_bdb_parse_tf.py` (numpy polynomial oracle end to end through the built diagram, 11 rejection cases; 18 / 21 fail on the old code); all 249 BDB tests pass.
 - **Note:** `audio_freq_response` carries its own copy of the old hand parser — check at sim 41.
 
+### BUG-199 · `block_diagram_builder` · Exported PNG / SVG had no wires (and the SVG no styles at all)
+
+- **Severity:** broken control
+- **Steps:** load any preset → *PNG* (or *SVG*) export → open the file.
+- **Expected:** the diagram as on screen: blocks, wires, arrowheads, labels on paper.
+- **Actual:** PNG: blocks without any wires. The export resolved CSS variables with a regex that stopped at the first ")", so the reskin's nested fallbacks (`var(--bd-wire-color, var(--accent-2))`, from my colour codemod) became invalid CSS and `.bd-wire` lost its stroke (a reskin regression). SVG: no styles were embedded at all (pre-existing), so every class-styled element (wires, adder crosses) fell back to SVG defaults (no stroke). Light-theme rules (`[data-theme…] .bd-*`) could not match in a standalone file. PNG background fell back to dark ink. Screens: `screens/BUG-199-before.png` (red-framed export over the page).
+- **Fix:** shared `prepareExportSvg()` for both formats: embeds every `.bd-*` rule with nested `var()` resolved by a bracket-matching resolver, drops dark-theme rules and strips `[data-theme]` prefixes, resolves `var()` in all attributes; PNG background falls back to paper. Exported SVG: 0 `var(` left, `.bd-wire { stroke: #3a4252 … }`; PNG shows wires and arrowheads (`screens/BUG-199-after.png`; downloads intercepted in the page, nothing saved).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
