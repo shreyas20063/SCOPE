@@ -46,7 +46,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | # | sim | name | category | status | bugs | notes |
 |---|-----|------|----------|--------|------|-------|
 | 1 | `rc_lowpass_filter` | RC Lowpass Filter | Circuits | fixed | BUG-168 | fc, f/fc, tanh ripple checked by hand; mobile ok |
-| 2 | `aliasing_quantization` | Aliasing & Quantization | Signal Processing | not started | | |
+| 2 | `aliasing_quantization` | Aliasing & Quantization | Signal Processing | fixed | BUG-169, BUG-170, BUG-171 | SNR 6.0 dB/bit, dither 3 dB, image MSE = Δ²/12 / Δ²/6 checked; playback ok; image tab ~5 s per update |
 | 3 | `amplifier_topologies` | Amplifier Topologies | Circuits | not started | | |
 | 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | not started | | |
 | 5 | `ct_dt_poles` | CT/DT Poles Conversion | Transforms | not started | | |
@@ -149,6 +149,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** unchanged (no benchmark reads quantization).
 - **Re-verified:** 1 bit → 2 levels, SNR −13.1 dB; 4/8/16 bits → 8.2 / 32.4 / 80.6 dB (6.0 dB per bit).
 
+### BUG-171 · `aliasing_quantization` · Mode tabs clipped on phones (Image Quantization half hidden)
+
+- **Severity:** visual
+- **Steps:** 375 px wide → open the sim.
+- **Expected:** all three mode tabs visible.
+- **Actual:** the tab bar was 400 px inside a 343 px `overflow-x: hidden` container; "Image Quantization" was cut off.
+- **Fix:** textbook mono tabs (tangerine underline) that wrap; light-mode pill overrides removed.
+- **Re-verified:** at 375 px the three tabs wrap onto two rows, none clipped.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -157,6 +166,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 2. **Launch animations.** The oscilloscope intro (every sim open) and the home
    intro were removed for the textbook look; the sim intro survives as a plain
    loading cover. Restore from git history if wanted.
+
+3. **Benchmark SP03_sampling is hollow.** It passes parameters `aliasing_quantization` does not have (`signal_freq`, `sample_rate`, `num_bits`), reads a `time_domain` plot that does not exist (its traces come back `None`), and hard-codes `nyquist_freq: 10.0`, `is_aliased: False`. It is SKIPPED by compare.py (no MATLAB result), so the 99 metrics are unaffected, but '25 benchmarks' counts it. Rewrite it against the real sim (e.g. downsampled-signal samples vs MATLAB `downsample`), or drop it from the count.
 
 ## Benchmarks
 
