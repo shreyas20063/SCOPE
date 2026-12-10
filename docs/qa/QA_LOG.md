@@ -982,6 +982,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Cause:** `np.unwrap` keeps the first sample on np.angle's (−180°, 180°] branch.
 - **Fix:** the phase is shifted by the multiple of 360° that puts it on the low-frequency asymptote ∠(b₀/a₀) − 90°·(net integrators), negative ratio taken as −180°. All margins now agree with python-control `margin` on 16 cases (Type 0/1/2, lead, NMP, OL-unstable). Test `backend/tests/test_nyquist_bode_margins.py` (closed-form ω and margins; 2 fail on the old code).
 
+### BUG-274 · `nyquist_bode_comparison` · Margins read at the first crossover only
+
+- **Severity:** wrong maths
+- **Steps:** 2nd Order, K 0.5, ω₀ 5, ζ 0.05.
+- **Expected:** PM 14.1° at 6.09 rad/s (|G| peaks at +14 dB, so it crosses 0 dB twice; the margin is the crossing nearest instability).
+- **Actual:** PM 171.8° at 3.55 rad/s, the rising crossing. Likewise only the first −180° crossing was used for GM, and crossings of −540° etc. were never looked at (Ogata's conditionally stable loop at K 40: GM −8.2 dB instead of +4.6 dB).
+- **Fix:** all 0 dB crossings and all crossings of odd multiples of 180° are collected; the reported PM/GM are the ones with the smallest magnitude (python-control `margin` convention). Matches python-control on every case checked. Tests added to `backend/tests/test_nyquist_bode_margins.py` (2 fail on the previous code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

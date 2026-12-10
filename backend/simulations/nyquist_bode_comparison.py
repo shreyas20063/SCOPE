@@ -352,27 +352,38 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         phase = self._phase_deg
         omega = self._omega
 
-        # Find gain crossover frequency (where |H| crosses 0 dB)
-        gain_crossover_freq = None
-        phase_at_gc = None
-        gc_indices = np.where(np.diff(np.sign(mag_db)))[0]
-        if len(gc_indices) > 0:
-            idx = gc_indices[0]
-            # Linear interpolation
-            frac = -mag_db[idx] / (mag_db[idx + 1] - mag_db[idx]) if mag_db[idx + 1] != mag_db[idx] else 0
-            gain_crossover_freq = omega[idx] * (omega[idx + 1] / omega[idx]) ** frac
-            phase_at_gc = phase[idx] + frac * (phase[idx + 1] - phase[idx])
+        def _crossings(f, other):
+            """(ω, other(ω)) at every sign change of f, log-ω interpolated."""
+            out = []
+            for idx in np.where(np.diff(np.sign(f)))[0]:
+                frac = -f[idx] / (f[idx + 1] - f[idx]) if f[idx + 1] != f[idx] else 0.0
+                w = omega[idx] * (omega[idx + 1] / omega[idx]) ** frac
+                out.append((float(w), float(other[idx] + frac * (other[idx + 1] - other[idx]))))
+            return out
 
-        # Find phase crossover frequency (where phase crosses -180°)
-        phase_crossover_freq = None
-        mag_at_pc = None
-        phase_shifted = phase + 180.0
-        pc_indices = np.where(np.diff(np.sign(phase_shifted)))[0]
-        if len(pc_indices) > 0:
-            idx = pc_indices[0]
-            frac = -phase_shifted[idx] / (phase_shifted[idx + 1] - phase_shifted[idx]) if phase_shifted[idx + 1] != phase_shifted[idx] else 0
-            phase_crossover_freq = omega[idx] * (omega[idx + 1] / omega[idx]) ** frac
-            mag_at_pc = mag_db[idx] + frac * (mag_db[idx + 1] - mag_db[idx])
+        # Every crossover counts: a resonant loop crosses 0 dB twice and the
+        # margin is the one nearest instability, not the first one found
+        # (ζ=0.05, K=0.5 showed PM 171.8° at the rising crossing; the falling
+        # one is 14.1°) — BUG-274. Phase crossovers are crossings of any odd
+        # multiple of 180°, i.e. every pass of the Nyquist curve over the
+        # negative real axis.
+        gcs = [(w, 180.0 + ph) for w, ph in _crossings(mag_db, phase)]
+        pcs = []
+        if len(phase):
+            for k in range(int(np.floor((phase.min() - 180.0) / 360.0)),
+                           int(np.ceil((phase.max() - 180.0) / 360.0)) + 1):
+                level = 180.0 + 360.0 * k
+                pcs += [(w, -m) for w, m in _crossings(phase - level, mag_db)]
+
+        gain_crossover_freq = phase_at_gc = None
+        if gcs:
+            gain_crossover_freq, pm = min(gcs, key=lambda c: abs(c[1]))
+            phase_at_gc = pm - 180.0
+
+        phase_crossover_freq = mag_at_pc = None
+        if pcs:
+            phase_crossover_freq, gm = min(pcs, key=lambda c: abs(c[1]))
+            mag_at_pc = -gm
 
         # Compute margins
         gain_margin_db = None

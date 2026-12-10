@@ -44,3 +44,29 @@ def test_type1_and_type0_unchanged():
     assert abs(si["gain_margin_db"] - 20 * np.log10(2.0)) < 0.05
     _, si = _info(preset="second_order", gain_K=1, omega_0=5, zeta=0.5)
     assert abs(si["phase_margin_deg"] - 90.0) < 0.05
+
+
+def test_resonant_loop_reports_the_smaller_phase_margin():
+    # BUG-274: G = K·ω0²/(s²+2ζω0 s+ω0²), K=0.5, ζ=0.05: |G| crosses 0 dB on the
+    # way up (PM ≈ 172°) and again on the way down (PM ≈ 14°); the margin is 14°.
+    K, w0, z = 0.5, 5.0, 0.05
+    _, si = _info(preset="second_order", gain_K=K, omega_0=w0, zeta=z)
+    mag = lambda w: K * w0**2 / np.hypot(w0**2 - w**2, 2 * z * w0 * w)
+    w_hi = brentq(lambda w: mag(w) - 1, w0, 10 * w0)
+    pm_hi = 180.0 - np.degrees(np.arctan2(2 * z * w0 * w_hi, w0**2 - w_hi**2))
+    assert abs(si["gain_crossover_freq"] - w_hi) < 1e-3
+    assert abs(si["phase_margin_deg"] - pm_hi) < 0.05
+
+
+def test_gain_margin_is_the_crossing_nearest_0_db():
+    # Ogata's conditionally stable loop, K = 40: the Nyquist curve crosses the
+    # negative real axis three times; GM is the crossing closest to −1.
+    N, D = [1, 2, 4], [1, 11.4, 39, 43.6, 24, 0]
+    s, si = _info(preset="custom", gain_K=40, custom_num="1, 2, 4", custom_den="1, 11.4, 39, 43.6, 24, 0")
+    gms = []
+    for w in (1.213, 2.151, 3.755):   # where Im G(jω) = 0 (as in the root-locus test)
+        w = brentq(lambda x: np.imag(40 * np.polyval(N, 1j * x) / np.polyval(D, 1j * x)), w - 0.05, w + 0.05)
+        gms.append((w, -20 * np.log10(abs(40 * np.polyval(N, 1j * w) / np.polyval(D, 1j * w)))))
+    w_ref, gm_ref = min(gms, key=lambda g: abs(g[1]))
+    assert abs(si["phase_crossover_freq"] - w_ref) < 1e-3
+    assert abs(si["gain_margin_db"] - gm_ref) < 0.05
