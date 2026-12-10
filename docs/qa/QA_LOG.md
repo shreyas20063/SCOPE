@@ -662,6 +662,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "ROC: 0.2 < |z| < 1" — the pole at 0.3 inside the region of convergence.
 - **Fix:** the annulus is a ring between adjacent pole radii, preferring the one that contains |z| = 1 (the stable two-sided system), else the innermost. Two radii (every built-in family): unchanged. Test in `backend/tests/test_z_transform_roc_controls.py` (fails on the old code). Browser: poles 2, 0.5, 0.2 → "0.5 < |z| < 2, Two-sided, Stable", right-sided part n ≥ 0 from 0.2/0.5 and left-sided from 2.
 
+### BUG-232 · `inverse_z_transform` · Partial-fraction method wrong on the "Repeated Pole" preset (disagreed with the sim's own Methods B and C)
+
+- **Severity:** wrong maths
+- **Steps:** Example H(z) → Repeated Pole (z²/(z − 0.5)²) → Show All; switch between A/B/C.
+- **Expected:** h[n] = (n + 1)(0.5)ⁿ = 1, 1, 0.75, 0.5, 0.3125 — what Long Division (B) and Power Series (C) displayed.
+- **Actual:** Method A plotted 1, 0.5, 0.25, … and assembled "h[n] = −0·(0.5)ⁿ·u[n] + 1·(0.5)ⁿ·u[n]"; step 2 showed both terms as first-order and step 3 matched them to R·pⁿ.
+- **Fix:** residuez's m-th term for a repeated pole is R/(1 − p·z⁻¹)ᵐ ↔ R·C(n+m−1, m−1)·pⁿ (or −… u[−n−1] anti-causal); steps 2–4 name the squared term and the (n+1) factor, and the residue hint uses (1 − p·z⁻¹)ᴹ. Test `backend/tests/test_inverse_z_transform_methods.py`: every preset × causal/anti-causal against an independent lfilter/polynomial-division oracle, plus A = B = C for causal ROCs (repeated-pole cases fail on the old code). Browser: A shows 1, 1, 0.75, 0.5, 0.3125; step 4 "1·(n+1)·(0.5)ⁿ·u[n]".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

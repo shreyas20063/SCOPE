@@ -18,6 +18,8 @@ Includes quiz mode where user guesses residues before reveal.
 
 from typing import Any, Dict, List, Optional, Tuple
 
+import math
+
 import numpy as np
 from scipy.signal import residuez
 
@@ -286,6 +288,13 @@ class InverseZTransformSimulator(BaseSimulator):
             self._residues = np.array([])
             self._direct_terms = np.array([])
 
+        # residuez lists a pole of multiplicity M as M consecutive entries
+        # with terms R/(1 − p·z⁻¹)^m, m = 1..M (BUG-232)
+        self._mult = []
+        for i, p in enumerate(self._poles):
+            same = i > 0 and abs(p - self._poles[i - 1]) < 1e-9
+            self._mult.append(self._mult[-1] + 1 if same else 1)
+
         # Initialize ROC regions
         self._init_roc_regions()
 
@@ -396,20 +405,21 @@ class InverseZTransformSimulator(BaseSimulator):
             self._h_n = np.real(h)
             return
 
-        # Add partial fraction terms
+        # Add partial fraction terms. R/(1 − p·z⁻¹)^m ↔ R·C(n+m−1, m−1)·pⁿ·u[n]
+        # (causal) or −R·C(n+m−1, m−1)·pⁿ·u[−n−1]; every term used to be
+        # inverted as a simple pole (BUG-232).
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
             is_causal = self._is_causal(i)
+            m = self._mult[i] if i < len(self._mult) else 1
 
             if is_causal:
-                # Causal: r * p^n * u[n]
                 mask = n >= 0
                 n_pos = n[mask].astype(float)
-                h[mask] += r * (p ** n_pos)
+                h[mask] += r * self._binom_poly(n_pos, m) * (p ** n_pos)
             else:
-                # Anti-causal: -r * p^n * u[-n-1]
                 mask = n < 0
                 n_neg = n[mask].astype(float)
-                h[mask] -= r * (p ** n_neg)
+                h[mask] -= r * self._binom_poly(n_neg, m) * (p ** n_neg)
 
         # Add direct (FIR) terms: d[0]*delta[n] + d[1]*delta[n-1] + ...
         for k, d in enumerate(self._direct_terms):
@@ -418,6 +428,28 @@ class InverseZTransformSimulator(BaseSimulator):
                 h[idx[0]] += d
 
         self._h_n = np.clip(np.real(h), -self.CLAMP_VALUE, self.CLAMP_VALUE)
+
+    @staticmethod
+    def _binom_poly(n_arr: np.ndarray, m: int) -> np.ndarray:
+        """C(n+m−1, m−1) as a polynomial in n (valid for negative n too)."""
+        out = np.ones(len(n_arr))
+        for j in range(1, m):
+            out = out * (n_arr + j) / j
+        return out
+
+    @staticmethod
+    def _seq_factor(m: int) -> str:
+        """Display form of C(n+m−1, m−1): '', '(n+1)·', '(n+1)(n+2)/2·', …"""
+        if m == 1:
+            return ""
+        if m == 2:
+            return "(n+1)·"
+        prod = "".join(f"(n+{j})" for j in range(1, m))
+        return f"{prod}/{math.factorial(m - 1)}·"
+
+    @staticmethod
+    def _sup(m: int) -> str:
+        return "" if m == 1 else str(m).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
     # ── Long division (Method B) ──────────────────────────────────
 
@@ -568,14 +600,23 @@ class InverseZTransformSimulator(BaseSimulator):
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
             r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
-            terms.append(f"{r_str} / (1 − {p_str}·z⁻¹)")
+            m = self._mult[i]
+            M = max(self._mult[j] for j in range(len(self._mult)) if abs(self._poles[j] - p) < 1e-9)
+            terms.append(f"{r_str} / (1 − {p_str}·z⁻¹){self._sup(m)}")
 
             # Show algebra for computing this residue
+            if M == 1:
+                how = f"Multiply H(z)·(1−{p_str}·z⁻¹), evaluate at z = {p_str}"
+            elif m == M:
+                how = f"Multiply H(z)·(1−{p_str}·z⁻¹){self._sup(M)}, evaluate at z = {p_str}"
+            else:
+                how = (f"Coefficient of 1/(1−{p_str}·z⁻¹){self._sup(m)}: from the derivatives "
+                       f"of H(z)·(1−{p_str}·z⁻¹){self._sup(M)} (repeated pole)")
             algebra_steps.append({
                 "index": i,
                 "residue": r_str,
                 "pole": p_str,
-                "explanation": f"R{i+1}: Multiply H(z)·(1−{p_str}·z⁻¹), evaluate at z = {p_str}  →  R{i+1} = {r_str}",
+                "explanation": f"R{i+1}: {how}  →  R{i+1} = {r_str}",
             })
 
         # Direct terms
@@ -618,12 +659,14 @@ class InverseZTransformSimulator(BaseSimulator):
             p_str = self._fmt_complex(p)
             mag = abs(p)
 
+            m = self._mult[i]
+            f, sup = self._seq_factor(m), self._sup(m)
             if is_causal:
-                zt_pair = f"R/(1−p·z⁻¹) ↔ R·pⁿ·u[n]  (ROC: |z| > {mag:.4f})"
-                time_term = f"{r_str}·({p_str})ⁿ·u[n]"
+                zt_pair = f"R/(1−p·z⁻¹){sup} ↔ R·{f}pⁿ·u[n]  (ROC: |z| > {mag:.4f})"
+                time_term = f"{r_str}·{f}({p_str})ⁿ·u[n]"
             else:
-                zt_pair = f"R/(1−p·z⁻¹) ↔ −R·pⁿ·u[−n−1]  (ROC: |z| < {mag:.4f})"
-                time_term = f"−{r_str}·({p_str})ⁿ·u[−n−1]"
+                zt_pair = f"R/(1−p·z⁻¹){sup} ↔ −R·{f}pⁿ·u[−n−1]  (ROC: |z| < {mag:.4f})"
+                time_term = f"−{r_str}·{f}({p_str})ⁿ·u[−n−1]"
 
             pairs.append({
                 "index": i,
@@ -673,10 +716,11 @@ class InverseZTransformSimulator(BaseSimulator):
             r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
 
+            f = self._seq_factor(self._mult[i])
             if is_causal:
-                terms.append(f"{r_str}·({p_str})ⁿ·u[n]")
+                terms.append(f"{r_str}·{f}({p_str})ⁿ·u[n]")
             else:
-                terms.append(f"(−{r_str})·({p_str})ⁿ·u[−n−1]")
+                terms.append(f"(−{r_str})·{f}({p_str})ⁿ·u[−n−1]")
 
         # Check stability for causal system
         stability = ""
