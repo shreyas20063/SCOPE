@@ -638,6 +638,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** target drawn at 0.014 − 1.414j = 1/(z₀ − 0.7): np.polyval on coefficients stored in powers of z⁻¹ (only right when num and den have equal length). The partial sums visibly converged somewhere else (1.038 − 0.961j after 10 terms).
 - **Fix:** evaluate Σ b_k w^k / Σ a_k w^k at w = 1/z₀. Test `backend/tests/test_z_transform_roc_convergence.py` (right-sided, left-sided, improper custom; all fail on the old code).
 
+### BUG-229 · `z_transform_roc` · No partial sums for left-sided sequences in the convergence panel
+
+- **Severity:** functional (wrong/empty plot)
+- **Steps:** Signal Family → Left-sided, a = 1.5 (ROC |z| < 1.5 contains z₀ = e^{jπ/4}) → Show Convergence.
+- **Expected:** partial sums of Σ x[n]z₀⁻ⁿ approaching H(z₀).
+- **Actual:** title "(z₀ in ROC)" with no partial-sum trace — only n ≥ 0 was summed.
+- **Fix:** symmetric partial sums S_K = Σ_{|n|<K} x[n]z₀⁻ⁿ (identical to the old series for right-sided sequences), capped at the computed samples. Tests in `backend/tests/test_z_transform_roc_convergence.py` (left-sided case fails on the old code). Browser: left-sided sums end at −0.070 − 0.921j after 10 terms, heading to H(z₀) = −0.054 − 0.940j.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

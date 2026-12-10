@@ -436,19 +436,23 @@ class ZTransformROCSimulator(BaseSimulator):
             self._roc_outer == float("inf") or z_eval_r < self._roc_outer
         )
 
-        # Only compute right-sided partial sums for now
-        N = min(K, len(self._x_full))
-        # Use the right-sided portion of x[n] for n >= 0
-        n_pos_mask = self._n_full >= 0
-        x_right = self._x_full[n_pos_mask]
+        # Symmetric partial sums S_K = Σ_{|n|<K} x[n]·z₀⁻ⁿ. Summing only n ≥ 0
+        # left anti-causal and two-sided sequences with no partial sums at all
+        # (BUG-229); for right-sided sequences this is the same series.
+        x_by_n = dict(zip(self._n_full.astype(int).tolist(), self._x_full.tolist()))
+        # no more terms than the computed samples (no flat tail of zeros)
+        max_abs_n = int(np.max(np.abs(self._n_full))) if len(self._n_full) else -1
+        K = min(K, max_abs_n + 1)
 
         partial_sums_real = []
         partial_sums_imag = []
         running_sum = 0.0 + 0.0j
         k_values = []
 
-        for k in range(min(K, len(x_right))):
-            running_sum += x_right[k] * z_eval ** (-k)
+        for k in range(K):
+            running_sum += x_by_n.get(k, 0.0) * z_eval ** (-k)
+            if k > 0:
+                running_sum += x_by_n.get(-k, 0.0) * z_eval ** k
             partial_sums_real.append(float(running_sum.real))
             partial_sums_imag.append(float(running_sum.imag))
             k_values.append(k)
