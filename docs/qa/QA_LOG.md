@@ -333,6 +333,23 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** an L-shaped ink axis line with outside ticks framed each image and the empty space above it. Plotly 2.35 sets `showline` to `!!linecolor` (`line_grid_defaults.js`), and the theme gives every axis a `linecolor`; heatmaps (`2dMap` traces) default ticks to outside (`layout_defaults.js`). Screens: `screens/BUG-190-before.png`.
 - **Fix:** `plotTheme.js` `axis()`: an axis with `showticklabels: false` and `showgrid: false` and no explicit `showline` gets `showline: false`, `ticks: ''`. Explicit lines are kept (signal_operations' shared-x top panel still framed); ordinary axes unchanged. Checked with the bundled theme in Node (passes; old theme fails) and in the browser (`screens/BUG-190-after.png`).
 
+### BUG-191 · `modulation_techniques` · Carriers and FDM bands above Nyquist (22.05 kHz) alias: sampling artefacts shown as modulation behaviour — **OPEN, needs decision**
+
+- **Severity:** wrong maths
+- **Steps:** (a) FDM tab, defaults (3 channels, 10 kHz spacing → carriers 5, 15, 25 kHz) → Demodulate Channel 2 or 3. (b) AM, Carrier Frequency 20 kHz. (c) FM/PM, Carrier Frequency 25 kHz. (d) FDM, 5 channels × 30 kHz (carriers up to 125 kHz).
+- **Expected:** with the message band-limited to ~5–6 kHz (99.9 % of energy < 6 kHz), each case recovers the message (these systems work in reality).
+- **Actual:** everything runs at the audio rate, 44.1 kHz. Correlation of recovered vs message: FDM defaults ch2 0.84, ch3 0.84 (the 25 kHz carrier folds to 19.1 kHz onto channel 2); 5 × 30 kHz: 0.63–0.82; AM at 20 kHz: 0.85; PM at 25 kHz: 0.10. Re-running the same pipelines at 4× / 8× the rate gives 1.000 in every case, so the degradation is purely aliasing, but the UI presents it as FDM crosstalk / carrier choice.
+- **Needs decision** (larger refactor + UX): (1) simulate at an oversampled internal rate (e.g. 8 × 44.1 kHz covers FDM to 130 kHz), decimate baseband outputs for display/playback, extend spectra to the new Nyquist, and decide what "Modulated" playback means for ultrasonic carriers (silent after an anti-alias filter); or (2) cap the sliders to what 44.1 kHz represents (AM fc ≤ 17 kHz, FM fc + Δf + W ≤ 22 kHz, FDM 5 + (n−1)·spacing + 5 ≤ 22 kHz — removes most of the FDM range). Recommendation: (1).
+
+### BUG-192 · `modulation_techniques` · Recovered signal wrong: carrier DC left in (AM+Carrier), and filter edge transients set the scale (AM+Carrier, FDM)
+
+- **Severity:** wrong maths
+- **Steps:** AM tab → Mode *AM+Carrier* → compare *Recovered* with *Message*; FDM tab → *Demodulated Channel*.
+- **Expected:** coherent detection + low-pass + DC block returns m(t): same mean and scale as the message.
+- **Actual:** (1) AM+Carrier returned m(t) + A: recovered mean 0.447 vs 0.010, squeezed into [0.24, 0.66]. (2) The receiver low-pass used `filtfilt`'s default 18-sample odd padding, leaving an edge transient ≈ A; recovered signals are peak-normalised, so the transient set the scale: AM+Carrier drawn at 65 %, FDM at 72–80 % of true amplitude (least-squares gain 0.89 on the 2-channel case).
+- **Fix:** subtract the carrier term after synchronous detection (as the envelope branch already did); `_lowpass` uses second-order sections with mirror padding (padlen ≤ 1000), and FDM now shares it instead of a copy. Browser: AM+Carrier recovered mean 0.010 / message 0.010, gain 1.014, identical range. Tests: `backend/tests/test_modulation_am_carrier_dc.py` (message oracle at a 12 kHz carrier, edges included, A = 0.5 / 1.2 / 2; FDM gain 1.00 ± 0.02; peak not at an edge; 7 / 7 fail on the old code).
+- **Benchmarks:** none use modulation_techniques.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -351,6 +368,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 6. furuta_pendulum LQG: the "Process noise σ²" and "Sensor noise σ²" sliders only set the Kalman design weights (Q_kf, R_kf); no noise is ever simulated, so the plots stay clean and students may expect noisy traces. Options: (a) relabel as "Kalman Q / R (assumed noise σ²)"; (b) inject seeded noise into the measurement and plant (changes the response). Check ball_beam_3d / inverted_pendulum_3d LQG the same way.
 
 7. furuta_pendulum: once the pendulum falls, the saturated 5 N·m torque spins the arm up to its terminal speed τ_max/b_arm = 500 rad/s (~80 rev/s; "Arm Rotation (Final: 556,265°)"). Correct for the model, unrealistic for hardware. Options: cut the controller off when |θ| > 90°, or add a motor speed limit / back-EMF term (changes the post-fall dynamics only).
+
+8. modulation_techniques (BUG-191): carriers / FDM bands above 22.05 kHz alias at the 44.1 kHz audio rate (FDM defaults: channels 2-3 at 0.84 correlation; AM 20 kHz 0.85; PM 25 kHz 0.10; all 1.000 when oversampled). Oversample internally and decimate for display/audio (recommended), or cap the sliders below Nyquist.
 
 ## Benchmarks
 

@@ -286,12 +286,19 @@ class ModulationTechniquesSimulator(BaseSimulator):
             self._compute_fdm()
 
     def _lowpass(self, sig: np.ndarray, order: int) -> np.ndarray:
-        """Zero-phase Butterworth low-pass at 5 kHz (or 0.9*Nyquist)."""
+        """Zero-phase Butterworth low-pass at 5 kHz (or 0.9*Nyquist).
+
+        Mirror ("even") padding over up to 1000 samples. filtfilt's default
+        odd padding of 18 samples left an edge transient as large as the
+        carrier DC, and since every recovered signal is peak-normalised, that
+        transient set the scale: AM+Carrier was drawn at 65 % and FDM at
+        72-80 % of its true amplitude (BUG-192).
+        """
         nyq = self._original_sr / 2.0
         cutoff = min(5000, nyq * 0.9)
         wn = min(0.99, cutoff / nyq)
-        b, a = signal.butter(order, wn, btype="low")
-        return signal.filtfilt(b, a, sig)
+        sos = signal.butter(order, wn, btype="low", output="sos")
+        return signal.sosfiltfilt(sos, sig, padtype="even", padlen=min(len(sig) - 1, 1000))
 
     # =========================================================================
     # AM Computation (matching am.py)
@@ -329,7 +336,12 @@ class ModulationTechniquesSimulator(BaseSimulator):
         else:
             # Synchronous demodulation
             demod_sync = self._am_modulated * carrier
-            self._am_recovered = self._lowpass(demod_sync, order=6) * 2
+            recovered = self._lowpass(demod_sync, order=6) * 2
+            if am_mode == "am_carrier":
+                # The detector returns m(t) + A; a receiver's DC block removes
+                # the carrier term, as the envelope branch does (BUG-192).
+                recovered = recovered - carrier_dc
+            self._am_recovered = recovered
 
         # Normalize recovered
         self._am_recovered = self._am_recovered / (np.max(np.abs(self._am_recovered)) + 1e-10)
@@ -448,13 +460,8 @@ class ModulationTechniquesSimulator(BaseSimulator):
         carrier = np.cos(2 * np.pi * demod_fc * self._time)
         product = self._fdm_multiplexed * carrier
 
-        # Lowpass filter (matching PyQt5: fixed 5kHz cutoff)
-        nyq = self._original_sr / 2.0
-        cutoff = min(5000, nyq * 0.9) if nyq > 0 else 2000
-        cutoff = max(500.0, cutoff)
-        wn = min(0.99, cutoff / nyq)
-        b, a = signal.butter(6, wn, btype="low")
-        demod = signal.filtfilt(b, a, product) * 2
+        # Same 5 kHz zero-phase receiver low-pass as AM (BUG-192 edge handling)
+        demod = self._lowpass(product, order=6) * 2
         self._fdm_demodulated = demod
 
         # Normalize
