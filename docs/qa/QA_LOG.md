@@ -570,6 +570,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Watch partial sums converge … for stable poles (p < 0) and diverge for unstable poles (p > 0)". The sim itself shows max error 9.0e-6 at p = 2 with 20 terms.
 - **Fix:** catalog description: the series converges for every p, to a decaying exponential for p < 0 and a growing one for p > 0.
 
+### BUG-220 · `complex_poles_modes` · Taylor legend printed the polynomial degree as the term count
+
+- **Severity:** visual (wrong labels)
+- **Steps:** b = 0 → Taylor Terms 5 (or 15); read the Taylor plot legend.
+- **Expected:** the last curve is the 5-term partial sum of sin(ω₀t) (degree 9).
+- **Actual:** legend "N=1, N=3, N=5, N=9 terms" for Taylor Terms = 5 and "… N=29 terms" for 15 — the exponent 2k+1 labelled as a count.
+- **Fix:** "k+1 terms (degree 2k+1)", e.g. "5 terms (degree 9)". Test `backend/tests/test_complex_poles_modes_labels.py` checks the label and that the curve equals the 5-term Maclaurin sum (label assertion fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

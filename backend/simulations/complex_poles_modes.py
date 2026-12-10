@@ -696,7 +696,10 @@ class ComplexPolesModesSimulator(BaseSimulator):
                     "y": clamped.tolist(),
                     "type": "scatter",
                     "mode": "lines",
-                    "name": f"N={power} terms",
+                    # k + 1 non-zero terms, degree 2k + 1; the label used to
+                    # print the degree as a term count ("N=9 terms" for 5)
+                    # (BUG-220).
+                    "name": f"{k + 1} term{'s' if k else ''} (degree {power})",
                     "line": {
                         "color": color,
                         "width": 2.5 if is_last else 1.5,
