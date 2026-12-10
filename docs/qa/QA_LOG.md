@@ -361,6 +361,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** those three sliders were always visible and did nothing in the other mode (plots unchanged). With 3 channels and Demodulate Channel 5, the plots silently showed channel 3 while the slider read 5. Title read "Multiplexed Signal (1 channels)".
 - **Fix:** catalog `visible_when` — DC offset only for AM+Carrier / Envelope, deviation only for FM, sensitivity only for PM; the backend clamps the stored channel to the channel count (the slider follows: 5 → 3 → 1 in the browser); singular "1 channel". Tests: `backend/tests/test_modulation_controls.py` (2 / 2 fail on the old code).
 
+### BUG-194 · `second_order_system` · "3dB Bandwidth" showed ω₀/Q, not the low-pass −3 dB bandwidth
+
+- **Severity:** wrong maths
+- **Steps:** info cards → *3dB Bandwidth*; Quality Factor slider 50 (Q = 1) and 15 (Q = 0.2).
+- **Expected:** for H(s) = ω₀²/(s² + (ω₀/Q)s + ω₀²) the −3 dB bandwidth is where |H(jω)| = 1/√2: ω_B = ω₀√(1 − 2ζ² + √(4ζ⁴ − 4ζ² + 2)) = 12.72 rad/s at Q = 1, 2.07 at Q = 0.2.
+- **Actual:** the card showed ω₀/Q = 10 and 50 rad/s (24× off at Q = 0.2): ω₀/Q is the half-power width of a resonant peak, not the bandwidth of this low-pass; the Bode line called "-3dB Bandwidth" was drawn 3 dB below the peak. Screen: `screens/second_order_system-before.png`.
+- **Fix:** exact ω_B in `system_info.bandwidth_3db`, shown on the card with "ω₀/Q = … (resonance width)" as subtext; Bode marker at (ω_B, −3.01 dB); the peak line renamed "Peak − 3 dB". `system_info.bandwidth` keeps ω₀/Q, so the CS01 / CS01b benchmark metric (also ω₀/Q in MATLAB) is unchanged. Tests: `backend/tests/test_second_order_bandwidth.py` (root-finding oracle on |H(jω)| at 7 settings; marker lies on the curve; 8 / 8 fail on the old code).
+- **Benchmarks:** 25/25, 99/99 vs MATLAB, 0 of 12,568 values changed.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -381,6 +390,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 7. furuta_pendulum: once the pendulum falls, the saturated 5 N·m torque spins the arm up to its terminal speed τ_max/b_arm = 500 rad/s (~80 rev/s; "Arm Rotation (Final: 556,265°)"). Correct for the model, unrealistic for hardware. Options: cut the controller off when |θ| > 90°, or add a motor speed limit / back-EMF term (changes the post-fall dynamics only).
 
 8. ~~modulation_techniques (BUG-191): carriers / FDM bands above 22.05 kHz alias at the 44.1 kHz audio rate (FDM defaults: channels 2-3 at 0.84 correlation; AM 20 kHz 0.85; PM 25 kHz 0.10; all 1.000 when oversampled). Oversample internally and decimate for display/audio (recommended), or cap the sliders below Nyquist.~~ **Resolved 2026-12-10: oversample internally (implemented, BUG-191 fixed).**
+
+9. second_order_system / paper: benchmarks CS01 and CS01b report a metric named "bandwidth" that is ω₀/Q (= 2ζω₀, the resonance half-power width) in both SCOPE and MATLAB. The numbers agree, but for this low-pass the −3 dB bandwidth is different (12.7 vs 10 rad/s at Q = 1). If the paper table says "bandwidth", consider relabelling it "resonance width ω₀/Q" (the UI now shows both).
 
 ## Benchmarks
 

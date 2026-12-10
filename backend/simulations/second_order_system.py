@@ -95,6 +95,7 @@ class SecondOrderSystemSimulator(BaseSimulator):
         self._damping_type = ""
         self._zeta = 0.0
         self._bandwidth = 0.0
+        self._bandwidth_3db = 0.0
         self._resonant_freq = None
         self._is_underdamped = False
         self._peak_db = None
@@ -189,8 +190,14 @@ class SecondOrderSystemSimulator(BaseSimulator):
             self._resonant_freq = omega_0 * np.sqrt(1.0 - 1.0 / (2.0 * Q**2))
             self._peak_db = 20 * np.log10(Q / np.sqrt(1.0 - 1.0 / (2.0 * Q)**2))
 
-        # Bandwidth
+        # Resonance width omega_0 / Q (= 2 zeta omega_0): the half-power width
+        # of a resonant peak; kept under "bandwidth" for the CS01 benchmarks.
         self._bandwidth = omega_0 / Q
+
+        # -3 dB bandwidth of this low-pass (BUG-194): |H(j w_B)|^2 = 1/2 gives
+        # w_B = w0 sqrt(1 - 2 zeta^2 + sqrt(4 zeta^4 - 4 zeta^2 + 2)).
+        self._bandwidth_3db = omega_0 * np.sqrt(
+            1.0 - 2.0 * zeta**2 + np.sqrt(4.0 * zeta**4 - 4.0 * zeta**2 + 2.0))
 
     def _compute_frequency_response(self, omega_0: float, Q: float) -> None:
         """Compute Bode magnitude and phase response."""
@@ -454,16 +461,28 @@ class SecondOrderSystemSimulator(BaseSimulator):
             "line": {"color": "rgba(148, 163, 184, 0.4)", "width": 1.5, "dash": "dot"},
         })
 
-        # Add -3dB bandwidth line if resonant
+        # Half-power level of the resonant peak (its width is ~ omega_0 / Q)
         if self._peak_db is not None:
             data.append({
                 "x": [self.BODE_MAG_X_RANGE[0], self.BODE_MAG_X_RANGE[1]],
                 "y": [self._peak_db - 3.0, self._peak_db - 3.0],
                 "type": "scatter",
                 "mode": "lines",
-                "name": "-3dB Bandwidth",
+                "name": "Peak − 3 dB",
                 "line": {"color": self.STABLE_REGION_COLOR, "width": 1.5, "dash": "dot"},
             })
+
+        # -3 dB bandwidth of the low-pass: |H| = 1/sqrt(2) (BUG-194)
+        data.append({
+            "x": [self._bandwidth_3db],
+            "y": [20 * np.log10(1 / np.sqrt(2))],
+            "type": "scatter",
+            "mode": "markers",
+            "name": f"−3 dB bandwidth ω_B = {self._bandwidth_3db:.2f} rad/s",
+            "marker": {"symbol": "circle-open", "size": 11, "color": self.REFERENCE_COLOR,
+                       "line": {"width": 2.5, "color": self.REFERENCE_COLOR}},
+            "hovertemplate": "ω_B = %{x:.2f} rad/s<br>|H| = −3.01 dB<extra></extra>",
+        })
 
         return {
             "id": "bode_magnitude",
@@ -595,7 +614,9 @@ class SecondOrderSystemSimulator(BaseSimulator):
                 "damping_type": self._damping_type,
                 "poles": pole_str,
                 "pole_magnitude": pole_magnitude,
-                "bandwidth": round(self._bandwidth, 2),
+                "bandwidth": round(self._bandwidth, 2),  # omega_0 / Q (benchmarks)
+                "resonance_width": round(self._bandwidth, 2),
+                "bandwidth_3db": round(self._bandwidth_3db, 2),
                 "resonant_freq": round(self._resonant_freq, 2) if self._resonant_freq else None,
             },
             "current_params": {

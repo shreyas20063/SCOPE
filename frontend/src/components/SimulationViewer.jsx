@@ -569,9 +569,14 @@ function SecondOrderInfoPanel({ metadata }) {
           <div className="info-card bandwidth-card">
             <div className="info-card-header">
               <span className="info-card-icon">Δω</span>
-              <span className="info-card-label">3dB Bandwidth</span>
+              <span className="info-card-label">−3 <span style={{ textTransform: 'none' }}>dB</span> Bandwidth</span>
             </div>
-            <div className="info-card-value">{system_info.bandwidth} rad/s</div>
+            <div className="info-card-value">
+              {system_info.bandwidth_3db ?? system_info.bandwidth} rad/s
+            </div>
+            {system_info.resonance_width !== undefined && (
+              <div className="info-card-subtext">ω₀/Q = {system_info.resonance_width} rad/s (resonance width)</div>
+            )}
           </div>
 
           {/* Resonant Frequency */}
