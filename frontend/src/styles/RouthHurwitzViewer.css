@@ -293,17 +293,22 @@
 .rh-stability-bar-label {
   font-size: 0.78rem;
   color: var(--text-muted);
-  margin-bottom: 10px;
+  margin-bottom: 26px;  /* room for the K label above the bar */
   font-weight: 500;
 }
 
 .rh-stability-bar {
   height: 32px;
   border-radius: var(--radius-md);
-  overflow: hidden;
-  display: flex;
   position: relative;
   border: 1px solid var(--border-color);
+}
+
+.rh-stability-track {
+  display: flex;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .rh-stability-segment {
@@ -350,7 +355,7 @@
   transform: translateX(-50%);
   font-size: 0.68rem;
   font-weight: 600;
-  color: var(--primary-color);
+  color: var(--accent-deep);
   white-space: nowrap;
 }
 

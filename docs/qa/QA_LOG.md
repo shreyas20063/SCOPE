@@ -1038,6 +1038,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "No sign changes in first column → All poles in LHP → Stable" for the first (the last row is 0 and was never inspected); "marginally stable (poles on jω axis)" for the others.
 - **Fix (core/routh_hurwitz.py):** a zero constant term is factored out (sᵐ, textbook step) and noted above the array; a second all-zero row or m ≥ 2 marks repeated jω roots → unstable; `marginal` now also covers a simple root at 0. `stable` keeps its meaning (no growing mode), so the K-range sweep is unchanged. The viewer explains each case; the root-locus Routh badge now shows "Marginal" at the jω crossing (third order, K 20) instead of "Stable". Test `backend/tests/test_routh_jw_roots.py` (verdicts vs roots incl. 300 integer polynomials with repeated jω pairs; 3 fail on the old code). Benchmarks 25/25, 0 of 12,568 differ; MATLAB comparison passes.
 
+### BUG-281 · `routh_hurwitz` · Current-K label on the stability map was clipped away
+
+- **Severity:** visual (missing value)
+- **Steps:** Preset Parametric (Enable Parametric K on), any Gain K; look at the Stability Map bar.
+- **Expected:** "K=9.0" above the orange marker.
+- **Actual:** only the marker line; the label is positioned 22 px above the bar, and the bar has `overflow: hidden` (for its rounded segments), so it was clipped. It was also tangerine on paper (≈ 3.0:1).
+- **Fix:** segments sit in an inner track that keeps the clipping; the marker and label sit outside it, with room above the bar; the marker is clamped to the bar when K > K max (label shows the true K); label in --accent-deep. Browser: "K=9.0" / "K=150.0" visible between the map title and the bar, no page overflow.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

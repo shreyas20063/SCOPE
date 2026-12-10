@@ -137,13 +137,17 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
   const { ranges, critical_k_values } = stabilityRanges;
   const totalRange = kMax || ranges[ranges.length - 1]?.end || 100;
 
-  const kPercent = currentK != null ? (currentK / totalRange) * 100 : null;
+  // clamped so a K beyond the map stays on the bar (the label shows the true K)
+  const kPercent = currentK != null ? Math.min(100, Math.max(0, (currentK / totalRange) * 100)) : null;
 
   return (
     <div className="rh-stability-body">
       <div className="rh-stability-bar-container">
         <div className="rh-stability-bar-label">Stability Map (K = 0 to {totalRange})</div>
         <div className="rh-stability-bar" style={{ position: 'relative' }}>
+          {/* segments clip to the rounded track; the K marker sits outside it so
+              its label above the bar is not clipped away (BUG-281) */}
+          <div className="rh-stability-track">
           {ranges.map((r, i) => {
             const width = ((r.end - r.start) / totalRange) * 100;
             return (
@@ -158,6 +162,7 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
               </div>
             );
           })}
+          </div>
           {kPercent != null && (
             <>
               <div className="rh-stability-k-indicator" style={{ left: `${kPercent}%` }}>
