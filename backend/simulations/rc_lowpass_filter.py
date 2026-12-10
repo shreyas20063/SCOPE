@@ -22,7 +22,10 @@ class RCLowpassSimulator(BaseSimulator):
     """
 
     # Configuration constants
-    TIME_WINDOW_SECONDS = 0.05
+    # The time plot always spans this many input periods (5 periods = 50 ms at
+    # the default 100 Hz). A fixed 50 ms window showed less than half a period
+    # below 20 Hz, so the frequency slider had no visible effect there (BUG-168).
+    TIME_WINDOW_PERIODS = 5
     TIME_SAMPLES = 1000
     BODE_FREQUENCY_DECADES = (-1, 5)  # 0.1 Hz to 100 kHz
     MAX_HARMONIC_ORDER = 39
@@ -70,6 +73,7 @@ class RCLowpassSimulator(BaseSimulator):
     def __init__(self, simulation_id: str):
         super().__init__(simulation_id)
         self._time = None
+        self._time_window_s = None
         self._input_signal = None
         self._output_signal = None
         self._bode_freqs = None
@@ -102,7 +106,8 @@ class RCLowpassSimulator(BaseSimulator):
         amplitude = self.parameters["amplitude"]
 
         # Time domain computation
-        self._time = np.linspace(0, self.TIME_WINDOW_SECONDS, self.TIME_SAMPLES)
+        self._time_window_s = self.TIME_WINDOW_PERIODS / frequency
+        self._time = np.linspace(0, self._time_window_s, self.TIME_SAMPLES)
         self._input_signal = self._square_wave(amplitude, frequency, self._time)
         self._output_signal = self._simulate_rc_output(self._time, self._input_signal, rc_seconds)
 
@@ -123,31 +128,30 @@ class RCLowpassSimulator(BaseSimulator):
     @staticmethod
     def _simulate_rc_output(t: np.ndarray, input_signal: np.ndarray, rc_seconds: float) -> np.ndarray:
         """
-        Simulate RC filter output using 4th-order Runge-Kutta integration.
+        Exact sampled solution of the RC lowpass equation, starting from rest.
 
-        The RC lowpass filter differential equation:
-        dV_out/dt = (V_in - V_out) / RC
+            dV_out/dt = (V_in - V_out) / RC,  V_out(0) = 0
+
+        With V_in linear between samples (slope s = (u[n+1] - u[n]) / h), the
+        ODE solves in closed form over each step of length h:
+
+            v[n+1] = u[n+1] - s*RC + (v[n] - u[n] + s*RC) * exp(-h/RC)
+
+        This is unconditionally stable for any h/RC. The previous RK4 step
+        diverges once h/RC > ~2.8, which the frequency-scaled time window
+        reaches (e.g. 1 Hz input, RC = 0.1 ms: h/RC = 50). At the default
+        settings the two agree to ~1e-7 V.
         """
-        output = np.zeros_like(input_signal)
-        dt = t[1] - t[0]
+        output = np.zeros_like(input_signal, dtype=float)
+        h = t[1] - t[0]
+        decay = np.exp(-h / rc_seconds)
+        slopes = np.diff(input_signal) / h
 
-        # Initial condition
-        output[0] = 0.0
-
-        # RK4 integration
-        for i in range(len(t) - 1):
-            v_out = output[i]
-            v_in = input_signal[i]
-            v_in_next = input_signal[i + 1]
-            v_in_mid = (v_in + v_in_next) / 2
-
-            # RK4 coefficients
-            k1 = (v_in - v_out) / rc_seconds
-            k2 = (v_in_mid - (v_out + k1 * dt / 2)) / rc_seconds
-            k3 = (v_in_mid - (v_out + k2 * dt / 2)) / rc_seconds
-            k4 = (v_in_next - (v_out + k3 * dt)) / rc_seconds
-
-            output[i + 1] = v_out + (dt / 6) * (k1 + 2*k2 + 2*k3 + k4)
+        v = 0.0
+        for i, s in enumerate(slopes):
+            u, u_next = input_signal[i], input_signal[i + 1]
+            v = u_next - s * rc_seconds + (v - u + s * rc_seconds) * decay
+            output[i + 1] = v
 
         return output
 
@@ -282,7 +286,7 @@ class RCLowpassSimulator(BaseSimulator):
                     "gridcolor": "rgba(148, 163, 184, 0.1)",
                     "zeroline": True,
                     "zerolinecolor": "rgba(148, 163, 184, 0.3)",
-                    "range": [0, self.TIME_WINDOW_SECONDS * 1000],  # Fixed: 0 to 50 ms
+                    "range": [0, self._time_window_s * 1000],  # 5 input periods
                     "fixedrange": False,
                 },
                 "yaxis": {

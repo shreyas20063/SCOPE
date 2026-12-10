@@ -45,7 +45,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 
 | # | sim | name | category | status | bugs | notes |
 |---|-----|------|----------|--------|------|-------|
-| 1 | `rc_lowpass_filter` | RC Lowpass Filter | Circuits | not started | | |
+| 1 | `rc_lowpass_filter` | RC Lowpass Filter | Circuits | fixed | BUG-168 | fc, f/fc, tanh ripple checked by hand; mobile ok |
 | 2 | `aliasing_quantization` | Aliasing & Quantization | Signal Processing | not started | | |
 | 3 | `amplifier_topologies` | Amplifier Topologies | Circuits | not started | | |
 | 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | not started | | |
@@ -115,6 +115,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 ## Bugs
 
 (BUG-168 onward. Template: sim · steps · expected · actual · severity · screenshot · fix commit · re-verified.)
+
+### BUG-168 · `rc_lowpass_filter` · Input Frequency slider had no visible effect below 20 Hz
+
+- **Severity:** broken control
+- **Steps:** open RC Lowpass Filter → drag *Input Frequency* to 1 Hz (anything in 1–20 Hz).
+- **Expected:** the time plot shows the square wave and its filtered output.
+- **Actual:** the time window was fixed at 50 ms (`TIME_WINDOW_SECONDS = 0.05`), less than half a period below 20 Hz, so every frequency in 1–20 Hz drew the same flat "step".
+- **Screenshot:** `screens/rc_lowpass_filter-BUG-168-before.png`, `screens/rc_lowpass_filter-BUG-168-after.png`
+- **Fix:** the window spans 5 input periods (unchanged 50 ms at the default 100 Hz). RK4 diverges once h/RC > ~2.8, which the longer windows reach (1 Hz with RC = 0.1 ms gives h/RC = 50), so the integrator is now the exact sampled solution for input linear between samples (unconditionally stable; agrees with the old RK4 to ~1e-7 V at the defaults). Oracle tests: `backend/tests/test_rc_lowpass_time_window.py` (step, ramp, tanh ripple, stability; mutation-checked).
+- **Benchmarks:** SP01/SP02 read only the Bode trace; full run unchanged (0 of 12,568 values differ, 99/99 vs MATLAB).
+- **Re-verified:** 1 Hz now shows five periods over 0–5000 ms; 1 Hz with RC = 0.1 ms stays within ±5 V; 300 Hz with RC = 10 ms ripple 0.81 V (tanh formula 0.83 V at steady state).
 
 ## Needs decision
 
