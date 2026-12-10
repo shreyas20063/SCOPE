@@ -771,6 +771,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** H(s) = 1/(s − σ) with x(t) = e^(σt)u(t) — a jump from ≈ t·e^(σt) at ω = 0.1 to e^(σt) at ω = 0; H(s) and title showed the first-order system.
 - **Fix:** double pole, H(s) "1 / (s + 1)²", title "t·e^(σt) u(t)" (or "−t·e^(σt) u(−t)" anti-causal). Test in `backend/tests/test_laplace_roc_inverse.py`: ω = 0 equals ω = 10⁻⁴ and the impulse oracle, both ROCs (fails on the old code).
 
+### BUG-245 · `laplace_roc` · Time-plot titles gave different signals than plotted
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Second-order σ = −1, ω = 2 (causal, then anti-causal ROC); Two-sided with poles −1 and 1.
+- **Expected:** titles equal the plotted x(t): (1/ω)·e^(σt)·sin(ωt)·u(t) (or −…·u(−t)), and e^(−t)u(t) + e^(t)u(−t).
+- **Actual:** "x(t) = e^(-1t)cos(2t) u(t)" — cos, no 1/ω, and still u(t) under the anti-causal ROC; two-sided "+ (−e^(1t))u(−t)", a negative left lobe, while the plot (after BUG-095) correctly has a positive one, and p₁/p₂ taken in slider order instead of left/right.
+- **Fix:** titles derived from the actual partial fractions and ROC. Test `backend/tests/test_laplace_roc_titles.py` evaluates each title at every sample and compares with the plotted x(t) (4 cases fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

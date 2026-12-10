@@ -570,9 +570,12 @@ class LaplaceROCSimulator(BaseSimulator):
             return f"x(t) = -e^({a:.3g}t) u(-t)  (anti-causal)"
 
         elif family == "two_sided":
-            p1 = float(self.parameters["pole1_real"])
-            p2 = float(self.parameters["pole2_real"])
-            return f"x(t) = e^({p1:.2g}t)u(t) + (-e^({p2:.2g}t))u(-t)  (two-sided)"
+            # H(s) = 1/(s − left) − 1/(s − right) on the strip: the right-hand
+            # pole gives +e^(right·t)u(−t) (BUG-095); the title said
+            # "+ (−e^(p₂t))u(−t)" and ignored which pole is which (BUG-245)
+            poles = [float(self.parameters["pole1_real"]), float(self.parameters["pole2_real"])]
+            left, right = min(poles), max(poles)
+            return f"x(t) = e^({left:.2g}t)u(t) + e^({right:.2g}t)u(-t)  (two-sided)"
 
         elif family == "sum_exponentials":
             p1 = float(self.parameters["pole1_real"])
@@ -590,8 +593,12 @@ class LaplaceROCSimulator(BaseSimulator):
                     return f"x(t) = t·e^({sigma:.2g}t) u(t)  (causal)"
                 return f"x(t) = -t·e^({sigma:.2g}t) u(-t)  (anti-causal)"
             else:
-                causality = "causal" if self._is_causal else "anti-causal"
-                return f"x(t) = e^({sigma:.2g}t)cos({abs(omega):.2g}t) u(t)  ({causality})"
+                # 1/((s − σ)² + ω²) ↔ (1/ω)·e^(σt)·sin(ωt): the title said
+                # e^(σt)cos(ωt) u(t), also for the anti-causal ROC (BUG-245)
+                w = abs(omega)
+                if self._is_causal:
+                    return f"x(t) = (1/{w:.2g})·e^({sigma:.2g}t)·sin({w:.2g}t) u(t)  (causal)"
+                return f"x(t) = -(1/{w:.2g})·e^({sigma:.2g}t)·sin({w:.2g}t) u(-t)  (anti-causal)"
 
         causality = "causal" if self._is_causal else (
             "anti-causal" if self._is_anticausal else "two-sided"
