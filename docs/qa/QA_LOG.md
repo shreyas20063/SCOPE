@@ -600,6 +600,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "X₁(z) = z/(z−1)", "ROC₁: …" — JSX text children do not process escape sequences (only JS string literals do).
 - **Fix:** the real characters ₁/₂. Browser: "X₁(z) = z/(z−1)", no literal escapes left in the viewer. A scan of all components found the same pattern in nyquist_stability (−, ⏪/⏩ buttons) and state_space_analyzer (ω, ζ headers, ⚠) — handled at those sims.
 
+### BUG-224 · `z_transform_properties` · [1, 2, 1] drawn without its double pole at the origin
+
+- **Severity:** wrong maths (z-plane)
+- **Steps:** Signal x₁[n] → [1, 2, 1]; look at the z-plane.
+- **Expected:** X(z) = 1 + 2z⁻¹ + z⁻² = (z + 1)²/z²: double zero at −1 **and** double pole at 0 (the reason its ROC is z ≠ 0).
+- **Actual:** only the double zero; the card next to it said "ROC: z ≠ 0" with nothing at the origin.
+- **Fix:** the double pole is added. Test `backend/tests/test_z_transform_properties_pz.py` checks every library signal's plotted poles/zeros against the roots of an independently written X(z) (only [1, 2, 1] fails on the old code). Browser: "x₁ poles: (0,0) (0,0)".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -624,6 +632,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 9. second_order_system / paper: benchmarks CS01 and CS01b report a metric named "bandwidth" that is ω₀/Q (= 2ζω₀, the resonance half-power width) in both SCOPE and MATLAB. The numbers agree, but for this low-pass the −3 dB bandwidth is different (12.7 vs 10 rad/s at Q = 1). If the paper table says "bandwidth", consider relabelling it "resonance width ω₀/Q" (the UI now shows both).
 
 10. cyclic_path_detector Quiz System A: the drawn diagram (+₂ has one input) was taken as ground truth for BUG-210. If the source slide 48 has a W → +₂ feed-forward wire, add that edge and use (1+R)/(1−R) instead; the quiz answer (1 cycle) is the same either way.
+
+11. z_transform_properties: the result's pole-zero set (result_pz) is computed but never drawn, and as written it is wrong — linearity drops all zeros of αX₁+βX₂, delay adds k zeros as well as k poles at the origin, multiply-by-n keeps x[n]'s poles instead of doubling them (−z·dX/dz). Either draw the result's poles/zeros derived from the rational forms (num/den arithmetic + cancellation), or delete the dead code. No visible error today.
 
 ## Benchmarks
 

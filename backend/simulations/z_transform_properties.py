@@ -428,6 +428,10 @@ class ZTransformPropertiesSimulator(BaseSimulator):
             zeros.append((np.cos(w0), 0.0))
             zeros.append((0.0, 0.0))
         elif sig_key == "finite_121":
+            # 1 + 2z⁻¹ + z⁻² = (z + 1)²/z²: the double pole at the origin is
+            # why the ROC is z ≠ 0; it was missing from the plot (BUG-224)
+            poles.append((0.0, 0.0))
+            poles.append((0.0, 0.0))
             zeros.append((-1.0, 0.0))
             zeros.append((-1.0, 0.0))  # double zero at -1
 
