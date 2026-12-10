@@ -1132,6 +1132,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** PM 319.0°; no GM. The Bode phase and Nichols curve also started near +179° for the Type-2 loop, on the far side of the (−180°, 0 dB) critical point. Same unanchored-phase / one-direction-crossing code as BUG-273/274.
 - **Fix:** margins through `core/freq_margins.py` (same log interpolation and grid as before), and the loop/plant phase in the Bode-phase and Nichols plots anchored to their low-frequency asymptotes. Matches python-control on 64 plant × lead × lag × K cases. Test `backend/tests/test_lead_lag_margins.py` (fails on the old code). Benchmark LL01 bit-identical (only the two NY01 fields from BUG-284 differ from baseline); MATLAB comparison passes.
 
+### BUG-293 · `lead_lag_designer` · "Plant Gain K" shown but inert for the custom plant
+
+- **Severity:** functional (inert control)
+- **Steps:** Plant Type → Custom TF; move Plant Gain K.
+- **Expected:** either K scales the custom plant or the slider is hidden.
+- **Actual:** the slider is shown and nothing changes — the custom plant is built from its coefficients only.
+- **Fix:** Plant Gain K shown for the five preset plants only (the custom numerator already carries any gain). Test added to `backend/tests/test_lead_lag_margins.py`.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

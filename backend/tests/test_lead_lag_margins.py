@@ -33,3 +33,14 @@ def test_open_loop_unstable_gain_margin_at_dc():
                 lead_enable=False, lag_enable=False, gain_Kc=1)["metadata"]["design_info"]
     assert di["wpc"] == 0.0
     assert abs(di["gm"] - (-20 * np.log10(2.0))) < 0.01
+
+
+def test_plant_gain_hidden_for_custom_plant():
+    # BUG-293: the custom plant ignores plant_K; the slider was shown anyway.
+    from simulations.catalog import SIMULATION_CATALOG
+    cat = next(x for x in SIMULATION_CATALOG if x["id"] == "lead_lag_designer")
+    k = next(c for c in cat["controls"] if c["name"] == "plant_K")
+    assert "custom" not in k["visible_when"]["plant_preset"]
+    a = _state(plant_preset="custom", plant_K=1.0)["metadata"]["design_info"]
+    b = _state(plant_preset="custom", plant_K=40.0)["metadata"]["design_info"]
+    assert a == b                                   # confirms it is inert there
