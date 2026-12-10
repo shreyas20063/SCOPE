@@ -16,6 +16,9 @@ import '../styles/PhasePortrait.css';
 // ============================================================================
 // Theme hook
 // ============================================================================
+
+// 2-decimal coordinate without "-0.00" (root-finder residue such as -1.6e-41, BUG-297)
+const fmt2 = (v) => { const r = Number(v).toFixed(2); return r === '-0.00' ? '0.00' : r; };
 
 function useIsDark() {
   const [isDark, setIsDark] = useState(
@@ -96,7 +99,7 @@ const EquilibriumPanel = memo(function EquilibriumPanel({ equilibria, selectedId
               style={{ backgroundColor: EQ_COLORS[eq.type] || '#6a7080' }}
             />
             <span className="pp-eq-coords">
-              ({eq.x1.toFixed(2)}, {eq.x2.toFixed(2)})
+              ({fmt2(eq.x1)}, {fmt2(eq.x2)})
             </span>
             <span className="pp-eq-type-badge" style={{ color: EQ_COLORS[eq.type] }}>
               {EQ_LABELS[eq.type] || eq.type}
@@ -191,7 +194,7 @@ const TrajectoryList = memo(function TrajectoryList({ trajectories, onRemove, on
               style={{ backgroundColor: COLORS[i % COLORS.length] }}
             />
             <span className="pp-traj-ic">
-              IC: ({t.x0.toFixed(2)}, {t.y0.toFixed(2)})
+              IC: ({fmt2(t.x0)}, {fmt2(t.y0)})
             </span>
             <button
               className="pp-traj-remove"

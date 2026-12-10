@@ -1163,6 +1163,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Step" / "Ramp" / "Parabolic" in --primary-color on the tinted active row: 2.76:1.
 - **Fix:** --accent-deep. Browser: no contrast findings.
 
+### BUG-297 · `phase_portrait` · Equilibrium coordinates printed as "−0.00"
+
+- **Severity:** visual
+- **Steps:** Simple Pendulum preset; read the Equilibria list.
+- **Actual:** "(−6.28, −0.00)" — the root finder returns x₂ = −1.6e−41 and toFixed(2) keeps the sign.
+- **Fix:** coordinates (equilibria and trajectory ICs) formatted through a helper that maps "−0.00" to "0.00". Browser: "(−6.28, 0.00)".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
