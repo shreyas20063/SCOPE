@@ -89,6 +89,11 @@ class CTImpulseResponseSimulator(BaseSimulator):
             if name == "pole_p" and old_val != self.parameters[name]:
                 self._current_terms = 0
                 self._revision += 1
+            # Lowering Max Terms below the built count left "10 / 5 terms"
+            # (BUG-217).
+            if name == "num_terms":
+                self._current_terms = min(self._current_terms,
+                                          int(self.parameters["num_terms"]))
         return self.get_state()
 
     def handle_action(self, action: str, params: Dict[str, Any]) -> Dict[str, Any]:

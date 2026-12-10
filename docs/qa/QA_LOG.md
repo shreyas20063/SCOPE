@@ -547,6 +547,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** target stopped at n = 24 (25 of 50 points); the RMS score ignored n ≥ 25. Lowering Samples and starting a New Challenge left a 10-sample target for good.
 - **Fix:** the target is re-evaluated from the stored challenge poles/weights at the current sample count. Test `backend/tests/test_fundamental_modes_target_length.py` (fails on the old code). Browser: 25 → 50 target points after the change.
 
+### BUG-217 · `ct_impulse_response` · Lowering Max Terms left more terms than the maximum
+
+- **Severity:** functional (minor)
+- **Steps:** Add Term ×10 (Max Terms 10) → Max Terms → 5.
+- **Expected:** the build clamps to 5 terms.
+- **Actual:** "10 / 5 terms"; the plot kept S₁…S₁₀ and Remove Term counted down from 10.
+- **Fix:** Max Terms clamps the built count. Test `backend/tests/test_ct_impulse_response_controls.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
