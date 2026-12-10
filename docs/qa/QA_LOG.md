@@ -262,6 +262,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Expected:** two different tuners; "Fast" quick.
 - **Actual:** both option values (`zn_closed`, `itae_optimal`) ran the same `auto_tune_lqr_itae` Nelder-Mead search (~100 nonlinear 20 s simulations for the Furuta pendulum: 12.5 s per change).
 - **Fix:** `auto_tune_lqr_itae(refine=…)`: Fast returns the best of its five starting LQR weightings (Furuta scored over a 5 s horizon like the other plants), ITAE keeps the full search unchanged. Furuta Fast 12.5 s → 2.3 s (stable, Ts 0.29 s); ITAE unchanged (Ts 0.27 s). Tests: `backend/tests/test_auto_tune_fast.py` (Fast never calls the optimizer; fail on the old code).
+- **Benchmarks:** `core/controllers.py` changed (default `refine=True` keeps the old path); full run 25/25, 99/99 vs MATLAB, 0 of 12,568 values changed.
 
 ### BUG-183 · `furuta_pendulum` (+ inverted_pendulum_3d, ball_beam_3d, coupled_tanks_3d, mass_spring_system) · No WebGL blanks the whole simulation
 
@@ -303,3 +304,4 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | when | benchmarks | metrics vs MATLAB | notes |
 |------|-----------|-------------------|-------|
 | baseline (before QA fixes) | 25 run | 99/99 pass | `docs/qa/benchmarks/*.baseline.json` |
+| after BUG-182 (core/controllers.py) | 25/25 pass | 99/99 pass | 0 of 12,568 values differ from baseline |
