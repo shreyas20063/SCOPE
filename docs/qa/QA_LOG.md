@@ -849,6 +849,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** (s+1)^2 → s (denominator "1, 0"); "(s+1" → s; "s^", "s+" → s; "s^2.5" → 0.5s²; "1/(s-)" → 1/s; "abc" → 1; "s/0" accepted with a zero denominator.
 - **Fix:** each side of the top-level '/' parsed with sympy (character whitelist, balanced parentheses, one '/', implicit products like 2(s+1), s(s+2)) and required to be a polynomial in s with whole-number powers; zero denominator rejected. Test `backend/tests/test_tf_parser.py`: 20 valid textbook forms give exactly the old coefficient strings (except the corrected (s+1)^2) and 15 malformed inputs raise (16 fail on the old parser). 116 root_locus/vector_freq_response tests pass; benchmarks 25/25, 0 of 12,568 differ. Browser: zeros ±j, double pole −1; "Parse error: Unbalanced parentheses".
 
+### BUG-256 · `vector_freq_response` · H(s) input row overflowed 320px screens
+
+- **Severity:** visual (mobile)
+- **Steps:** open at 320 px width.
+- **Actual:** page scrollWidth 367: `.vfr-tf-input-area { min-width: 280px }` plus banner padding, and the <input>'s intrinsic ~20ch width setting the row's min-content; the Apply button sat at x = 367.
+- **Fix:** ≤768px: input area and row min-width 0, input width 0 + flex 1, smaller banner padding. Browser: scrollWidth = viewport at 320/375/768; input 133/188/581 px, Apply inside the banner.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

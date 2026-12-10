@@ -435,6 +435,21 @@
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    padding: 12px 14px;
+  }
+
+  /* min-width: 280px plus banner padding overflowed a 320px screen (367px
+     page); let the H(s) row and its input shrink (BUG-256) */
+  .vfr-tf-input-area,
+  .vfr-tf-input-row {
+    min-width: 0;
+  }
+
+  /* an <input>'s intrinsic width (~20ch) sets the row's min-content;
+     width: 0 + flex: 1 lets it fill whatever is left */
+  .vfr-tf-input {
+    width: 0;
+    min-width: 0;
   }
 
   .vfr-controls-bar {
