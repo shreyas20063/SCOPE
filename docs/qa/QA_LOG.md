@@ -239,6 +239,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** metrics compare against the originals normalized the same way. Tests: `backend/tests/test_fourier_phase_image_metrics.py` (round trip perfect; uniform magnitude degrades; hybrid correlations equal by Parseval, which is why both hybrids read 0.5991, a correct result).
 - **Re-verified:** Original → MSE 0.000000, Corr 1.0000, SSIM 1.0000; Uniform Magnitude/Phase → degraded (e.g. MSE 0.062, SSIM 0.38).
 
+### BUG-180 · `fourier_phase_vs_magnitude` · Audio options mislabelled: "Sine (440 Hz)", "Sawtooth (180 Hz)" are both 220 Hz
+
+- **Severity:** wrong maths (stated frequency)
+- **Steps:** Analysis Mode → Audio → open the Audio 1 / Audio 2 lists; play or read the plots (both "Sine (440 Hz)" and "Square (220 Hz)" show ≈220 Hz).
+- **Expected:** labels match the signals.
+- **Actual:** the generator deliberately builds every signal on one 220 Hz base so the spectra overlap for the hybrid demo, but the labels said 440 Hz and 180 Hz.
+- **Fix:** labels "Sine + harmonics (220 Hz)", "Square (220 Hz)", "Sawtooth (220 Hz)", "Beat (220 Hz, 3 Hz AM)" (catalog and simulator schema). Test: `backend/tests/test_fourier_phase_audio_labels.py` measures each signal's FFT peak against its label.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

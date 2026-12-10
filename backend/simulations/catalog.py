@@ -464,16 +464,16 @@ SIMULATION_CATALOG = [
             ], "default": "original", "group": "Fourier Mode", "visible_when": {"analysis_mode": "image"}},
             # Audio Source Selection
             {"type": "select", "name": "audio1_type", "label": "Audio 1 Signal", "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"}
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "sine", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
             {"type": "select", "name": "audio2_type", "label": "Audio 2 Signal", "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"}
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "square", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
             # Uniform Value Sliders (matching PyQt5 exactly)
             {"type": "slider", "name": "uniform_magnitude", "label": "Uniform Magnitude", "min": 0.1, "max": 100.0, "step": 0.1, "default": 10.0, "unit": "", "group": "Uniform Values", "description": "Value for uniform magnitude replacement"},
