@@ -54,7 +54,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | fixed | BUG-177, BUG-178 | CL gain/BW/rise time hand-checked at default and two corners; mobile ok |
 | 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | fixed | BUG-179, BUG-180, BUG-181 | Parseval symmetry of hybrid correlations verified (0.5991 = 0.5991 is correct); audio round trip SNR 100 dB; 3 inner tabs ok; mobile ok; 1 needs decision |
 | 9 | `fourier_series` | Fourier Series | Transforms | pass |  | a_k = 4/(πk) and 8/(π²k²) checked; Gibbs peak 1.1798 = (2/π)Si(π); extremes ok; component gradient re-themed; mobile ok |
-| 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | not started | | |
+| 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | fixed | BUG-182, BUG-183, BUG-184 | All 7 controllers; every slider at min/max (no NaN; trends: R↑ → peak torque 5.00→2.29 Nm; sensor noise↑ → slower observer Ts 0.58→0.66 s); playback pause/scrub/rewind/speed; 3D on a paper ground; mobile scrollWidth = viewport at 320/375/768 (sims 1–10 + home re-checked) |
 | 11 | `lens_optics` | Lens Optics | Optics | not started | | |
 | 12 | `modulation_techniques` | Modulation Techniques | Signal Processing | not started | | |
 | 13 | `second_order_system` | Second-Order System Response | Control Systems | not started | | |
@@ -293,6 +293,10 @@ then continue with the first sim whose status is `not started` / `in progress`.
 4. **Hub semantics of dc_motor.** It pushes its *closed-loop* H(s) = αγ/(s+αβγ) into the 'control' slot shown as G(s). A consumer (e.g. root locus) then closes a second loop around an already-closed loop. Decide whether producers of closed-loop systems should push the open-loop plant (γ/s for the first-order motor) or label the payload as closed-loop.
 
 5. **fourier_phase_vs_magnitude: Uniform Magnitude / Uniform Phase sliders are inert.** Reconstructions are min-max normalized for display, so a uniform magnitude value (0.1–100) is a pure scale and changes nothing (images and metrics byte-identical at 0.1 and 100), and a uniform phase φ₀ only multiplies the real, even IFFT of |X| by cos φ₀: no change for |φ₀| < π/2, an inverted image beyond. Options: drop the sliders, replace 'uniform phase' with zero/random phase, or keep them with a one-line note explaining why the value does not matter (itself a nice lesson).
+
+6. furuta_pendulum LQG: the "Process noise σ²" and "Sensor noise σ²" sliders only set the Kalman design weights (Q_kf, R_kf); no noise is ever simulated, so the plots stay clean and students may expect noisy traces. Options: (a) relabel as "Kalman Q / R (assumed noise σ²)"; (b) inject seeded noise into the measurement and plant (changes the response). Check ball_beam_3d / inverted_pendulum_3d LQG the same way.
+
+7. furuta_pendulum: once the pendulum falls, the saturated 5 N·m torque spins the arm up to its terminal speed τ_max/b_arm = 500 rad/s (~80 rev/s; "Arm Rotation (Final: 556,265°)"). Correct for the model, unrealistic for hardware. Options: cut the controller off when |θ| > 90°, or add a motor speed limit / back-EMF term (changes the post-fall dynamics only).
 
 ## Benchmarks
 
