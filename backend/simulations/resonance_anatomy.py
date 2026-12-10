@@ -366,20 +366,29 @@ class ResonanceAnatomySimulator(BaseSimulator):
             })
 
         # ω_peak vertical marker
+        undamped = self._zeta < 1e-12
         if self._omega_peak is not None:
             traces.append({
                 "x": [self._omega_peak, self._omega_peak],
                 "y": [0, y_top],
                 "type": "scatter",
                 "mode": "lines",
-                "name": f"\u03c9_peak = {self._omega_peak:.3f} rad/s",
+                "name": (f"\u03c9_peak = {self._omega_peak:.3f} rad/s"
+                         + ("  (|H| \u2192 \u221e, undamped)" if undamped else "")),
                 "line": {"color": self.RED, "width": 2, "dash": "dashdot"},
                 "hoverinfo": "name",
             })
 
-            # Horizontal peak magnitude marker
-            peak_idx = np.argmin(np.abs(omega - self._omega_peak))
-            peak_val = float(magnitude[peak_idx])
+        # Horizontal peak marker at the exact |H(jω_peak)|. Undamped, the
+        # peak is infinite: the grid sample nearest ω₀ was labelled
+        # "Peak = 750.625" (BUG-252). Grid sampling also under-read the
+        # finite peak.
+        if self._omega_peak is not None and not undamped:
+            Kp = float(self.parameters["K"])
+            Mp = float(self.parameters["M"])
+            Bp = float(self.parameters["B"])
+            wp = self._omega_peak
+            peak_val = Kp / float(np.hypot(Kp - Mp * wp * wp, Bp * wp))
             traces.append({
                 "x": [0, self._omega_peak],
                 "y": [peak_val, peak_val],
@@ -715,7 +724,7 @@ class ResonanceAnatomySimulator(BaseSimulator):
 
         # Format pole string
         if self._damping_type in ("undamped", "underdamped"):
-            s1_r = round(self._pole_s1.real, 3)
+            s1_r = round(self._pole_s1.real, 3) + 0.0   # no "-0.0" (BUG-252)
             s1_i = round(abs(self._pole_s1.imag), 3)
             poles_str = f"s = {s1_r} ± j{s1_i}"
         elif self._damping_type == "critically_damped":

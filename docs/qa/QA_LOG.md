@@ -817,6 +817,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 12 px uppercase --accent on the result card's tangerine wash, 2.88:1, in every property view (same as BUG-225 in the z-domain twin).
 - **Fix:** --accent-deep. Browser: no contrast findings.
 
+### BUG-252 · `resonance_anatomy` · Undamped system labelled with a finite "Peak = 750.625"
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Damping (B) → 0 (K = 25, M = 1).
+- **Expected:** at ζ = 0, |H(jω₀)| is infinite.
+- **Actual:** dotted marker "Peak = 750.625" (the grid sample nearest ω₀) and "Poles: s = -0.0 ± j5.0"; for ζ > 0 the marker also used the nearest grid sample rather than |H(jω_peak)|.
+- **Fix:** undamped → "ω_peak = 5.000 rad/s (|H| → ∞, undamped)" and no finite marker; otherwise the exact K/√((K − Mω²)² + (Bω)²) at ω_peak (2.552 = 1/(2ζ√(1−ζ²)) at ζ = 0.2); −0.0 normalised. Test `backend/tests/test_resonance_anatomy_peak.py` (both cases fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
