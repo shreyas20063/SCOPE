@@ -10,6 +10,8 @@ Educational tool for teaching the Nyquist Stability Criterion:
 """
 
 import numpy as np
+
+from core.freq_margins import analysis_response, dc_gain, margins
 from typing import Any, Dict, List, Optional, Tuple
 from .base_simulator import BaseSimulator
 
@@ -489,36 +491,22 @@ class NyquistStabilitySimulator(BaseSimulator):
             self._N = N_algebraic
 
     def _compute_stability_margins(self) -> None:
-        """Compute gain and phase margins."""
-        mag_db = 20.0 * np.log10(np.clip(np.abs(self._H), 1e-30, None))
-        phase = np.unwrap(np.angle(self._H)) * 180.0 / np.pi
-        omega = self._omega
+        """Gain and phase margins of L(s).
 
-        gain_margin_db = None
-        phase_margin_deg = None
-        gain_crossover_freq = None
-        phase_crossover_freq = None
-
-        # Gain crossover (|H| = 0 dB)
-        gc_indices = np.where(np.diff(np.sign(mag_db)))[0]
-        if len(gc_indices) > 0:
-            idx = gc_indices[0]
-            denom = mag_db[idx + 1] - mag_db[idx]
-            frac = -mag_db[idx] / denom if abs(denom) > 1e-15 else 0
-            gain_crossover_freq = float(omega[idx] * (omega[idx + 1] / omega[idx]) ** frac)
-            phase_at_gc = phase[idx] + frac * (phase[idx + 1] - phase[idx])
-            phase_margin_deg = float(180.0 + phase_at_gc)
-
-        # Phase crossover (phase = -180°)
-        phase_shifted = phase + 180.0
-        pc_indices = np.where(np.diff(np.sign(phase_shifted)))[0]
-        if len(pc_indices) > 0:
-            idx = pc_indices[0]
-            denom = phase_shifted[idx + 1] - phase_shifted[idx]
-            frac = -phase_shifted[idx] / denom if abs(denom) > 1e-15 else 0
-            phase_crossover_freq = float(omega[idx] * (omega[idx + 1] / omega[idx]) ** frac)
-            mag_at_pc = mag_db[idx] + frac * (mag_db[idx + 1] - mag_db[idx])
-            gain_margin_db = float(-mag_at_pc)
+        Read on an analysis grid spanning every pole/zero (not the plot
+        window), with the phase anchored to its low-frequency asymptote and
+        every crossover considered — core/freq_margins.py. The old version
+        unwrapped from np.angle's branch and took the first crossing only, so
+        the time-delay preset at K = 20 showed GM −14.4 dB, PM −307.6° for a
+        loop with GM +3.9 dB, PM 52.4° (BUG-284).
+        """
+        omega, _, mag_db, phase, _ = analysis_response(
+            self._num_coeffs, self._den_coeffs, self._omega)
+        m = margins(omega, mag_db, phase, dc_gain(self._num_coeffs, self._den_coeffs))
+        gain_margin_db = m["gain_margin_db"]
+        phase_margin_deg = m["phase_margin_deg"]
+        gain_crossover_freq = m["gain_crossover_freq"]
+        phase_crossover_freq = m["phase_crossover_freq"]
 
         self._stability_info = {
             "gain_margin_db": round(gain_margin_db, 2) if gain_margin_db is not None else None,

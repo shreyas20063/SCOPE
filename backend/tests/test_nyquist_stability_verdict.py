@@ -39,3 +39,42 @@ def test_every_preset_and_gain_agrees_with_the_roots():
             mx = float(np.max(s._cl_poles.real))
             truth = "Unstable" if mx > 1e-7 else ("Marginally Stable" if mx > -1e-7 else "Stable")
             assert s._stability_criterion["stability_status"] == truth, (p, K)
+
+
+def _ref_margins(num, den):
+    """Independent margins: |L| = 1 and Im L = 0 located by root-finding;
+    PM = wrap(180° + ∠L) needs no unwrapping; GM nearest 0 dB, ω = 0 included."""
+    from scipy.optimize import brentq
+    L = lambda w: np.polyval(num, 1j * w) / np.polyval(den, 1j * w)
+    w = np.logspace(-4, 4, 200001)
+    m = np.abs(L(w)) - 1.0
+    pms = []
+    for i in np.where(np.diff(np.sign(m)))[0]:
+        wg = brentq(lambda x: abs(L(x)) - 1.0, w[i], w[i + 1])
+        pms.append(((180.0 + np.degrees(np.angle(L(wg)))) % 360.0 + 180.0) % 360.0 - 180.0)
+    im = np.imag(L(w))
+    gms = [-20 * np.log10(abs(L(0.0)))] if np.real(L(0.0)) < 0 and np.isfinite(L(0.0)) else []
+    for i in np.where(np.diff(np.sign(im)))[0]:
+        wp = brentq(lambda x: np.imag(L(x)), w[i], w[i + 1])
+        if np.real(L(wp)) < 0:
+            gms.append(-20 * np.log10(abs(L(wp))))
+    pm = min(pms, key=abs) if pms else None
+    gm = min(gms, key=abs) if gms else None
+    return gm, pm
+
+
+def test_margins_match_an_independent_reference():
+    # BUG-284: the time-delay preset at K = 20 read GM −14.4 dB, PM −307.6°
+    # (truth GM +3.9 dB, PM 52.4°); the RHP-pole preset had no GM at all.
+    for params in (dict(preset="time_delay", gain_K=20), dict(preset="time_delay", gain_K=70),
+                   dict(preset="rhp_pole_stable", gain_K=1), dict(preset="unstable_third_order", gain_K=3),
+                   dict(preset="stable_second_order", gain_K=10, zeta=0.1)):
+        s = _sim(**params)
+        gm, pm = _ref_margins(s._num_coeffs, s._den_coeffs)
+        si = s._stability_info
+        assert (si["gain_margin_db"] is None) == (gm is None), params
+        assert (si["phase_margin_deg"] is None) == (pm is None), params
+        if gm is not None:
+            assert abs(si["gain_margin_db"] - gm) < 0.05, params
+        if pm is not None:
+            assert abs(si["phase_margin_deg"] - pm) < 0.1, params

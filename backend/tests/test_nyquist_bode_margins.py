@@ -113,3 +113,15 @@ def test_phase_branch_when_the_window_starts_above_the_corners():
                  custom_den=", ".join(f"{c:.12g}" for c in den), freq_min_exp=0)
     expect = -sum(np.degrees(np.arctan(1.0 / a)) for a in (0.5, 0.2, 0.1, 0.05, 0.02))
     assert abs(s._phase_deg[0] - expect) < 1e-6
+
+
+def test_pm_wrapped_and_dc_phase_crossover():
+    # BUG-284 (shared core/freq_margins): PM in (−180°, 180°] like python-control
+    # and MATLAB; L(0) < 0 puts a phase crossover at ω = 0.
+    _, si = _info(preset="lead_lag", gain_K=5, zero_z=1, pole_p=10)   # 5(s+1)/(s+10)
+    w = si["gain_crossover_freq"]
+    raw = 180.0 + np.degrees(np.arctan(w) - np.arctan(w / 10))
+    assert abs(si["phase_margin_deg"] - (raw - 360.0)) < 0.05            # −129.5°, not 230.5°
+    _, si = _info(preset="custom", gain_K=2, custom_num="1", custom_den="1, -1")   # 2/(s−1)
+    assert si["phase_crossover_freq"] == 0.0
+    assert abs(si["gain_margin_db"] - (-20 * np.log10(2.0))) < 0.01

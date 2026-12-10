@@ -1060,6 +1060,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Marginally Stable" for both — the verdict used |L(jω) + 1| < 0.02 instead of the closed-loop poles the sim already computes.
 - **Fix:** "passes through (−1, 0)" is now exactly "closed-loop pole on the jω axis" (relative tolerance 1e-7); marginal requires that and Z = 0. Test `backend/tests/test_nyquist_stability_verdict.py` (every preset × 8 gains against the roots; fails on the old code).
 
+### BUG-284 · `nyquist_stability` (+ `nyquist_bode_comparison`) · Gain/phase margins wrong for delay, RHP-pole and Type-2 loops
+
+- **Severity:** wrong maths
+- **Steps:** Time Delay preset, Gain K 20 (T 0.5); RHP Pole preset, K 1.
+- **Expected:** GM +3.93 dB, PM 52.4° (stable loop); RHP pole: GM −3.52 dB (the curve starts on the negative real axis at L(0) = −1.5).
+- **Actual:** GM −14.41 dB, PM −307.6°; RHP pole: no GM. The sim had its own copy of the margin code fixed in BUG-273/274/278 (phase on np.angle's branch, first crossover only, plot-window grid), and PM was the raw 180° + φ.
+- **Fix:** one shared `backend/core/freq_margins.py` used by both Nyquist sims: analysis grid spanning every pole/zero, phase anchored to its low-frequency asymptote, all crossovers (nearest instability), PM wrapped into (−180°, 180°] and an ω = 0 phase crossover when L(0) < 0 (python-control / MATLAB conventions). In nyquist_bode_comparison this changes only the lead loop (PM 230.5° → −129.5°) and loops with L(0) < 0 (2/(s−1): GM −6.02 dB at ω = 0); its PM bracket is now drawn from the level the curve actually sits near. Both sims match python-control `margin` on every preset × 15 gains (one ±180° tie). Tests: `test_nyquist_stability_verdict.py` (independent root-finding reference; fails on the old code), `test_nyquist_bode_margins.py`.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
