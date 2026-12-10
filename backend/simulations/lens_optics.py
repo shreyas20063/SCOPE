@@ -1,7 +1,8 @@
 """Lens Optics Simulator — PSF modeling of diffraction-limited imaging and atmospheric seeing."""
 
 import numpy as np
-from scipy.special import j1
+from scipy.optimize import brentq
+from scipy.special import j0, j1
 from scipy.signal import fftconvolve
 from typing import Any, Dict, List, Optional
 from .base_simulator import BaseSimulator
@@ -125,10 +126,14 @@ class LensOpticsSimulator(BaseSimulator):
         )
 
         self._psf_metrics = self._calculate_psf_metrics(self._psf, pixel_size_m)
+        seeing_eff = seeing_arcsec if enable_atmosphere and seeing_arcsec > 0 else 0.0
         self._psf_metrics['strehl_ratio'] = (
-            self._strehl_ratio(diameter_m, focal_length_m, wavelength_m, seeing_arcsec)
-            if enable_atmosphere and seeing_arcsec > 0 else 1.0
+            self._strehl_ratio(diameter_m, focal_length_m, wavelength_m, seeing_eff)
+            if seeing_eff > 0 else 1.0
         )
+        optical = self._optical_size_metrics(diameter_m, focal_length_m, wavelength_m, seeing_eff)
+        self._psf_metrics.update(optical)
+        self._psf_metrics['fwhm_pixels'] = optical['fwhm_um'] / self.parameters["pixel_size"]
         self._quality_metrics = self._calculate_quality_metrics(
             self._original_image, self._blurred_image
         )
@@ -176,25 +181,71 @@ class LensOpticsSimulator(BaseSimulator):
         return airy.astype(np.float32), extent, airy_radius
 
     @staticmethod
-    def _strehl_ratio(diameter: float, focal_length: float, wavelength: float,
+    def _radial_otf(diameter: float, focal_length: float, wavelength: float,
+                    seeing_arcsec: float, n_nodes: int = 400):
+        """Radial OTF T(rho) on Gauss-Legendre nodes over [0, D/(lambda f)].
+
+        T = circular-aperture (diffraction) OTF x Gaussian seeing OTF
+        exp(-2 pi^2 sigma^2 rho^2); seeing_arcsec = 0 gives the perfect lens.
+        Returns (rho, weights, T, T_diffraction) in cycles / m.
+        """
+        fc = diameter / (wavelength * focal_length)
+        nodes, weights = np.polynomial.legendre.leggauss(n_nodes)
+        rho = 0.5 * fc * (nodes + 1)
+        w = 0.5 * fc * weights
+        v = rho / fc
+        t_diff = (2 / np.pi) * (np.arccos(v) - v * np.sqrt(1 - v * v))
+        fwhm = seeing_arcsec * (np.pi / 180) / 3600 * focal_length
+        sigma = fwhm / (2 * np.sqrt(2 * np.log(2)))
+        return rho, w, t_diff * np.exp(-2 * np.pi**2 * sigma**2 * rho**2), t_diff
+
+    @classmethod
+    def _strehl_ratio(cls, diameter: float, focal_length: float, wavelength: float,
                       seeing_arcsec: float) -> float:
         """Long-exposure Strehl ratio of diffraction x Gaussian seeing (BUG-185).
 
-        S = int MTF_d(rho) G(rho) rho drho / int MTF_d(rho) rho drho, with the
-        circular-aperture OTF MTF_d (cutoff D / (lambda f)) and the seeing OTF
-        G = exp(-2 pi^2 sigma^2 rho^2). It is a property of the optics, so it
-        is computed exactly rather than from the pixel-sampled PSF, whose peak
-        loses sub-pixel seeing blur.
+        S = int T(rho) rho drho / int T_d(rho) rho drho. A property of the
+        optics, so it is computed exactly rather than from the pixel-sampled
+        PSF, whose peak loses sub-pixel seeing blur.
         """
-        fc = diameter / (wavelength * focal_length)              # cycles / m
-        fwhm = seeing_arcsec * (np.pi / 180) / 3600 * focal_length
-        sigma = fwhm / (2 * np.sqrt(2 * np.log(2)))              # m
-        nodes, weights = np.polynomial.legendre.leggauss(200)
-        rho = 0.5 * fc * (nodes + 1)
-        v = rho / fc
-        mtf_d = (2 / np.pi) * (np.arccos(v) - v * np.sqrt(1 - v * v))
-        g = np.exp(-2 * np.pi**2 * sigma**2 * rho**2)
-        return float(np.sum(weights * mtf_d * g * rho) / np.sum(weights * mtf_d * rho))
+        rho, w, t, t_diff = cls._radial_otf(diameter, focal_length, wavelength, seeing_arcsec)
+        return float(np.sum(w * t * rho) / np.sum(w * t_diff * rho))
+
+    @classmethod
+    def _optical_size_metrics(cls, diameter: float, focal_length: float,
+                              wavelength: float, seeing_arcsec: float) -> Dict:
+        """Exact FWHM and 50 / 80 % encircled-energy radii, in um (BUG-187).
+
+        From the radial OTF T: PSF p(r) ~ int T J0(2 pi rho r) rho drho and
+        encircled energy E(R) = 2 pi R int T J1(2 pi rho R) drho. Counting
+        whole pixels above half maximum / inside whole radii quantised these
+        to the pixel pitch (FWHM 3 um from 400 to 700 nm, larger than the
+        Airy radius at 400 nm); like the Strehl ratio they belong to the
+        optics, not the sensor.
+        """
+        rho, w, t, _ = cls._radial_otf(diameter, focal_length, wavelength, seeing_arcsec)
+        p0 = np.sum(w * t * rho)
+
+        def profile(r):
+            return np.sum(w * t * j0(2 * np.pi * rho * r) * rho) / p0
+
+        def energy(r):
+            return 2 * np.pi * r * np.sum(w * t * j1(2 * np.pi * rho * r))
+
+        lam_n = wavelength * focal_length / diameter
+        seeing_fwhm = seeing_arcsec * (np.pi / 180) / 3600 * focal_length
+        r_hi = 2.0 * lam_n + 2.0 * seeing_fwhm
+        half = brentq(lambda r: profile(r) - 0.5, 0.0, 1.22 * lam_n + seeing_fwhm)
+        ee50 = brentq(lambda r: energy(r) - 0.5, 1e-12, r_hi)
+        ee80 = brentq(lambda r: energy(r) - 0.8, 1e-12, r_hi)
+        radii = np.linspace(0.0, 2.5 * ee80, 120)
+        return {
+            'fwhm_um': float(2 * half * 1e6),
+            'ee50_radius_um': float(ee50 * 1e6),
+            'ee80_radius_um': float(ee80 * 1e6),
+            'ee_curve_um': (radii * 1e6).tolist(),
+            'ee_curve': [float(energy(r)) for r in radii],
+        }
 
     def _gaussian_psf(self, sigma_um: float, pixel_size: float, grid_size: int):
         """Generate Gaussian PSF (atmospheric seeing limited)."""
@@ -369,56 +420,15 @@ class LensOpticsSimulator(BaseSimulator):
         return np.clip(blurred, 0, 1).astype(np.float32)
 
     def _calculate_psf_metrics(self, psf: np.ndarray, pixel_size_m: float) -> Dict:
-        """Calculate PSF quality metrics."""
+        """Metrics of the pixel-sampled PSF (peak, cross-sections).
+
+        Size metrics (FWHM, encircled energy) and the Strehl ratio come from
+        the optics in _compute (BUG-185, BUG-187).
+        """
         metrics = {}
-
-        center_y, center_x = np.unravel_index(np.argmax(psf), psf.shape)
-
+        # Peak relative to the perfect lens on the same grid (both PSFs carry
+        # the diffraction-limited energy): the sampled counterpart of Strehl.
         metrics['peak_intensity'] = float(np.max(psf))
-
-        half_max = metrics['peak_intensity'] / 2
-        h_profile = psf[center_y, :]
-        v_profile = psf[:, center_x]
-
-        h_indices = np.where(h_profile >= half_max)[0]
-        v_indices = np.where(v_profile >= half_max)[0]
-
-        h_fwhm = len(h_indices) if len(h_indices) > 0 else 1
-        v_fwhm = len(v_indices) if len(v_indices) > 0 else 1
-
-        fwhm_pixels = (h_fwhm + v_fwhm) / 2
-        metrics['fwhm_pixels'] = float(fwhm_pixels)
-        metrics['fwhm_um'] = float(fwhm_pixels * pixel_size_m * 1e6)
-
-        total_energy = np.sum(psf)
-        y, x = np.ogrid[:psf.shape[0], :psf.shape[1]]
-        distances = np.sqrt((x - center_x)**2 + (y - center_y)**2)
-
-        max_radius = min(center_x, center_y, psf.shape[1] - center_x, psf.shape[0] - center_y)
-        max_radius = max(1, int(max_radius))
-        radii = np.arange(1, max_radius + 1)
-
-        encircled_energies = []
-        for r in radii:
-            mask = distances <= r
-            energy = np.sum(psf[mask])
-            encircled_energies.append(energy / total_energy)
-
-        encircled_energies = np.array(encircled_energies)
-
-        ee50_idx = np.argmax(encircled_energies >= 0.5) if np.any(encircled_energies >= 0.5) else len(radii) - 1
-        ee80_idx = np.argmax(encircled_energies >= 0.8) if np.any(encircled_energies >= 0.8) else len(radii) - 1
-
-        metrics['ee50_radius_pixels'] = float(radii[ee50_idx]) if ee50_idx < len(radii) else float(max_radius)
-        metrics['ee50_radius_um'] = float(metrics['ee50_radius_pixels'] * pixel_size_m * 1e6)
-        metrics['ee80_radius_pixels'] = float(radii[ee80_idx]) if ee80_idx < len(radii) else float(max_radius)
-        metrics['ee80_radius_um'] = float(metrics['ee80_radius_pixels'] * pixel_size_m * 1e6)
-
-        # Placeholder; _compute replaces it with the exact OTF-based value.
-        metrics['strehl_ratio'] = float(metrics['peak_intensity'])
-
-        metrics['ee_radii'] = radii.tolist()[:50]
-        metrics['ee_values'] = encircled_energies.tolist()[:50]
 
         center = psf.shape[0] // 2
         metrics['cross_section_h'] = psf[center, :].tolist()
@@ -672,11 +682,9 @@ class LensOpticsSimulator(BaseSimulator):
 
     def _create_encircled_energy_plot(self) -> Dict[str, Any]:
         """Create encircled energy plot."""
-        ee_radii = self._psf_metrics.get('ee_radii', [])
-        ee_values = self._psf_metrics.get('ee_values', [])
-        pixel_size_um = self.parameters["pixel_size"]
-
-        radii_um = [r * pixel_size_um for r in ee_radii]
+        # Exact encircled-energy curve of the optics (BUG-187).
+        radii_um = self._psf_metrics.get('ee_curve_um', [])
+        ee_values = self._psf_metrics.get('ee_curve', [])
 
         return {
             "id": "encircled_energy",

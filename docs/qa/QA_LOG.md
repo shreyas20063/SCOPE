@@ -298,6 +298,16 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** mirror the scene at the border (reflect padding of half the PSF), convolve, crop; both image heatmaps on one fixed 0–1 grey scale. Edge pixel 0.302 = interior (`screens/BUG-186-after.png`). Tests: `backend/tests/test_lens_boundary.py` (uniform scene stays uniform to 1e-3 at three settings; border value; shared scale; all 5 fail on the old code).
 - **Benchmarks:** none use lens_optics.
 
+### BUG-187 · `lens_optics` · FWHM and encircled-energy radii quantised to whole pixels (FWHM > Airy radius at 400 nm)
+
+- **Severity:** wrong maths
+- **Steps:** Quality Metrics / PSF Analysis tab → move *Wavelength* 400 → 700 nm; or *Pixel Size* 1 → 10 µm.
+- **Expected:** FWHM = 1.029 λN (2.06 / 2.83 / 3.60 µm at 400 / 550 / 700 nm, f/5); EE50 / EE80 from 1 − J₀² − J₁² (1.47 / 2.47 µm at 550 nm); FWHM < Airy radius always (ratio 0.84); none of these depend on the sensor.
+- **Actual:** FWHM = count of pixels ≥ half max → "3 um" at every wavelength, so at 400 nm the card showed FWHM 3 µm beside Airy radius 2.44 µm (impossible). EE radii = first whole radius past the fraction (EE50 2 µm vs 1.47). At 10 µm pixels FWHM read 10 µm, EE80 10 µm.
+- **Fix:** exact optical values from the radial OTF (circular-aperture OTF × seeing OTF): PSF p(r) ∝ ∫T J₀(2πρr) ρdρ for the half-maximum radius, encircled energy E(R) = 2πR ∫T J₁(2πρR) dρ for EE50 / EE80 and the plotted EE curve (Brent root-finding, 400-node Gauss–Legendre). Pixel size now only affects the sampled images, PSF heatmap, cross-section and MTF. Tests: `backend/tests/test_lens_psf_size.py` — closed-form Airy roots at 5 lens settings (≤ 0.2 %), independence from pixel size, FWHM < Airy radius at 400 nm, and with seeing a brute-force 1025² well-sampled simulation (FWHM 1 %, EE 5 %); 11 / 11 fail on the old code.
+- **Noted while testing:** the brute-force oracle first disagreed because `fftconvolve(mode='same')` with an even kernel shifts the result one sample, which the simulator itself does: see BUG-188.
+- **Benchmarks:** none use lens_optics.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
