@@ -14,6 +14,10 @@ import numpy as np
 from .base_simulator import BaseSimulator
 
 
+_SUBSCRIPT = str.maketrans("0123456789", "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089")
+_SUPERSCRIPT = str.maketrans("0123456789", "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+
+
 class CTImpulseResponseSimulator(BaseSimulator):
     """Simulator for CT impulse response Taylor series buildup."""
 
@@ -345,12 +349,15 @@ class CTImpulseResponseSimulator(BaseSimulator):
             y_k = terms[k].tolist()
             color = self.TERM_COLORS[k % len(self.TERM_COLORS)]
 
+            # Real index digits: every k >= 2 used to print a literal
+            # subscript-k, "Tₖ = (pt)^2/2!" (BUG-218).
+            sub = str(k).translate(_SUBSCRIPT)
             if k == 0:
                 name = "T\u2080 = 1"
             elif k == 1:
                 name = "T\u2081 = pt"
             else:
-                name = f"T\u2096 = (pt)^{k}/{k}!"
+                name = f"T{sub} = (pt){str(k).translate(_SUPERSCRIPT)}/{k}!"
 
             traces.append(
                 {

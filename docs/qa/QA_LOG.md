@@ -555,6 +555,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "10 / 5 terms"; the plot kept S₁…S₁₀ and Remove Term counted down from 10.
 - **Fix:** Max Terms clamps the built count. Test `backend/tests/test_ct_impulse_response_controls.py` (fails on the old code).
 
+### BUG-218 · `ct_impulse_response` · Individual-term legend printed "Tₖ" for every k ≥ 2
+
+- **Severity:** visual (wrong labels)
+- **Steps:** Add Term ×4 → Show Individual Terms.
+- **Actual:** legend "T₀ = 1, T₁ = pt, Tₖ = (pt)^2/2!, Tₖ = (pt)^3/3!" — a literal subscript k.
+- **Fix:** real index digits and exponents: T₂ = (pt)²/2!, T₁₁ = (pt)¹¹/11!. Test in `backend/tests/test_ct_impulse_response_controls.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
