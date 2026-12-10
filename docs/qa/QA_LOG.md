@@ -370,6 +370,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** exact ω_B in `system_info.bandwidth_3db`, shown on the card with "ω₀/Q = … (resonance width)" as subtext; Bode marker at (ω_B, −3.01 dB); the peak line renamed "Peak − 3 dB". `system_info.bandwidth` keeps ω₀/Q, so the CS01 / CS01b benchmark metric (also ω₀/Q in MATLAB) is unchanged. Tests: `backend/tests/test_second_order_bandwidth.py` (root-finding oracle on |H(jω)| at 7 settings; marker lies on the curve; 8 / 8 fail on the old code).
 - **Benchmarks:** 25/25, 99/99 vs MATLAB, 0 of 12,568 values changed.
 
+### BUG-195 · `second_order_system` · Critically damped double pole placed at −ω₀/2; resonance threshold 0.707 instead of 1/√2
+
+- **Severity:** wrong maths (latent: not reachable from the integer Q slider)
+- **Steps:** Q = 0.5 exactly (Q_slider ≈ 34.95, e.g. via a shared URL / API); Q between 0.707 and 1/√2.
+- **Expected:** at Q = 0.5, s² + 2ω₀s + ω₀² = (s + ω₀)²: double pole at −ω₀; no resonance for Q ≤ 1/√2.
+- **Actual:** double pole at −ω₀/2 (half the true distance); with the rounded 0.707, Q ∈ (0.707, 0.70711) took √(negative) for ω_r.
+- **Fix:** −ω₀ and the exact 1/√2 threshold. Tests: `backend/tests/test_second_order_poles.py` (every branch against `np.roots` of the denominator, 9 settings; 4 fail on the old code, the 5 already-correct branches pass on both).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

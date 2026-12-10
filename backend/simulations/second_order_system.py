@@ -171,8 +171,9 @@ class SecondOrderSystemSimulator(BaseSimulator):
             ])
             self._damping_type = "Underdamped (Complex Conjugate Poles)"
         elif np.isclose(Q, 0.5):
-            # Critically damped - repeated real poles
-            repeated_pole = -omega_0 / 2.0
+            # Critically damped (zeta = 1): s^2 + 2 w0 s + w0^2 = (s + w0)^2,
+            # a double pole at -w0 (BUG-195; was -w0 / 2)
+            repeated_pole = -omega_0
             self._poles = np.array([repeated_pole, repeated_pole])
             self._damping_type = "Critically Damped (Repeated Real Poles)"
         else:
@@ -183,10 +184,11 @@ class SecondOrderSystemSimulator(BaseSimulator):
             self._poles = np.array([s1, s2])
             self._damping_type = "Overdamped (Real Distinct Poles)"
 
-        # Resonant frequency and peak (only exist for Q > 0.707)
+        # Resonant frequency and peak (only exist for Q > 1/sqrt(2); with the
+        # rounded 0.707 a Q just below 1/sqrt(2) gave sqrt of a negative)
         self._resonant_freq = None
         self._peak_db = None
-        if Q > 0.707:
+        if Q > 1.0 / np.sqrt(2.0):
             self._resonant_freq = omega_0 * np.sqrt(1.0 - 1.0 / (2.0 * Q**2))
             self._peak_db = 20 * np.log10(Q / np.sqrt(1.0 - 1.0 / (2.0 * Q)**2))
 
