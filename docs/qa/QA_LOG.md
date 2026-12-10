@@ -702,6 +702,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the badge directly above read "Residues R1=-3.3333, R2=3.3333".
 - **Fix:** the badge shows "hidden until answers are checked" while a quiz is unanswered. Browser: hidden when active and after New Quiz; shown after Check Answers (both rows marked correct) and in Solve mode.
 
+### BUG-237 · `inverse_z_transform` · Dark-theme pastels on badges, pair tags and ROC toggles (1.45–2.4:1)
+
+- **Severity:** visual
+- **Steps:** any preset; Show All; ROC Specification → Custom.
+- **Actual:** pole-type/stability pills, Causal/Anti-causal pair tags (1.45:1) and the per-pole ROC toggle buttons (2.36 / 1.79:1) kept the old dark-theme pastels (#5c9c72, #7fa3c9, #cf9e3a, …).
+- **Fix:** paper text palette (forest, navy, plum, deep ochre, deep tangerine, brick) on light washes. Browser: no contrast findings in causal, anti-causal, custom ROC and quiz views.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

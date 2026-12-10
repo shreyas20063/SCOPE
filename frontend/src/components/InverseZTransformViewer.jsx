@@ -81,17 +81,18 @@ function SystemInfoBadge({ systemInfo, hideResidues }) {
       </div>
       <div className="izt-badge-row">
         <span className="izt-badge-label">Type</span>
+        {/* Paper text palette; the dark-theme pastels were < 3:1 (BUG-237) */}
         <span className="izt-badge-pill" style={{
-          background: poleType === 'Complex Conjugate' ? 'rgba(90, 58, 138,0.2)' :
-            poleType === 'Repeated' ? 'rgba(181, 129, 15,0.2)' : 'rgba(220, 106, 42,0.2)',
-          color: poleType === 'Complex Conjugate' ? '#9278bd' :
-            poleType === 'Repeated' ? '#cf9e3a' : '#dc6a2a',
+          background: poleType === 'Complex Conjugate' ? 'rgba(109, 74, 156,0.12)' :
+            poleType === 'Repeated' ? 'rgba(160, 111, 12,0.12)' : 'rgba(185, 86, 30,0.12)',
+          color: poleType === 'Complex Conjugate' ? '#6d4a9c' :
+            poleType === 'Repeated' ? '#a06f0c' : '#b9561e',
         }}>
           {poleType}
         </span>
         <span className="izt-badge-pill" style={{
-          background: is_stable ? 'rgba(47, 122, 75,0.2)' : 'rgba(184, 55, 47,0.2)',
-          color: is_stable ? '#5c9c72' : '#d26a62',
+          background: is_stable ? 'rgba(47, 122, 75,0.12)' : 'rgba(184, 55, 47,0.12)',
+          color: is_stable ? '#2f7a4b' : '#b8372f',
         }}>
           {is_stable ? 'STABLE' : 'UNSTABLE'}
         </span>
@@ -865,12 +866,12 @@ export default function InverseZTransformViewer({
           flex-shrink: 0;
         }
         .causal .izt-pair-badge {
-          background: rgba(47, 122, 75, 0.2);
-          color: #5c9c72;
+          background: rgba(47, 122, 75, 0.12);
+          color: #2f7a4b;
         }
         .anticausal .izt-pair-badge {
-          background: rgba(29, 63, 110, 0.2);
-          color: #7fa3c9;
+          background: rgba(29, 63, 110, 0.1);
+          color: #1d3f6e;
         }
         .izt-pair-eq {
           color: var(--text-secondary, #6a7080);
@@ -964,14 +965,14 @@ export default function InverseZTransformViewer({
           transition: all var(--transition-fast, 150ms);
         }
         .izt-roc-btn.active {
-          background: rgba(47, 122, 75, 0.15);
-          color: #5c9c72;
-          border-color: rgba(47, 122, 75, 0.3);
+          background: rgba(47, 122, 75, 0.12);
+          color: #2f7a4b;
+          border-color: rgba(47, 122, 75, 0.45);
         }
         .izt-roc-btn.active.anticausal {
-          background: rgba(29, 63, 110, 0.15);
-          color: #7fa3c9;
-          border-color: rgba(29, 63, 110, 0.3);
+          background: rgba(29, 63, 110, 0.1);
+          color: #1d3f6e;
+          border-color: rgba(29, 63, 110, 0.45);
         }
 
         /* ── Quiz Panel ── */
