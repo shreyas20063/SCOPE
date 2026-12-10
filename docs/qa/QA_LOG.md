@@ -913,6 +913,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** A = diag(−0.99999999, −1.00000001), B = [1.06e8, −1.06e8], C ≈ [0.707, 0.707]; scipy.signal.bode of that realisation was wrong at every frequency (worst −18.3 dB vs −10.9 dB at ω = 1.59). The existing Schur fallback only triggered if inv(T) raised.
 - **Fix:** an eigenvector matrix with cond > 1e8 is treated as defective → real Schur (Jordan-like) form; the derivation explains why. Test `backend/tests/test_state_space_modal_defective.py` (defective case fails on the old code; a diagonalisable system keeps its diagonal form). 310 state-space/MIMO tests pass; benchmarks 25/25, 0 of 12,568 differ.
 
+### BUG-265 · `state_space_analyzer` · MIMO step-response grid and singular-value plot never shown
+
+- **Severity:** functional
+- **Steps:** System Type → MIMO TF (Coupled Mass-Spring-Damper 2×2) → Time Response / Bode tabs.
+- **Expected:** the 2×2 step-response grid and the σ₁/σ₂ singular-value plot the backend computes.
+- **Actual:** Time Response tab empty (0 plots); Bode tab had nothing. The viewer's PLOT_TAB_MAP had no entries for `mimo_step_grid` and `sv_plot`, so they were dropped.
+- **Fix:** mimo_step_grid → Time Response, sv_plot → Bode. Browser: step grid y₁←u₁ … y₂←u₂ with values at t = 10 s equal to scipy.signal.step (0.489, 0.269, 0.245, 0.538); σ₁/σ₂ on the Bode tab.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

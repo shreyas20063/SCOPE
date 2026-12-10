@@ -63,6 +63,9 @@ const PLOT_TAB_MAP = {
   phase_portrait:   'pole_zero',
   bode_magnitude:   'bode',
   bode_phase:       'bode',
+  // MIMO plots were unmapped and never rendered (BUG-265)
+  mimo_step_grid:   'time',
+  sv_plot:          'bode',   // singular values: the MIMO counterpart of |H(jω)|
 };
 
 // ---------------------------------------------------------------------------
