@@ -188,6 +188,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** `reset()` restores defaults; the playback button is now a separate `rewind` action (label *Rewind*) that keeps the signals and returns to t₀ = 0. Tests: `backend/tests/test_convolution_reset.py`.
 - **Re-verified:** Rewind keeps Sinc + Rect and sets t₀ = 0 (y(0) = 1.1790); Reset to Defaults → Rect + Triangle, y(0) = 0.7505.
 
+### BUG-175 · `dc_motor` · Step-response window fixed at 5 s: slow loops never seen settling
+
+- **Severity:** broken control
+- **Steps:** First-Order, α = 0.5, β = 0.2, γ = 0.5 (closed-loop pole −0.05, τ = 20 s); or Second-Order α = 0.1, β = 1, γ = 0.1, p = 30 (poles −0.01, −29.99).
+- **Expected:** the step response rises to its steady state 1/β.
+- **Actual:** `SIMULATION_TIME = 5.0` ("fixed as in PyQt5"), so the plot showed 22 % (first case) or 5 % (second) of the rise; at the slowest corner (τ = 10⁴ s) a flat line under a steady-state marker the curve never approached.
+- **Screenshot:** `screens/dc_motor-BUG-175-before.png`, `…-after.png`
+- **Fix:** window = max(5 s, 6/σ_min), σ_min the slowest closed-loop pole's |Re| (all poles are in the open LHP for positive α, β, γ, p); defaults keep exactly 5 s. Tests: `backend/tests/test_dc_motor_step_window.py` (closed form for first order; within 1 % of 1/β at the window end; fail on the old code).
+- **Benchmarks:** no benchmark reads dc_motor; full run unchanged.
+- **Re-verified:** pole −0.05 → window 120 s, y(120) = 4.988 of 5.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

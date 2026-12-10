@@ -29,7 +29,10 @@ class DCMotorSimulator(BaseSimulator):
     """
 
     # Configuration
-    SIMULATION_TIME = 5.0  # seconds (fixed as in PyQt5)
+    # Shortest step-response window. The window grows to 6 time constants of
+    # the slowest closed-loop pole so slow loops are seen settling (BUG-175).
+    SIMULATION_TIME = 5.0  # seconds
+    SETTLING_TIME_CONSTANTS = 6.0
     NUM_SAMPLES = 2000  # Same as PyQt5
 
     # Colors - Professional, visually distinct palette
@@ -115,6 +118,7 @@ class DCMotorSimulator(BaseSimulator):
     def __init__(self, simulation_id: str):
         super().__init__(simulation_id)
         self._time = None
+        self._t_end = self.SIMULATION_TIME
         self._step_response = None
         self._poles = None
         self._zeros = None
@@ -170,7 +174,13 @@ class DCMotorSimulator(BaseSimulator):
                 alpha, beta, gamma, p
             )
 
-        self._time = np.linspace(0, self.SIMULATION_TIME, self.NUM_SAMPLES)
+        # All closed-loop poles are in the open LHP for positive alpha, beta,
+        # gamma, p; the slowest one sets how long the response takes to settle.
+        sigma_min = float(np.min(np.abs(np.real(self._poles)))) if len(self._poles) else 0.0
+        self._t_end = self.SIMULATION_TIME
+        if sigma_min > 0:
+            self._t_end = max(self.SIMULATION_TIME, self.SETTLING_TIME_CONSTANTS / sigma_min)
+        self._time = np.linspace(0, self._t_end, self.NUM_SAMPLES)
         t_step, y_step = signal.step(self._transfer_function, T=self._time)
         self._step_response = y_step
 
@@ -532,7 +542,7 @@ class DCMotorSimulator(BaseSimulator):
         # Final value line (steady-state)
         if beta > 0:
             traces.append({
-                "x": [0, self.SIMULATION_TIME],
+                "x": [0, self._t_end],
                 "y": [final_value, final_value],
                 "type": "scatter",
                 "mode": "lines",
@@ -577,7 +587,7 @@ class DCMotorSimulator(BaseSimulator):
             "layout": {
                 "xaxis": {
                     "title": "Time (seconds)",
-                    "range": [0, self.SIMULATION_TIME],
+                    "range": [0, self._t_end],
                     "showgrid": True,
                     "gridcolor": "rgba(148, 163, 184, 0.2)",
                     "zeroline": True,
