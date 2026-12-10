@@ -121,7 +121,7 @@
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--primary-color);
+  color: var(--accent-deep);  /* --primary-color was 2.7:1 at 12px (BUG-257) */
   white-space: nowrap;
 }
 

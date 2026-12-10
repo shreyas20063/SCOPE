@@ -856,6 +856,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** page scrollWidth 367: `.vfr-tf-input-area { min-width: 280px }` plus banner padding, and the <input>'s intrinsic ~20ch width setting the row's min-content; the Apply button sat at x = 367.
 - **Fix:** ≤768px: input area and row min-width 0, input width 0 + flex 1, smaller banner padding. Browser: scrollWidth = viewport at 320/375/768; input 133/188/581 px, Apply inside the banner.
 
+### BUG-257 · `vector_freq_response` · Preset badge 2.7:1
+
+- **Severity:** visual
+- **Actual:** 12px tangerine (--primary-color) on its tangerine wash, 2.71:1 ("Complex System").
+- **Fix:** --accent-deep. Browser: no contrast findings for single pole, complex and custom.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
