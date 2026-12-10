@@ -53,3 +53,10 @@ def test_margins_match_reference_for_type2_and_unstable_plants():
             assert abs(perf["gain_margin_db"] - gm) < 0.1, c
         if pm is not None:
             assert abs(perf["phase_margin_deg"] - pm) < 0.2, c
+
+
+def test_gain_strings_have_no_negative_zero():
+    # BUG-290: pole placement on the 2nd-order plant read "K = [-0, -19]".
+    s = ControllerTuningLabSimulator("controller_tuning_lab")
+    s.initialize(dict(plant_preset="second_order", controller_type="pole_placement"))
+    assert s.get_state()["metadata"]["state_feedback_K_str"] == "K = [0, -19]"

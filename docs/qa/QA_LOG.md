@@ -1109,6 +1109,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** PM 341.0° and PM 432.6° with no GM — `scipy.signal.bode` unwraps from np.angle's branch at the first sample, and the margin code took the first crossing of −180° only. 10 of 42 plant × controller loops disagreed with python-control.
 - **Fix:** the Bode phase is anchored to its low-frequency asymptote (zero shift for Type 0/1 loops, so plots and published values elsewhere are untouched) and the margins use the shared rules in `core/freq_margins.py` (all crossovers, PM wrapped, ω = 0 crossing), keeping the existing grid and linear ω interpolation. 0 of 42 disagree now. Test `backend/tests/test_controller_tuning_margins.py` (independent root-finding reference; fails on the old code); test_controller_tuning.py passes (161 with the Nyquist tests). Benchmarks CD01/CD02/CS07/AT01 bit-identical.
 
+### BUG-290 · `controller_tuning_lab` · "K = [-0, -19]"
+
+- **Severity:** visual
+- **Steps:** Plant 2nd Order (or DC Motor), Controller Pole Placement.
+- **Actual:** "K = [-0, -19]" / "K = [-0, 6]" — a −0.0 from the solver printed with its sign.
+- **Fix:** gains and Kalman L formatted through one helper that maps signed zeros and 1e-12-relative noise to 0. Test added to `backend/tests/test_controller_tuning_margins.py` (fails on the old code). The gain values themselves (state_feedback_K, benchmarked in CS07/CS08) are untouched.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -1145,6 +1152,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 15. routh_hurwitz: the ε method miscounts RHP poles when a zero first-column pivot coexists with jω roots (e.g. 1, 0, 7, −2, −21, −20, −27, −18: array says 3 RHP, true 1 RHP + 4 on jω; 38 of 4,000 random integer cases). Inherent to the textbook method; options: a note when the array's count disagrees with the plotted roots, or a different special-case method. Not changed.
 
 16. nyquist_stability / nyquist_bode_comparison: GM/PM follow the python-control convention (crossing nearest 0 dB / 0°). For a closed-loop-UNSTABLE loop with several −180° crossings this can mislead: Time Delay K 20 (Z = 2) shows GM +3.93 dB, PM 52.4° beside 'Unstable'; the gain change that would stabilise it is −14.4 dB (3.67 rad/s crossing). Options: hide/grey margins when the loop is unstable; or list every crossing; or report the stabilising boundary. Margins for stable loops are unaffected.
+
+17. controller_tuning_lab: state-feedback K₁–K₄, desired Pole 1–3 and Q₁/Q₂ sliders are shown regardless of plant order (1 for first-order/integrator/unstable, 2 for 2nd-order/double integrator/DC motor, 4 for FOPDT with Padé). Low-order plants get inert sliders; the order-4 FOPDT gets no Pole 4 / Q₃ / Q₄ controls (hidden defaults −7 and 1 are used). visible_when cannot express plant order — needs a catalog/frontend mechanism (e.g. visible_when on metadata.plant_order) or per-preset lists.
 
 ## Benchmarks
 

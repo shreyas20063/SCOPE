@@ -7,6 +7,15 @@ import numpy as np
 from scipy import signal, optimize
 
 from core.freq_margins import dc_gain, low_freq_phase, margins
+
+
+def _fmt_vec(v) -> str:
+    """Gains for display: 4 significant figures, no "-0" or 1e-16 noise from
+    the solvers (pole placement on the 2nd-order plant read "K = [-0, -19]",
+    BUG-290)."""
+    v = np.asarray(v, dtype=float).ravel()
+    scale = float(np.max(np.abs(v))) if v.size else 0.0
+    return ", ".join(f"{(0.0 if abs(k) <= 1e-12 * max(scale, 1.0) else k) + 0.0:.4g}" for k in v)
 from math import factorial
 
 # NumPy 2.0 compat
@@ -1322,7 +1331,7 @@ class ControllerTuningLabSimulator(PIDTuningMixin, ModernControlMixin, BaseSimul
                     if self._state_feedback_K is not None else None
                 ),
                 "state_feedback_K_str": (
-                    f"K = [{', '.join(f'{k:.4g}' for k in self._state_feedback_K)}]"
+                    f"K = [{_fmt_vec(self._state_feedback_K)}]"
                     if self._state_feedback_K is not None else None
                 ),
                 "kalman_L": (
@@ -1330,7 +1339,7 @@ class ControllerTuningLabSimulator(PIDTuningMixin, ModernControlMixin, BaseSimul
                     if self._kalman_L is not None else None
                 ),
                 "kalman_L_str": (
-                    f"L = [{', '.join(f'{l:.4g}' for l in self._kalman_L)}]"
+                    f"L = [{_fmt_vec(np.ravel(self._kalman_L))}]"
                     if self._kalman_L is not None else None
                 ),
                 "ss_matrices": (
