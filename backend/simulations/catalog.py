@@ -3661,11 +3661,12 @@ SIMULATION_CATALOG = [
                 {"value": "van_der_pol", "label": "Van der Pol + Input"},
                 {"value": "custom", "label": "Custom ODE"},
             ], "default": "inverted_pendulum", "group": "Plant"},
+            # Only the pendulum has more than one equilibrium; the other presets
+            # have one, so "Equilibrium 2/3" were inert or duplicates (BUG-301)
             {"type": "select", "name": "equilibrium_idx", "label": "Equilibrium", "options": [
-                {"value": "0", "label": "Equilibrium 1"},
-                {"value": "1", "label": "Equilibrium 2"},
-                {"value": "2", "label": "Equilibrium 3"},
-            ], "default": "0", "group": "Plant"},
+                {"value": "0", "label": "Upright (\u03b8 = \u03c0)"},
+                {"value": "1", "label": "Hanging (\u03b8 = 0)"},
+            ], "default": "0", "group": "Plant", "visible_when": {"plant_preset": "inverted_pendulum"}},
             {"type": "select", "name": "controller_method", "label": "Controller", "options": [
                 {"value": "lqr", "label": "LQR (Linear Quadratic Regulator)"},
                 {"value": "pole_placement", "label": "Pole Placement"},
@@ -3677,13 +3678,13 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqr_q2", "label": "Q₂₂", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
              "visible_when": {"controller_method": "lqr"}},
             {"type": "slider", "name": "lqr_q3", "label": "Q₃₃", "min": 0.01, "max": 100, "step": 0.01, "default": 10.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "lqr_q4", "label": "Q₄₄", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "lqr_r1", "label": "R₁₁", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
              "visible_when": {"controller_method": "lqr"}},
             {"type": "slider", "name": "lqr_r2", "label": "R₂₂ (MIMO)", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["coupled_tanks", "custom"]}},
 
             # Pole placement
             {"type": "slider", "name": "pole_real_1", "label": "Pole 1 Real", "min": -20, "max": 0, "step": 0.1, "default": -2.0, "group": "Desired Poles",
@@ -3695,19 +3696,19 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "pole_imag_2", "label": "Pole 2 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
              "visible_when": {"controller_method": "pole_placement"}},
             {"type": "slider", "name": "pole_real_3", "label": "Pole 3 Real", "min": -20, "max": 0, "step": 0.1, "default": -4.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_imag_3", "label": "Pole 3 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_real_4", "label": "Pole 4 Real", "min": -20, "max": 0, "step": 0.1, "default": -5.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_imag_4", "label": "Pole 4 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
 
             # Initial condition offsets
             {"type": "slider", "name": "ic_offset_1", "label": "IC offset x₁", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition"},
             {"type": "slider", "name": "ic_offset_2", "label": "IC offset x₂", "min": -5, "max": 5, "step": 0.1, "default": 0.1, "group": "Initial Condition"},
-            {"type": "slider", "name": "ic_offset_3", "label": "IC offset x₃", "min": -5, "max": 5, "step": 0.1, "default": 0.2, "group": "Initial Condition"},
-            {"type": "slider", "name": "ic_offset_4", "label": "IC offset x₄", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition"},
+            {"type": "slider", "name": "ic_offset_3", "label": "IC offset x₃", "min": -5, "max": 5, "step": 0.1, "default": 0.2, "group": "Initial Condition", "visible_when": {"plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
+            {"type": "slider", "name": "ic_offset_4", "label": "IC offset x₄", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition", "visible_when": {"plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
 
             # Simulation
             {"type": "slider", "name": "sim_time", "label": "Sim Time", "min": 1, "max": 30, "step": 0.5, "default": 10.0, "unit": "s", "group": "Simulation"},

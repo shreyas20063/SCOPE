@@ -1194,6 +1194,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** t ∈ [−20, 20] with the y-axis at ±6·10⁴ — the trajectory is also integrated backward in time (for the portrait), and a damped system blows up in reverse time, flattening the real response.
 - **Fix:** the time-response plot uses the t ≥ 0 part only; the portrait keeps the backward branch. Test `backend/tests/test_phase_portrait_time_series.py` (fails on the old code).
 
+### BUG-301 · `nonlinear_control_lab` · Inert controls: phantom equilibria and weights for states/inputs the plant lacks
+
+- **Severity:** functional (inert controls)
+- **Steps:** Plant Van der Pol + Input (2 states, 1 input); open the Equilibrium select; move Q₃₃, Q₄₄, R₂₂, IC offset x₃/x₄.
+- **Expected:** only controls that act on the selected plant; equilibria named.
+- **Actual:** Equilibrium always offered "Equilibrium 1/2/3" (only the pendulum has two; Ball-and-Beam, Coupled Tanks and Van der Pol have one, so 2 and 3 did nothing, and the pendulum's 3 duplicated 2); Q₃₃/Q₄₄, desired poles 3–4 and IC offsets x₃/x₄ were shown for the 2-state plants, R₂₂ for single-input plants — all inert.
+- **Fix:** Equilibrium shows only for the pendulum, with its real labels "Upright (θ = π)" / "Hanging (θ = 0)"; state-3/4 controls only for the 4-state presets (and Custom), R₂₂ only for Coupled Tanks (and Custom). Browser: Van der Pol shows none of them; Coupled Tanks shows R₂₂; the pendulum switches to Hanging. Test `backend/tests/test_nonlinear_control_lab_controls.py` (visibility vs each preset's n_states / n_inputs / equilibria, plus A/B vs finite differences and K vs CARE for every preset; the visibility test fails on the old catalog).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
