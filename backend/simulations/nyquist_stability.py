@@ -500,9 +500,10 @@ class NyquistStabilitySimulator(BaseSimulator):
         Read on an analysis grid spanning every pole/zero (not the plot
         window), with the phase anchored to its low-frequency asymptote and
         every crossover considered — core/freq_margins.py. The old version
-        unwrapped from np.angle's branch and took the first crossing only, so
-        the time-delay preset at K = 20 showed GM −14.4 dB, PM −307.6° for a
-        loop with GM +3.9 dB, PM 52.4° (BUG-284).
+        read the plot window, unwrapped from np.angle's branch and took the
+        first crossing only: the RHP-pole preset had no GM (true −3.52 dB at
+        ω = 0) and 1/s² showed PM 360° (BUG-284). For a closed-loop-unstable
+        loop the margins are not robustness measures (see QA needs-decision).
         """
         omega, _, mag_db, phase, _ = analysis_response(
             self._num_coeffs, self._den_coeffs, self._omega)

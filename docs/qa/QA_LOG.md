@@ -1060,13 +1060,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Marginally Stable" for both — the verdict used |L(jω) + 1| < 0.02 instead of the closed-loop poles the sim already computes.
 - **Fix:** "passes through (−1, 0)" is now exactly "closed-loop pole on the jω axis" (relative tolerance 1e-7); marginal requires that and Z = 0. Test `backend/tests/test_nyquist_stability_verdict.py` (every preset × 8 gains against the roots; fails on the old code).
 
-### BUG-284 · `nyquist_stability` (+ `nyquist_bode_comparison`) · Gain/phase margins wrong for delay, RHP-pole and Type-2 loops
+### BUG-284 · `nyquist_stability` (+ `nyquist_bode_comparison`) · Gain/phase margins missing or 360° off
 
 - **Severity:** wrong maths
-- **Steps:** Time Delay preset, Gain K 20 (T 0.5); RHP Pole preset, K 1.
-- **Expected:** GM +3.93 dB, PM 52.4° (stable loop); RHP pole: GM −3.52 dB (the curve starts on the negative real axis at L(0) = −1.5).
-- **Actual:** GM −14.41 dB, PM −307.6°; RHP pole: no GM. The sim had its own copy of the margin code fixed in BUG-273/274/278 (phase on np.angle's branch, first crossover only, plot-window grid), and PM was the raw 180° + φ.
-- **Fix:** one shared `backend/core/freq_margins.py` used by both Nyquist sims: analysis grid spanning every pole/zero, phase anchored to its low-frequency asymptote, all crossovers (nearest instability), PM wrapped into (−180°, 180°] and an ω = 0 phase crossover when L(0) < 0 (python-control / MATLAB conventions). In nyquist_bode_comparison this changes only the lead loop (PM 230.5° → −129.5°) and loops with L(0) < 0 (2/(s−1): GM −6.02 dB at ω = 0); its PM bracket is now drawn from the level the curve actually sits near. Both sims match python-control `margin` on every preset × 15 gains (one ±180° tie). Tests: `test_nyquist_stability_verdict.py` (independent root-finding reference; fails on the old code), `test_nyquist_bode_margins.py`.
+- **Steps:** RHP Pole preset, K 1; 2nd Order, K 10, ζ 0.1, Max Freq (10^x) 1; Custom (s+1)/(s²(s+1)).
+- **Expected:** RHP pole: GM −3.52 dB (the curve starts on the negative real axis at L(0) = −1.5; below K = 2/3 the loop destabilises), PM 36.9°; 2nd order: PM 3.8° at 16.6 rad/s; 1/s²: PM 0°.
+- **Actual:** RHP pole: no GM; 2nd order: no PM (crossover outside the plot window); 1/s²: PM 360°. The sim had its own copy of the margin code fixed in BUG-273/274/278 (phase on np.angle's branch, first crossover only, plot-window grid), with PM the raw 180° + φ.
+- **Fix:** one shared `backend/core/freq_margins.py` used by both Nyquist sims: analysis grid spanning every pole/zero, phase anchored to its low-frequency asymptote, all crossovers (nearest instability), PM wrapped into (−180°, 180°] and an ω = 0 phase crossover when L(0) < 0 (python-control conventions). In nyquist_bode_comparison this changes only the lead loop (PM 230.5° → −129.5°) and loops with L(0) < 0 (2/(s−1): GM −6.02 dB at ω = 0); its PM bracket is now drawn from the level the curve actually sits near. Both sims match python-control `margin` on every preset × 15 gains (one ±180° tie). Tests: `test_nyquist_stability_verdict.py` (independent root-finding reference; fails on the old code), `test_nyquist_bode_margins.py`.
+- **Correction (same day):** this entry first cited the Time Delay preset at K 20 as "GM +3.93 dB, PM 52.4°, a stable loop". That loop is unstable (Z = 2; the exact delay loop's critical gain is ≈ 3.8). For it the nearest-instability rule reports the far −540° crossing (+3.93 dB) rather than the stabilising boundary at 3.67 rad/s (−14.4 dB, which the old first-crossing code happened to show) — see needs-decision. For stable gains (K ≤ 3.5) old and new agree.
 
 ### BUG-285 · `nyquist_stability` · "Conditional" preset was not conditionally stable (and its default cancelled a pole)
 
@@ -1126,6 +1127,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 14. nyquist_bode_comparison: backend preset 'high_gm_low_pm' K(s+0.5)/((s+1)(s+5)(s+10)) has DC gain K/100 and max |G| 0.84 at K = 50, so it never crosses 0 dB on the slider (PM ∞) and never shows a low PM. Pick a system that does (e.g. a type-2 loop with a lead zero, or a fixed internal gain) before exposing it; left out of the dropdown (BUG-277).
 
 15. routh_hurwitz: the ε method miscounts RHP poles when a zero first-column pivot coexists with jω roots (e.g. 1, 0, 7, −2, −21, −20, −27, −18: array says 3 RHP, true 1 RHP + 4 on jω; 38 of 4,000 random integer cases). Inherent to the textbook method; options: a note when the array's count disagrees with the plotted roots, or a different special-case method. Not changed.
+
+16. nyquist_stability / nyquist_bode_comparison: GM/PM follow the python-control convention (crossing nearest 0 dB / 0°). For a closed-loop-UNSTABLE loop with several −180° crossings this can mislead: Time Delay K 20 (Z = 2) shows GM +3.93 dB, PM 52.4° beside 'Unstable'; the gain change that would stabilise it is −14.4 dB (3.67 rad/s crossing). Options: hide/grey margins when the loop is unstable; or list every crossing; or report the stabilising boundary. Margins for stable loops are unaffected.
 
 ## Benchmarks
 
