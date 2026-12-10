@@ -452,8 +452,11 @@ class ModulationTechniquesSimulator(BaseSimulator):
         else:
             self._fdm_multiplexed = np.zeros_like(audio_norm)
 
-        # Demodulate selected channel
-        demod_channel = int(min(self.parameters["fdm_demod_channel"], n_channels)) - 1
+        # Demodulate selected channel. Clamp the stored value too, so the
+        # slider shows the channel actually demodulated (BUG-193).
+        if self.parameters["fdm_demod_channel"] > n_channels:
+            self.parameters["fdm_demod_channel"] = n_channels
+        demod_channel = int(self.parameters["fdm_demod_channel"]) - 1
         demod_fc = self._fdm_carrier_freqs[demod_channel]
 
         # Synchronous demodulation
@@ -726,7 +729,7 @@ class ModulationTechniquesSimulator(BaseSimulator):
         # Plot 1: Multiplexed Signal
         plots.append({
             "id": "fdm_multiplexed",
-            "title": f"Multiplexed Signal ({n_channels} channels)",
+            "title": f"Multiplexed Signal ({n_channels} channel{'s' if n_channels != 1 else ''})",
             "data": [self._line_trace(
                 t_ms, self._fdm_multiplexed[seg].tolist(),
                 "Multiplexed", self.COLORS["warning"], 1,

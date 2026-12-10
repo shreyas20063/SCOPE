@@ -350,6 +350,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** subtract the carrier term after synchronous detection (as the envelope branch already did); `_lowpass` uses second-order sections with mirror padding (padlen ≤ 1000), and FDM now shares it instead of a copy. Browser: AM+Carrier recovered mean 0.010 / message 0.010, gain 1.014, identical range. Tests: `backend/tests/test_modulation_am_carrier_dc.py` (message oracle at a 12 kHz carrier, edges included, A = 0.5 / 1.2 / 2; FDM gain 1.00 ± 0.02; peak not at an edge; 7 / 7 fail on the old code).
 - **Benchmarks:** none use modulation_techniques.
 
+### BUG-193 · `modulation_techniques` · Inert controls shown; FDM "Demodulate Channel" disagreed with the channel demodulated
+
+- **Severity:** broken control
+- **Steps:** AM tab, Mode DSB-SC → move *Carrier DC Offset*; FM/PM tab, FM → move *Phase Sensitivity (PM)* (or PM → *Frequency Deviation (FM)*); FDM tab → Number of Channels 3, Demodulate Channel 5.
+- **Expected:** a control is shown only where it acts; the channel slider shows the channel being demodulated.
+- **Actual:** those three sliders were always visible and did nothing in the other mode (plots unchanged). With 3 channels and Demodulate Channel 5, the plots silently showed channel 3 while the slider read 5. Title read "Multiplexed Signal (1 channels)".
+- **Fix:** catalog `visible_when` — DC offset only for AM+Carrier / Envelope, deviation only for FM, sensitivity only for PM; the backend clamps the stored channel to the channel count (the slider follows: 5 → 3 → 1 in the browser); singular "1 channel". Tests: `backend/tests/test_modulation_controls.py` (2 / 2 fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

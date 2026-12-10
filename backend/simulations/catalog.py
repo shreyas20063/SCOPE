@@ -703,15 +703,15 @@ SIMULATION_CATALOG = [
                 {"value": "envelope", "label": "Envelope Detection"}
             ], "default": "dsb_sc", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
             {"type": "slider", "name": "am_carrier_freq", "label": "Carrier Frequency", "min": 1, "max": 20, "step": 1, "default": 5, "unit": "kHz", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
-            {"type": "slider", "name": "am_carrier_dc", "label": "Carrier DC Offset", "min": 0.0, "max": 2.0, "step": 0.1, "default": 1.2, "unit": "", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
+            {"type": "slider", "name": "am_carrier_dc", "label": "Carrier DC Offset", "min": 0.0, "max": 2.0, "step": 0.1, "default": 1.2, "unit": "", "group": "AM Controls", "visible_when": {"demo_mode": "am", "am_mode": ["am_carrier", "envelope"]}},
             # FM/PM Controls - mode selector first, then other params
             {"type": "select", "name": "fm_pm_mode", "label": "Mode", "options": [
                 {"value": "fm", "label": "FM (Frequency)"},
                 {"value": "pm", "label": "PM (Phase)"}
             ], "default": "fm", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
             {"type": "slider", "name": "fm_carrier_freq", "label": "Carrier Frequency", "min": 5, "max": 25, "step": 1, "default": 10, "unit": "kHz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
-            {"type": "slider", "name": "fm_deviation", "label": "Frequency Deviation (FM)", "min": 50, "max": 5000, "step": 50, "default": 1200, "unit": "Hz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
-            {"type": "slider", "name": "pm_sensitivity", "label": "Phase Sensitivity (PM)", "min": 0.2, "max": 10.0, "step": 0.1, "default": 1.2, "unit": "rad", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
+            {"type": "slider", "name": "fm_deviation", "label": "Frequency Deviation (FM)", "min": 50, "max": 5000, "step": 50, "default": 1200, "unit": "Hz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm", "fm_pm_mode": "fm"}},
+            {"type": "slider", "name": "pm_sensitivity", "label": "Phase Sensitivity (PM)", "min": 0.2, "max": 10.0, "step": 0.1, "default": 1.2, "unit": "rad", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm", "fm_pm_mode": "pm"}},
             # FDM Controls
             {"type": "slider", "name": "fdm_channels", "label": "Number of Channels", "min": 1, "max": 5, "step": 1, "default": 3, "unit": "", "group": "FDM Controls", "visible_when": {"demo_mode": "fdm"}},
             {"type": "slider", "name": "fdm_demod_channel", "label": "Demodulate Channel", "min": 1, "max": 5, "step": 1, "default": 1, "unit": "", "group": "FDM Controls", "visible_when": {"demo_mode": "fdm"}},
