@@ -208,6 +208,19 @@ function clonePlain(value) {
 /**
  * Backend axis has an explicit [min, max] range
  */
+/**
+ * Axis title from a backend layout, which may give a string or a Plotly
+ * {text, font} object (an object used to be wrapped again and rendered as
+ * nothing). A colour the backend chose (e.g. a dual-axis plot matching an
+ * axis to its trace) is kept.
+ */
+function axisTitle(title) {
+  if (title && typeof title === 'object') {
+    return { ...title, text: title.text || '', font: { color: INK_2, ...title.font } };
+  }
+  return { text: title || '', font: { color: INK_2 } };
+}
+
 function hasExplicitRange(axis) {
   return Array.isArray(axis?.range) && axis.range.length === 2;
 }
@@ -561,10 +574,7 @@ function PlotCard({ plot, index }) {
           ? plotLayout.xaxis.autorange
           : !hasExplicitRange(plotLayout.xaxis),
         fixedrange: false,
-        title: {
-          text: plotLayout.xaxis?.title || '',
-          font: { color: INK_2 },
-        },
+        title: axisTitle(plotLayout.xaxis?.title),
       },
       yaxis: {
         ...defaultLayout.yaxis,
@@ -573,10 +583,7 @@ function PlotCard({ plot, index }) {
           ? plotLayout.yaxis.autorange
           : !hasExplicitRange(plotLayout.yaxis),
         fixedrange: false,
-        title: {
-          text: plotLayout.yaxis?.title || '',
-          font: { color: INK_2 },
-        },
+        title: axisTitle(plotLayout.yaxis?.title),
       },
       legend: {
         ...defaultLayout.legend,

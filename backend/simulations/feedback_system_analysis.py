@@ -31,7 +31,6 @@ class FeedbackAmplifierSimulator(BaseSimulator):
     # Configuration matching PyQt5
     TIME_SAMPLES = 1000
     FREQ_SAMPLES = 800
-    TIME_MAX = 2.0  # seconds (matching PyQt5)
     OMEGA_MIN = -1  # 10^-1 rad/s
     OMEGA_MAX = 8   # 10^8 rad/s
 
@@ -111,6 +110,8 @@ class FeedbackAmplifierSimulator(BaseSimulator):
     def __init__(self, simulation_id: str):
         super().__init__(simulation_id)
         self._time = None
+        self._t_min = None
+        self._t_max = None
         self._omega = None
         self._ol_step_response = None
         self._cl_step_response = None
@@ -146,8 +147,15 @@ class FeedbackAmplifierSimulator(BaseSimulator):
 
         self._metrics = self._calculate_metrics(K0, alpha, beta)
 
-        # Time vector (matching PyQt5: 0 to 2.0 seconds, 1000 points)
-        self._time = np.linspace(0, self.TIME_MAX, self.TIME_SAMPLES)
+        # Log-spaced time from well before the closed-loop time constant to the
+        # open-loop settling time. The two loops differ in speed by (1 + beta*K0)
+        # (up to ~5000x), so on the old linear 0-2 s axis the closed-loop rise
+        # (microseconds) was invisible (BUG-178).
+        tau_cl = 1.0 / self._metrics["cl_bw"]
+        tau_ol = 1.0 / alpha
+        self._t_min = 0.05 * min(tau_cl, tau_ol)
+        self._t_max = 8.0 * max(tau_cl, tau_ol)
+        self._time = np.logspace(np.log10(self._t_min), np.log10(self._t_max), self.TIME_SAMPLES)
 
         self._ol_step_response, self._cl_step_response = self._calculate_step_response(
             K0, alpha, input_amp, self._time
@@ -247,16 +255,14 @@ class FeedbackAmplifierSimulator(BaseSimulator):
         ]
         return plots
 
-    # Default step response y-range (stays constant unless data exceeds bounds)
-    STEP_RESPONSE_DEFAULT_Y_MAX = 250000  # Covers typical OL response with K0=200k
-
     def _create_step_response_plot(self) -> Dict[str, Any]:
         """Create step response comparison plot (matching PyQt5 Response Tab)."""
+        # Each loop on its own volt scale (open loop can be ~5000x the closed
+        # loop): open-loop on the left axis, closed-loop on the right.
         ol_max = float(np.max(self._ol_step_response))
         cl_max = float(np.max(self._cl_step_response))
-        data_max = max(ol_max, cl_max) * 1.1
-
-        y_max = max(self.STEP_RESPONSE_DEFAULT_Y_MAX, data_max)
+        ol_top = 1.1 * ol_max if ol_max > 0 else 1.0
+        cl_top = 1.1 * cl_max if cl_max > 0 else 1.0
 
         traces = []
 
@@ -268,7 +274,7 @@ class FeedbackAmplifierSimulator(BaseSimulator):
             "name": "Open-Loop",
             "line": {"color": self.COLORS["open_loop"], "width": 2.5, "dash": "dash"},
             "opacity": 0.8,
-            "hovertemplate": "t = %{x:.3f}s<br>y = %{y:.2f}V<extra>Open-Loop</extra>",
+            "hovertemplate": "t = %{x:.3s}s<br>y = %{y:.4s}V<extra>Open-Loop</extra>",
         })
 
         traces.append({
@@ -278,7 +284,8 @@ class FeedbackAmplifierSimulator(BaseSimulator):
             "mode": "lines",
             "name": "Closed-Loop",
             "line": {"color": self.COLORS["closed_loop"], "width": 2.5},
-            "hovertemplate": "t = %{x:.3f}s<br>y = %{y:.2f}V<extra>Closed-Loop</extra>",
+            "yaxis": "y2",
+            "hovertemplate": "t = %{x:.3s}s<br>y = %{y:.4s}V<extra>Closed-Loop</extra>",
         })
 
         return {
@@ -288,21 +295,33 @@ class FeedbackAmplifierSimulator(BaseSimulator):
             "data": traces,
             "layout": {
                 "xaxis": {
-                    "title": "Time (s)",
+                    "title": "Time (s, log scale)",
+                    "type": "log",
+                    "exponentformat": "SI",
                     "showgrid": True,
                     "gridcolor": self.COLORS["grid"],
-                    "zeroline": True,
-                    "zerolinecolor": "rgba(148, 163, 184, 0.3)",
-                    "range": [0, self.TIME_MAX],
+                    "range": [float(np.log10(self._t_min)), float(np.log10(self._t_max))],
                     "fixedrange": False,
                 },
                 "yaxis": {
-                    "title": "Output (V)",
+                    "title": {"text": "Open-loop output (V)", "font": {"color": self.COLORS["open_loop"]}},
+                    "tickfont": {"color": self.COLORS["open_loop"]},
+                    "exponentformat": "SI",
                     "showgrid": True,
                     "gridcolor": self.COLORS["grid"],
                     "zeroline": True,
                     "zerolinecolor": "rgba(148, 163, 184, 0.3)",
-                    "range": [0, y_max],
+                    "range": [0, ol_top],
+                    "fixedrange": False,
+                },
+                "yaxis2": {
+                    "title": {"text": "Closed-loop output (V)", "font": {"color": self.COLORS["closed_loop"]}},
+                    "tickfont": {"color": self.COLORS["closed_loop"]},
+                    "exponentformat": "SI",
+                    "overlaying": "y",
+                    "side": "right",
+                    "showgrid": False,
+                    "range": [0, cl_top],
                     "fixedrange": False,
                 },
                 "legend": {
@@ -313,7 +332,7 @@ class FeedbackAmplifierSimulator(BaseSimulator):
                     "borderwidth": 1,
                     "font": {"size": 11},
                 },
-                "margin": {"l": 60, "r": 30, "t": 50, "b": 50},
+                "margin": {"l": 60, "r": 60, "t": 50, "b": 50},
                 "plot_bgcolor": "rgba(0,0,0,0)",
                 "paper_bgcolor": "rgba(0,0,0,0)",
                 "uirevision": "step_response",

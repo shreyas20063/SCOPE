@@ -218,6 +218,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** readout decimals = the step's decimals, never fewer than two (coarse sliders unchanged).
 - **Re-verified:** β reads 0.0041 / 0.0000 / 0.0100 at default / min / max; other sliders keep 2 decimals.
 
+### BUG-178 · `feedback_system_analysis` · Step-response plot: the closed-loop curve was an invisible flat line
+
+- **Severity:** broken control (β had no visible effect on the plot)
+- **Steps:** any β > 0, e.g. β = 0.01 → scroll to *Step Response*.
+- **Expected:** both responses visible: feedback trades gain (K₀ → K₀/(1+βK₀)) for speed (α → α(1+βK₀)).
+- **Actual:** both curves shared one linear volt axis (0–250 kV) and a 0–2 s linear time axis: the closed loop (≈100 V, rise ≈27 µs) was a flat line on the floor.
+- **Screenshot:** `screens/feedback_system_analysis-BUG-178-before.png`, `…-after.png`
+- **Fix:** log time axis from 0.05·τ_CL to 8·τ_OL; open loop on the left volt axis, closed loop on a right volt axis (each coloured like its trace). Also `PlotDisplay` now accepts `{text, font}` axis-title objects (an object title used to render as nothing). Tests: `backend/tests/test_feedback_step_plot.py` (fail on the old plot).
+- **Benchmarks:** CI01 reads only metadata (unchanged); full run 0 of 12,568 values changed.
+- **Re-verified:** β = 0.01 → CL rises at ~10 µs to 99.95 V (right axis), OL at ~25 ms to 200 kV (left). Corners K₀ 5e5 / α 200 / A 2 → CL 99.98, 1.00 M rad/s, 2.20 µs, 199.96 V; K₀ 1e4 / α 10 / A 0.1 → 99.01, 1.01 k rad/s, 2.18 ms, 9.90 V (hand-checked).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
