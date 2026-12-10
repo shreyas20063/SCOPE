@@ -168,6 +168,17 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** read the keys the backend sends (`frontend/src/components/SimulationViewer.jsx`).
 - **Re-verified:** Rect + Triangle → "h(t) tri(t)", "y(0.0) … ≈ 0.7505" (hand: ∫ from −½ to ½ of (1−|τ|) dτ = 0.75).
 
+### BUG-173 · `convolution_simulator` (shared `signal_parser`) · sinc(t) was sin(t)/t, and sinc(t−1) was mis-shifted
+
+- **Severity:** wrong maths
+- **Steps:** preset *Sinc + Rect*, t₀ = 1 → y(1) = 1.6077. Or Custom Expressions, x(t) = sinc(t−1).
+- **Expected (O&W §4.2, sinc(t) = sin(πt)/(πt)):** y(1) = ∫₀² sinc(τ)dτ = Si(2π)/π = 0.4514; sinc(t−1) peaks at t = 1.
+- **Actual:** the parser rewrote `sinc(x)` as `np.sinc(x/np.pi)` under the comment "normalized sinc", but `np.sinc` is already normalized, so the result was the unnormalized sin(x)/x (y(1) = Si(2) = 1.6054); and with no parentheses `sinc(t-1)` became `np.sinc(t - 1/π)`. The preset's rect(t/2) "window" spanning ±1 (the main lobe of the normalized sinc) confirms the intent.
+- **Screenshot:** `screens/convolution_simulator-BUG-173-before.png`, `…-after.png`
+- **Fix:** `sinc(x) → np.sinc(x)` (`backend/simulations/signal_parser.py`, also used by `phase_portrait`). Tests: `backend/tests/test_signal_parser_sinc.py` (fail on the old parser).
+- **Benchmarks:** unchanged (0 of 12,568; no benchmark uses sinc).
+- **Re-verified:** y(1) = 0.4539 (0.5 % quadrature error vs 0.4514); y(0) = 2·Si(π)/π = 1.1790 exactly.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

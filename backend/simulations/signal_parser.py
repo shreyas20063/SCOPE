@@ -109,7 +109,7 @@ class SignalParser:
         - u(t) -> np.heaviside(t, 1)
         - rect(t) -> np.where(np.abs(t)<=0.5, 1, 0)
         - tri(t) -> np.where(np.abs(t)<=1, 1-np.abs(t), 0)
-        - sinc(t) -> np.sinc(t/np.pi)  (normalized sinc)
+        - sinc(t) -> np.sinc(t)  (normalized: sin(pi t)/(pi t))
         - ^ -> ** (exponentiation)
         - delta[n] -> [1] (discrete impulse)
         - delta[n-k] -> [0, 0, ..., 1] (shifted impulse)
@@ -149,10 +149,13 @@ class SignalParser:
             parsed
         )
 
-        # Replace sinc(x) with np.sinc(x/pi) for normalized sinc
+        # sinc(x) = sin(pi x)/(pi x), the normalized sinc of O&W §4.2. np.sinc is
+        # already this function. (It used to be np.sinc(x/np.pi), which is the
+        # unnormalized sin(x)/x, and without parentheses sinc(t-1) became
+        # np.sinc(t - 1/pi): BUG-173.)
         parsed = re.sub(
             r'\bsinc\s*\(\s*([^)]+)\s*\)',
-            r'np.sinc(\1/np.pi)',
+            r'np.sinc(\1)',
             parsed
         )
 
@@ -350,7 +353,7 @@ class SignalParser:
                 'u(t)': 'Unit step function',
                 'rect(t)': 'Rectangular pulse (width 1)',
                 'tri(t)': 'Triangular pulse (width 2)',
-                'sinc(t)': 'Sinc function',
+                'sinc(t)': 'Normalized sinc, sin(πt)/(πt)',
             }
         else:
             return {
