@@ -3330,3 +3330,28 @@
   background: var(--paper);
 }
 
+[data-theme] .convolution-info-panel .mode-chip {
+  background: var(--paper);
+  color: var(--accent-2);
+  border: 1px solid currentColor;
+}
+
+[data-theme] .time-position-display .time-chip,
+[data-theme] .time-position-display .source-chip {
+  background: var(--paper);
+  border-radius: 1px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-theme] .time-position-display .time-chip {
+  color: var(--accent-deep);
+  border: 1px solid var(--accent);
+}
+
+[data-theme] .time-position-display .source-chip {
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+}

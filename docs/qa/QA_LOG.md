@@ -48,7 +48,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 1 | `rc_lowpass_filter` | RC Lowpass Filter | Circuits | fixed | BUG-168 | fc, f/fc, tanh ripple checked by hand; mobile ok |
 | 2 | `aliasing_quantization` | Aliasing & Quantization | Signal Processing | fixed | BUG-169, BUG-170, BUG-171 | SNR 6.0 dB/bit, dither 3 dB, image MSE = Δ²/12 / Δ²/6 checked; playback ok; image tab ~5 s per update |
 | 3 | `amplifier_topologies` | Amplifier Topologies | Circuits | pass |  | G=KF0/(1+βKF0), dead-zone fraction (2/π)asin(Vt/KA), compensated dead zone checked; shared info-card restyle |
-| 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | not started | | |
+| 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | fixed | BUG-172, BUG-173, BUG-174 | y(t₀) hand-checked on all 5 CT presets + [1,2,1]*[1,1]; ~0.1–0.5 % quadrature error (not filed); invalid/empty expressions handled; mobile ok |
 | 5 | `ct_dt_poles` | CT/DT Poles Conversion | Transforms | not started | | |
 | 6 | `dc_motor` | DC Motor Feedback Control | Control Systems | not started | | |
 | 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | not started | | |
