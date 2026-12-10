@@ -34,8 +34,10 @@ function useTheme() {
 const NODE_COLORS = {
   block_diagram:    { main: '#6d4a9c', light: 'rgba(109, 74, 156,0.15)', text: '#c2b3da' },
   diff_eq:          { main: '#1d3f6e', light: 'rgba(29, 63, 110,0.15)', text: '#a9c0da' },
-  h_r:              { main: '#dc6a2a', light: 'rgba(220, 106, 42,0.15)', text: '#e9a979' },
-  h_z:              { main: '#b5810f', light: 'rgba(181, 129, 15,0.15)', text: '#d9b25a' },
+  // main doubles as text colour (node labels, challenge prompt): deep
+  // tangerine / ochre — the brighter hues were ~2.9:1 on paper (BUG-242)
+  h_r:              { main: '#b9561e', light: 'rgba(185, 86, 30,0.15)', text: '#e9a979' },
+  h_z:              { main: '#a06f0c', light: 'rgba(160, 111, 12,0.15)', text: '#d9b25a' },
   impulse_response: { main: '#a8456f', light: 'rgba(168, 69, 111,0.15)', text: '#ddb1c4' },
 };
 
@@ -79,7 +81,7 @@ function SystemInfoBadge({ metadata }) {
     stabilityColor = '#2f7a4b';
   } else if (is_marginally_stable) {
     stabilityLabel = 'MARGINALLY STABLE';
-    stabilityColor = '#b5810f';
+    stabilityColor = '#a06f0c';
   } else {
     stabilityLabel = 'UNSTABLE';
     stabilityColor = '#b8372f';
@@ -97,8 +99,8 @@ function SystemInfoBadge({ metadata }) {
       </div>
       <div className="sr-badge-row">
         <span className="sr-badge-pill" style={{
-          background: is_fir ? 'rgba(220, 106, 42,0.2)' : 'rgba(90, 58, 138,0.2)',
-          color: is_fir ? '#dc6a2a' : '#9278bd',
+          background: is_fir ? 'rgba(185, 86, 30,0.12)' : 'rgba(109, 74, 156,0.12)',
+          color: is_fir ? '#b9561e' : '#6d4a9c',
         }}>
           {is_fir ? 'FIR' : 'IIR'}
         </span>

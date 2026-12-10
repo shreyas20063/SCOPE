@@ -741,6 +741,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the cards showed "?" for h[n], H(R), H(z) and the difference equation, while the plots below showed the full impulse response h[n] and the pole-zero map (poles/zeros fix H up to a gain).
 - **Fix:** during an unrevealed challenge the h[n] plot appears only when h[n] is the given representation, and the pole-zero map is withheld; both return on Reveal and in Explore. Test in `backend/tests/test_dt_system_representations_text.py` (fails on the old code). Browser: given h[n] → only the h[n] plot; given H(R) → no plots; revealed → both.
 
+### BUG-242 · `dt_system_representations` · FIR/IIR pill, H(R)/H(z) label colours below 3:1
+
+- **Severity:** visual
+- **Actual:** "IIR" pill #9278bd at 2.37:1; the H(R)/H(z) node colours (#dc6a2a, #b5810f) used as text in the challenge prompt and node labels at ~2.9:1; "MARGINALLY STABLE" in #b5810f.
+- **Fix:** deep tangerine / deep ochre / plum (same hues). Browser: no contrast findings for FIR, IIR, marginal presets and three challenges.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
