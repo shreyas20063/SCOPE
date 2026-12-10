@@ -1093,6 +1093,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** NMP: K(s−2)/((s+1)(s+b)) defined but not in the catalog (same pattern as BUG-277); Time Delay labelled "/(s+1)" though Pole a is adjustable; Double Integrator described as "Always unstable (2 encirclements)" — L(jω) = −K/ω² passes through −1 for every K and the CL poles are ±j√K (marginal).
 - **Fix:** NMP added with its Pole b slider (description: stable only for K < b/2, where L(0) = −2K/b reaches −1); Time Delay label "/(s+a)"; double-integrator description corrected. Verdicts at b = 2: K 0.5 Stable (GM 6.02 dB at ω = 0), K 1 Marginally Stable, K 1.5 Unstable (Z = N = 1). Test added to `backend/tests/test_nyquist_stability_verdict.py`.
 
+### BUG-288 · `nyquist_stability` · D-contour readout "s = 0.000 + -51.174j"
+
+- **Severity:** visual (sign formatting)
+- **Steps:** press ▶ or step along the D-contour; read the s readout.
+- **Actual:** "s = 0.000 + -51.174j" on the lower half of the contour.
+- **Fix:** sign folded into the operator, real minus. Browser: "s = 0.000 − 800.163j", "s = 0.000 + 39.162j".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

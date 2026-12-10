@@ -242,8 +242,13 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
   }, [clPolePlot]);
 
   // Frequency readout
+  // sign folded into the operator ("0.000 + -51.174j" before, BUG-288)
+  const fmtS = (re, im) => {
+    const r = Math.abs(re) < 5e-4 ? 0 : re;
+    return `${r < 0 ? '\u2212' : ''}${Math.abs(r).toFixed(3)} ${im < 0 ? '\u2212' : '+'} ${Math.abs(im).toFixed(3)}j`;
+  };
   const freqReadout = activeIndex != null && activeIndex < numPoints
-    ? `s = ${dContourSReal[activeIndex]?.toFixed(3)} + ${dContourSImag[activeIndex]?.toFixed(3)}j`
+    ? `s = ${fmtS(dContourSReal[activeIndex], dContourSImag[activeIndex])}`
     : '';
 
   const criterion = metadata?.stability_criterion;
