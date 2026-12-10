@@ -709,6 +709,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** pole-type/stability pills, Causal/Anti-causal pair tags (1.45:1) and the per-pole ROC toggle buttons (2.36 / 1.79:1) kept the old dark-theme pastels (#5c9c72, #7fa3c9, #cf9e3a, …).
 - **Fix:** paper text palette (forest, navy, plum, deep ochre, deep tangerine, brick) on light washes. Browser: no contrast findings in causal, anti-causal, custom ROC and quiz views.
 
+### BUG-238 · `dt_system_representations` · Concept-map nodes truncated mid-term into different expressions
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** System Preset → Second-order; read the H(R) and H(z) nodes of the conversion map.
+- **Expected:** H(R) = 1/(1 − 6/5R + 0.64R²), shortened visibly if it doesn't fit.
+- **Actual:** "(1)/(1 − 6/5R + 0)" and "(1)/(1 − 6/5z⁻¹ +)" — substring(0, 12) cut inside "0.64R²" and the bracket was closed after it, with no ellipsis; FIR nodes cut at 20 chars silently.
+- **Fix:** shortening cuts at a term boundary and marks it: "(1)/(1 − 6/5R …)", "y[n] = x[n] + 6/5·y[n−1] …". Browser: second-order, moving-average and leaky-integrator nodes checked.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

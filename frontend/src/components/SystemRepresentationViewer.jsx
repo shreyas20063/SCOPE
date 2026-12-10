@@ -148,20 +148,31 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
     return { ...e, path, x1, y1, x2, y2, lx, ly };
   }), []);
 
+  // Shorten an expression for a node: cut at a term boundary and mark the
+  // cut. Plain substring() closed the bracket mid-term, so 1 − 6/5R + 0.64R²
+  // showed as "(1 − 6/5R + 0)" — a different, complete-looking expression
+  // (BUG-238).
+  const clipExpr = (text, max) => {
+    if (!text || text.length <= max) return text || '';
+    const head = text.slice(0, max + 1);
+    const cut = Math.max(head.lastIndexOf(' + '), head.lastIndexOf(' − '));
+    return cut > 0 ? `${text.slice(0, cut)} …` : `${text.slice(0, max)}…`;
+  };
+
   // Get summary text for each node
   const getSummary = useCallback((nodeId) => {
     if (!metadata) return '';
     switch (nodeId) {
-      case 'diff_eq': return metadata.diff_eq?.text?.substring(0, 30) + (metadata.diff_eq?.text?.length > 30 ? '…' : '') || '';
+      case 'diff_eq': return clipExpr(metadata.diff_eq?.text, 30);
       case 'h_r': {
         const n = metadata.h_r?.numerator || '';
         const d = metadata.h_r?.denominator || '';
-        return d === '1' ? n.substring(0, 20) : `(${n.substring(0,12)})/(${d.substring(0,12)})`;
+        return d === '1' ? clipExpr(n, 20) : `(${clipExpr(n, 12)})/(${clipExpr(d, 12)})`;
       }
       case 'h_z': {
         const n = metadata.h_z?.numerator || '';
         const d = metadata.h_z?.denominator || '';
-        return d === '1' ? n.substring(0, 20) : `(${n.substring(0,12)})/(${d.substring(0,12)})`;
+        return d === '1' ? clipExpr(n, 20) : `(${clipExpr(n, 12)})/(${clipExpr(d, 12)})`;
       }
       case 'impulse_response': {
         const h = metadata.impulse_response?.h || [];
