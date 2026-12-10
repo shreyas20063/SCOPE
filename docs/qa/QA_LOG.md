@@ -811,6 +811,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** cos(3t) at s = 0.01: 0.0045 vs 0.0000 (exact 1.1e-5); e^t at s = 1.585: 2.7080 vs 2.7097; s = 100: 0.9942 vs 0.9941 — the integral reused the 2 × 500-point display grid (0.7 s steps over 700 s for a 2.1 s period; too short for e^((1−s)t)).
 - **Fix:** separate integration grid: 2000 points over the kernel's first 10 time constants, then ≤ 0.02 s steps to where x(t)e^(−st) has decayed by e^(−20) (capped at 700 s). Test in `backend/tests/test_ivt_fvt_limits.py` sweeps log₁₀(s) = −2…2 for all six signals (agreement < 5e-5; 4 fail on the old code). Plots unchanged.
 
+### BUG-251 · `laplace_properties` · "S-Domain:" label 2.9:1
+
+- **Severity:** visual
+- **Actual:** 12 px uppercase --accent on the result card's tangerine wash, 2.88:1, in every property view (same as BUG-225 in the z-domain twin).
+- **Fix:** --accent-deep. Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
