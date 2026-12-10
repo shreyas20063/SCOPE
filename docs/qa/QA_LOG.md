@@ -779,6 +779,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "x(t) = e^(-1t)cos(2t) u(t)" — cos, no 1/ω, and still u(t) under the anti-causal ROC; two-sided "+ (−e^(1t))u(−t)", a negative left lobe, while the plot (after BUG-095) correctly has a positive one, and p₁/p₂ taken in slider order instead of left/right.
 - **Fix:** titles derived from the actual partial fractions and ROC. Test `backend/tests/test_laplace_roc_titles.py` evaluates each title at every sample and compares with the plotted x(t) (4 cases fail on the old code).
 
+### BUG-247 · `laplace_roc` · Strip ROC spanned min..max pole real part, containing poles
+
+- **Severity:** wrong maths
+- **Steps:** Custom Rational, denominator 1, 2, -5, -6 (poles −3, −1, 2) → ROC Region → Strip.
+- **Expected:** a strip between adjacent pole real parts (−3 < Re(s) < −1 or −1 < Re(s) < 2).
+- **Actual:** −3 < Re(s) < 2 with the pole at −1 inside the ROC.
+- **Fix:** strip between adjacent real parts, preferring the one containing the jω axis (stable two-sided), else the leftmost; two distinct real parts unchanged. Test in `backend/tests/test_laplace_roc_controls.py` (fails on the old code). Benchmarks 25/25, 0 of 12,568 differ.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

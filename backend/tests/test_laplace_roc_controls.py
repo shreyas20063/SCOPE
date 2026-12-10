@@ -30,3 +30,17 @@ def test_controls_visible_exactly_where_they_matter():
         for fam in FAMILIES:
             matters = fingerprint(fam, **{name: v0}) != fingerprint(fam, **{name: v1})
             assert visible(name, fam) == matters, (name, fam, visible(name, fam), matters)
+
+
+def test_strip_roc_never_contains_a_pole():
+    """BUG-247: poles −3, −1, 2 gave the strip −3 < Re(s) < 2 containing −1."""
+    import numpy as np
+    for den, strip in [("1, 2, -5, -6", (-1.0, 2.0)),       # poles −3, −1, 2 → holds jω axis
+                       ("1, 9, 26, 24", (-4.0, -3.0)),      # poles −4, −3, −2 → leftmost
+                       ("1, -1, -2", (-1.0, 2.0))]:         # two poles: unchanged
+        s = LaplaceROCSimulator("laplace_roc")
+        s.initialize({"signal_family": "custom_rational", "custom_num_coeffs": "1",
+                      "custom_den_coeffs": den, "roc_selection": "strip"})
+        assert (round(s._roc_left, 6), round(s._roc_right, 6)) == strip, den
+        reals = np.roots([float(v) for v in den.split(",")]).real
+        assert not any(s._roc_left + 1e-6 < r < s._roc_right - 1e-6 for r in reals), den

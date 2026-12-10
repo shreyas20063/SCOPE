@@ -334,9 +334,12 @@ class LaplaceROCSimulator(BaseSimulator):
             self._roc_right = min(reals)
         elif roc_sel == "strip":
             if len(reals) >= 2:
-                # ROC: leftmost_real < Re(s) < rightmost_real
-                self._roc_left = min(reals)
-                self._roc_right = max(reals)
+                # A strip lies between ADJACENT pole real parts; min..max
+                # contained the middle poles once there were 3+ (BUG-247).
+                # Prefer the strip holding the jω axis, else the leftmost.
+                strips = list(zip(reals[:-1], reals[1:]))
+                self._roc_left, self._roc_right = next(
+                    (st for st in strips if st[0] < 0.0 < st[1]), strips[0])
             else:
                 # Can't form strip with single pole real part, fall back to causal
                 self._roc_left = max(reals)
