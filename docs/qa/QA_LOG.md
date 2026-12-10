@@ -539,6 +539,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Repeated" #cf9e3a at 1.76:1, "STABLE" #5c9c72 at 2.21:1 (all five pastel variants below 3).
 - **Fix:** paper text palette (plum, deep ochre, deep tangerine, forest, brick) on 12 % washes. Browser: no contrast findings for real-distinct, complex, repeated, stable and unstable cases.
 
+### BUG-216 · `fundamental_modes` · Reconstruct target kept its original length when Samples changed
+
+- **Severity:** functional
+- **Steps:** Mode → Reconstruct (Samples 25) → Samples → 50.
+- **Expected:** the mystery signal Σ Aₖ·pₖⁿ shown and scored over all 50 samples.
+- **Actual:** target stopped at n = 24 (25 of 50 points); the RMS score ignored n ≥ 25. Lowering Samples and starting a New Challenge left a 10-sample target for good.
+- **Fix:** the target is re-evaluated from the stored challenge poles/weights at the current sample count. Test `backend/tests/test_fundamental_modes_target_length.py` (fails on the old code). Browser: 25 → 50 target points after the change.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

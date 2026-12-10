@@ -325,6 +325,16 @@ class FundamentalModesSimulator(BaseSimulator):
                 "abs_pole": round(float(abs_p), 4),
             })
 
+        # The mystery signal is Σ Aₖ·pₖⁿ, so re-evaluate it at the current
+        # sample count; it used to keep the length it was generated with and
+        # the score ignored samples added later (BUG-216).
+        if self._challenge_poles is not None:
+            self._challenge_target = np.sum(
+                self._challenge_weights[:, None]
+                * np.power(self._challenge_poles[:, None], self._n[None, :]),
+                axis=0,
+            )
+
         # Reconstruct mode: compute RMS error against target
         if self.parameters["mode"] == "reconstruct" and self._challenge_target is not None:
             target_len = len(self._challenge_target)
