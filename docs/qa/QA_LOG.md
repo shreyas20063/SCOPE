@@ -935,6 +935,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** accent toolbar button text #dc6a2a on a tangerine wash, 2.52:1.
 - **Fix:** deep tangerine #b9561e text (hover unchanged). Browser: no contrast findings.
 
+### BUG-268 · `root_locus` · Gain margin never found ("— dB") because the phase was wrapped
+
+- **Severity:** wrong maths
+- **Steps:** Preset → Third Order (1/(s(s+1)(s+4))), K = 1; read GM/PM under the locus.
+- **Expected:** GM = 20 → 26.0 dB at ω = 2 (the jω crossing at K = 20), PM = 72.9°.
+- **Actual:** "— dB GM": np.angle wraps −180° → +180°, so "phase + 180" never changed sign and the −180° crossing was missed; the PM used the same wrapped phase (would be off by 360° past −180°).
+- **Fix:** unwrapped phase anchored to the low-frequency asymptote ∠c − 90°·(type). Test `backend/tests/test_root_locus_margins.py`: K = 1 / 20 / 40 → GM 26.02 / 0 / −6.02 dB at ω = 2, PM 72.9 / 0 / negative; lead-compensated double integrator PM (GM cases fail on the old code). 119 root-locus tests pass; benchmarks 25/25, 0 of 12,568 differ (RL01 records PM only, unchanged). Browser: 26.0 dB / 72.9°, −0.0 / 0.0, −6.0 dB / −15.0°.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

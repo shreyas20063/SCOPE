@@ -915,7 +915,18 @@ class RootLocusSimulator(BaseSimulator):
         KG[mask] = K * num_val[mask] / den_val[mask]
 
         mag = np.abs(KG)
-        phase = np.angle(KG, deg=True)
+        # Continuous phase, anchored to the low-frequency asymptote
+        # ∠c − 90°·q (type q, low-frequency gain c). The wrapped np.angle
+        # jumps −180° → +180°, so "phase + 180" never changed sign and the gain
+        # margin was never found ("— dB" for 1/(s(s+1)(s+4)), true 26 dB)
+        # (BUG-268).
+        phase = np.degrees(np.unwrap(np.angle(KG)))
+        num_t = np.trim_zeros(np.atleast_1d(self._num), "b")
+        den_t = np.trim_zeros(np.atleast_1d(self._den), "b")
+        q = (len(np.atleast_1d(self._den)) - len(den_t)) - (len(np.atleast_1d(self._num)) - len(num_t))
+        if len(num_t) and len(den_t):
+            phi0 = np.degrees(np.angle(K * num_t[-1] / den_t[-1])) - 90.0 * q
+            phase = phase + 360.0 * np.round((phi0 - phase[0]) / 360.0)
 
         # Gain crossover: |KG| = 1
         mag_db = 20 * np.log10(mag + 1e-30)
