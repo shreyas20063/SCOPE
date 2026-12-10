@@ -3025,6 +3025,7 @@ SIMULATION_CATALOG = [
                     {"value": "lead_lag", "label": "Lead/Lag: K(s+z)/(s+p)"},
                     {"value": "two_real_poles", "label": "Two Poles: K/((s+a)(s+b))"},
                     {"value": "integrator_pole", "label": "Integrator: K/(s(s+a))"},
+                    {"value": "marginally_stable", "label": "Marginally Stable: K/(s(s+1)(s+2))"},
                     {"value": "custom", "label": "Custom Coefficients"},
                 ],
                 "default": "second_order",

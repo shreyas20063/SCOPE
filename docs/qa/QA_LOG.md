@@ -1006,6 +1006,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "(s + 12)", "1.6e+02 / (s² + 1.8s + 1.6e+02)", "(s^2 + -s)".
 - **Fix:** 6 significant figures; custom polynomials fold signs into the joins and use superscript powers like the presets. Test `backend/tests/test_nyquist_bode_tf_text.py` (fails on the old code).
 
+### BUG-277 · `nyquist_bode_comparison` · "Marginally Stable" preset unreachable from the UI
+
+- **Severity:** functional (missing teaching case)
+- **Steps:** open the Transfer Function dropdown.
+- **Expected:** Marginally Stable: K/(s(s+1)(s+2)) — the textbook loop that is marginal at K = 6 (implemented in the simulator and fixed in BUG-099).
+- **Actual:** absent: commit 156c40ba added it (and High GM, Low PM) to the simulator's schema but not to the catalog the UI renders.
+- **Fix:** added to the catalog dropdown. Browser: K 3 → Stable, GM 6.02 dB, PM 20.04°, ω_pc 1.41; K 6 → Marginally Stable, GM 0 dB, PM 0°; K 6.5 → Unstable. "High GM, Low PM" is left out — see needs-decision (it has no gain crossover for any K on the slider).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -1036,6 +1044,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 12. z_transform_roc: with 3+ distinct pole radii there are several valid annular ROCs; BUG-231 picks the ring containing |z| = 1, else the innermost. A ring selector (e.g. 'between poles k and k+1') would let students explore all of them.
 
 13. laplace_properties: result pole-zero sets for linearity (zeros dropped) and multiply-by-t (zeros of −dX/ds not recomputed) are wrong but not drawn (only freq-shift/differentiate/integrate results are, and those are correct). Same choice as z_transform_properties: derive them from num/den arithmetic and draw, or delete.
+
+14. nyquist_bode_comparison: backend preset 'high_gm_low_pm' K(s+0.5)/((s+1)(s+5)(s+10)) has DC gain K/100 and max |G| 0.84 at K = 50, so it never crosses 0 dB on the slider (PM ∞) and never shows a low PM. Pick a system that does (e.g. a type-2 loop with a lead zero, or a fixed internal gain) before exposing it; left out of the dropdown (BUG-277).
 
 ## Benchmarks
 
