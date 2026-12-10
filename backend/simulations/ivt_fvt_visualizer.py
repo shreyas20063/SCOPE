@@ -224,15 +224,25 @@ class IVTFVTSimulator(BaseSimulator):
         # formula s/(s−1) evaluated where X(s) is undefined (BUG-249).
         in_roc = s > config["roc_sigma"]
 
-        # Numerical integral: sX(s) = integral_0^inf x(t) * s * e^{-st} dt
-        # Use the unclipped product for accuracy
-        sXs_numerical = float(_trapz(product, t))
+        # Numerical integral sX(s) = ∫₀^∞ x(t)·s·e^{−st} dt on its own grid:
+        # the display grid (2 × 500 points up to t = 700 s) undersampled
+        # cos(3t) — 0.0045 vs the exact 1.1e-5 at s = 0.01 — and stopped
+        # before e^{(1−s)t} had decayed for e^t near s = 1 (BUG-250).
+        # Fine near t = 0 for the kernel, then ≤ 0.02 s steps, out to where
+        # x(t)e^{−st} has decayed by e^{−20} (capped so e^t stays finite).
+        growth = max(config["roc_sigma"], 0.0)
+        t_end = min(20.0 / max(s - growth, 1e-3), 700.0)
+        t_a = np.linspace(0.0, min(t_fine_end, t_end), 4 * self.NUM_SAMPLES_PER_SEGMENT)
+        n_b = int(min(max(np.ceil((t_end - t_a[-1]) / 0.02), 2), 200_000))
+        t_int = np.concatenate([t_a, np.linspace(t_a[-1], t_end, n_b)[1:]])
+        with np.errstate(over="ignore", invalid="ignore"):
+            sXs_numerical = float(_trapz(config["x_func"](t_int) * s * np.exp(-s * t_int), t_int))
 
         # Tail correction: if x(inf) is finite and known, add residual
         # integral_T^inf x(inf)*s*e^{-st}dt = x(inf)*e^{-sT}
         x_inf = config["x_inf"]
         if x_inf is not None and x_inf != 0.0:
-            tail_correction = x_inf * np.exp(-s * t[-1])
+            tail_correction = x_inf * np.exp(-s * t_int[-1])
             sXs_numerical += float(tail_correction)
 
         # Analytical sX(s)

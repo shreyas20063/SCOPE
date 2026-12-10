@@ -36,3 +36,18 @@ def test_outside_the_roc_the_integral_is_reported_as_divergent():
     sim.update_parameter("log_s", 1.0)               # s = 10, inside the ROC
     m = sim.get_state()["metadata"]
     assert m["in_roc"] is True and abs(m["sXs_numerical"] - 10 / 9) < 1e-3
+
+
+@pytest.mark.parametrize("signal", ["decaying_exp", "step_response", "oscillatory_decay"])
+@pytest.mark.parametrize("failure", [False, True])
+def test_numerical_area_matches_analytic_sXs_to_display_precision(signal, failure):
+    """BUG-250: cos(3t) at s = 0.01 showed sX(s) = 0.0045 vs analytic
+    0.0000 (1.1e-5); e^t at s = 1.585 gave 2.7080 vs 2.7097."""
+    import numpy as np
+    for log_s in np.arange(-2.0, 2.01, 0.25):
+        sim = Sim("ivt_fvt_visualizer")
+        sim.initialize({"signal_type": signal, "failure_mode": failure, "log_s": float(log_s)})
+        d = sim._compute()
+        if not d["in_roc"]:
+            continue
+        assert abs(d["sXs_numerical"] - d["sXs_analytical"]) < 5e-5, (signal, failure, log_s, d["sXs_numerical"], d["sXs_analytical"])

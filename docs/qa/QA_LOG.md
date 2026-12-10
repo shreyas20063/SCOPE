@@ -803,6 +803,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** product-plot title "sX(s) = 1077726990037166137032614989…" (300 digits); card "sX(s) 1.0777e+299 | analytical −0.0101" (s/(s−1) evaluated outside its ROC).
 - **Fix:** each signal carries its ROC abscissa; outside it the card shows "sX(s) diverges, ROC Re(s) > 1", the title "diverges (s outside ROC Re(s) > 1)", the annotation "Area diverges". Test in `backend/tests/test_ivt_fvt_limits.py` (fails on the old code). Browser: s = 0.01 → "diverges / ROC Re(s) > 1"; s = 10 → 1.1111 = 10/9.
 
+### BUG-250 · `ivt_fvt_visualizer` · Numerical sX(s) disagreed with the analytic value for oscillating / near-ROC signals
+
+- **Severity:** wrong maths (numerical)
+- **Steps:** Failure Mode with Damped Oscillation (cos 3t) → log₁₀(s) = −2; Failure Mode e^t → log₁₀(s) = 0.2; any signal at log₁₀(s) = 2.
+- **Expected:** the area of x(t)·s·e^(−st) equals sX(s) to the 4 decimals shown.
+- **Actual:** cos(3t) at s = 0.01: 0.0045 vs 0.0000 (exact 1.1e-5); e^t at s = 1.585: 2.7080 vs 2.7097; s = 100: 0.9942 vs 0.9941 — the integral reused the 2 × 500-point display grid (0.7 s steps over 700 s for a 2.1 s period; too short for e^((1−s)t)).
+- **Fix:** separate integration grid: 2000 points over the kernel's first 10 time constants, then ≤ 0.02 s steps to where x(t)e^(−st) has decayed by e^(−20) (capped at 700 s). Test in `backend/tests/test_ivt_fvt_limits.py` sweeps log₁₀(s) = −2…2 for all six signals (agreement < 5e-5; 4 fail on the old code). Plots unchanged.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
