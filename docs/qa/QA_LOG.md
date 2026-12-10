@@ -485,6 +485,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** `int()` truncated the exponent: R^1.5 → R, h[n] = {0, 1}, no error.
 - **Fix:** exponent must be integral (2.0 still accepted). Browser: "Exponent must be a non-negative integer" in the error banner. Tests: `backend/tests/test_operator_algebra_exponents.py` (3 fractional cases fail on the old code).
 
+### BUG-209 · shared ControlPanel (seen in `operator_algebra`, `root_locus`) · Every expression field showed the signal-function hint
+
+- **Severity:** visual (misleading help)
+- **Steps:** operator_algebra → *Operator Polynomial P(R)*; root_locus / z-transform / ODE sims → coefficient fields.
+- **Expected:** a hint that fits the field, or none.
+- **Actual:** "Functions: u(t), rect(t), tri(t), exp(t), sin(t)" under every expression input — R-operator polynomials, coefficient lists, N(s)/D(s) — although only the convolution sim's x(t)/h(t) accept those functions.
+- **Fix:** the signal hints show only for signal fields (label contains "(t)" or "[n]"); otherwise a catalog `hint` if given, else none. Browser: operator_algebra shows no hint; convolution_simulator custom x(t)/h(t) keep theirs.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -377,13 +377,18 @@ function ExpressionControl({ param, value, onChange, disabled, mode }) {
     }
   };
 
-  // Get hints based on mode
+  // Signal-function hints only for signal expressions (x(t), h[n], ...). They
+  // were shown under every expression field: coefficient lists, the R-operator
+  // polynomial and N(s)/D(s) all listed u(t), rect(t), ... (BUG-209).
   const hints = useMemo(() => {
+    if (param.hint) return param.hint;
+    const isSignal = /\(t\)|\[n\]/.test(param.label || '');
+    if (!isSignal) return null;
     if (mode === 'discrete') {
       return 'Format: [1, 2, 1] or 0.5**n * u(n)';
     }
     return 'Functions: u(t), rect(t), tri(t), exp(t), sin(t)';
-  }, [mode]);
+  }, [mode, param.hint, param.label]);
 
   return (
     <div className={`control-group ${error ? 'has-error' : ''}`}>
@@ -404,7 +409,7 @@ function ExpressionControl({ param, value, onChange, disabled, mode }) {
         autoComplete="off"
       />
       {error && <div className="expression-error">{error}</div>}
-      <div className="expression-hints">{hints}</div>
+      {hints && <div className="expression-hints">{hints}</div>}
     </div>
   );
 }
