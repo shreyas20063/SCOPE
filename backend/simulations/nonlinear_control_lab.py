@@ -1247,15 +1247,18 @@ class NonlinearControlLabSimulator(BaseSimulator):
         if proj_x == proj_y:
             proj_y = (proj_x + 1) % self._n_states
 
+        # The vector-field grid is also the phase plane's coordinate frame, so
+        # it is always computed; "Show Vector Field" only hides the arrows.
+        # With it off the frame was missing, the canvas never redrew, and the
+        # old picture (arrows included) stayed frozen (BUG-302).
         vf_data = None
-        if self.parameters.get("show_vector_field", True):
-            try:
-                vf_data = _compute_vector_field(
-                    self._f_numeric, self._K, self._x_eq, self._u_eq,
-                    self._n_states, proj_x, proj_y
-                )
-            except Exception:
-                pass
+        try:
+            vf_data = _compute_vector_field(
+                self._f_numeric, self._K, self._x_eq, self._u_eq,
+                self._n_states, proj_x, proj_y
+            )
+        except Exception:
+            pass
 
         sl_data = None
         if self.parameters.get("show_streamlines", True):
@@ -1772,6 +1775,7 @@ class NonlinearControlLabSimulator(BaseSimulator):
 
             # Visualization data for canvas
             "vector_field": vf_data,
+            "show_vector_field": bool(self.parameters.get("show_vector_field", True)),
             "streamlines": sl_data,
             "trajectory_data": trajectory_data,
 

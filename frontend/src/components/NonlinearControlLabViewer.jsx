@@ -126,8 +126,9 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
     // Grid lines
     drawGrid(ctx, transform, cw, ch, isDark);
 
-    // Vector field
-    if (metadata?.vector_field) {
+    // Vector field (its grid is always sent as the coordinate frame; the
+    // toggle only decides whether the arrows are drawn — BUG-302)
+    if (metadata?.vector_field && metadata?.show_vector_field !== false) {
       drawVectorField(ctx, metadata.vector_field, transform, cw, ch, isDark);
     }
 

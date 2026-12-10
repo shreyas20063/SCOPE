@@ -1202,6 +1202,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** Equilibrium always offered "Equilibrium 1/2/3" (only the pendulum has two; Ball-and-Beam, Coupled Tanks and Van der Pol have one, so 2 and 3 did nothing, and the pendulum's 3 duplicated 2); Q₃₃/Q₄₄, desired poles 3–4 and IC offsets x₃/x₄ were shown for the 2-state plants, R₂₂ for single-input plants — all inert.
 - **Fix:** Equilibrium shows only for the pendulum, with its real labels "Upright (θ = π)" / "Hanging (θ = 0)"; state-3/4 controls only for the 4-state presets (and Custom), R₂₂ only for Coupled Tanks (and Custom). Browser: Van der Pol shows none of them; Coupled Tanks shows R₂₂; the pendulum switches to Hanging. Test `backend/tests/test_nonlinear_control_lab_controls.py` (visibility vs each preset's n_states / n_inputs / equilibria, plus A/B vs finite differences and K vs CARE for every preset; the visibility test fails on the old catalog).
 
+### BUG-302 · `nonlinear_control_lab` · Turning off "Show Vector Field" froze the phase plane
+
+- **Severity:** functional
+- **Steps:** Plant Van der Pol + Input; untick Show Vector Field; then change IC offset x₁ or untick Show Streamlines.
+- **Expected:** arrows disappear; the plane keeps updating.
+- **Actual:** nothing changed, then or afterwards — the canvas takes its coordinate frame from the vector-field grid; with the field off the backend sent none, the draw effect returned early, and the old picture (arrows included) stayed on screen.
+- **Fix:** the grid is always sent (it is the frame) with a `show_vector_field` flag; the canvas draws arrows only when the flag is on. Browser (canvas pixel hashes): off removes the arrows, on restores the identical image, and with the field off an IC change redraws. Test added to `backend/tests/test_nonlinear_control_lab_controls.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
@@ -1242,6 +1250,8 @@ then continue with the first sim whose status is `not started` / `in progress`.
 17. controller_tuning_lab: state-feedback K₁–K₄, desired Pole 1–3 and Q₁/Q₂ sliders are shown regardless of plant order (1 for first-order/integrator/unstable, 2 for 2nd-order/double integrator/DC motor, 4 for FOPDT with Padé). Low-order plants get inert sliders; the order-4 FOPDT gets no Pole 4 / Q₃ / Q₄ controls (hidden defaults −7 and 1 are used). visible_when cannot express plant order — needs a catalog/frontend mechanism (e.g. visible_when on metadata.plant_order) or per-preset lists.
 
 18. Layout (all sims): internal two-column layouts switch on viewport media queries, but the controls sidebar takes ~300 px, so between ~768 and ~1100 px windows a sim's main plot can be squeezed (phase_portrait: 110 px plot area, fixed in BUG-298 with a container query). The QA width check measures overflow only, not squeeze — a pass over the other viewers' internal breakpoints (or a shared container-query convention) is worth doing.
+
+19. nonlinear_control_lab: the default phase-plane projection (x₁ vs x₃ = cart position vs angle; ball-and-beam r vs θ) is a position–position slice with the velocities held at their equilibrium value 0, so the vector field there is identically zero and 'Show Vector Field' draws nothing for the two 4-state presets. Options: default to (θ, θ̇) / (r, ṙ) per preset, or explain the empty field in the UI.
 
 ## Benchmarks
 

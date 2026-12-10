@@ -51,3 +51,13 @@ def test_linearisation_and_lqr_against_references():
         R = np.diag([float(s.parameters[f"lqr_r{i + 1}"]) for i in range(m)])
         K = np.linalg.solve(R, B.T @ solve_continuous_are(A, B, Q, R))
         assert np.allclose(np.array(s._K, float), K, atol=1e-8), preset
+
+
+def test_phase_plane_frame_kept_when_vector_field_hidden():
+    # BUG-302: with "Show Vector Field" off, vector_field (the canvas's
+    # coordinate frame) was None, so the canvas never redrew.
+    s = NonlinearControlLabSimulator("nonlinear_control_lab")
+    s.initialize({"plant_preset": "van_der_pol", "show_vector_field": False})
+    m = s.get_state()["metadata"]
+    assert m["vector_field"] is not None and len(m["vector_field"]["x_grid"]) > 1
+    assert m["show_vector_field"] is False
