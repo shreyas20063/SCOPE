@@ -833,6 +833,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "✓ e⁻ᵗ IS an eigenfunction … λ = H(s) = −0.5000" with y(t) = −0.5·e^(−t) plotted; same for the integrator; the quiz key marked these "yes"; the description said "eigenfunctions of ALL LTI systems".
 - **Fix:** one condition (not a pole, Re(s) > max Re(p)) drives the verdict, plots and quiz key; outside the ROC the banner explains the divergence and H(s) as analytic continuation; description qualified. Test `backend/tests/test_eigenfunction_roc.py` (11 system/signal cases + quiz key; out-of-ROC cases fail on the old code).
 
+### BUG-254 · `vector_freq_response` · H(s) expression box did nothing (400 "Unknown action")
+
+- **Severity:** functional
+- **Steps:** type 3(s+2)/(s+4) in the H(s) box → Apply (or Enter / blur).
+- **Expected:** the system becomes 3(s+2)/(s+4): zero −2, pole −4.
+- **Actual:** nothing changed; every Apply POSTed /execute → 400 Bad Request (network log). main.py dispatches custom actions to `handle_action`; this simulator named its handler `execute`.
+- **Fix:** renamed to `handle_action` (`execute` kept as an alias). A scan of all 57 simulators found no other one whose viewer sends actions without a `handle_action`. Test `backend/tests/test_vector_freq_response_expression.py` posts the action through the real /execute route (400 on the old code). Browser: 3(s+2)/(s+4) → Zero −2, Pole −4; 1/(s(s+1)) → poles 0, −1.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -180,8 +180,13 @@ class VectorFreqResponseSimulator(BaseSimulator):
         self._compute()
         return self.get_state()
 
-    def execute(self, action: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        """Handle custom actions."""
+    def handle_action(self, action: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Handle custom actions.
+
+        main.py dispatches custom actions to ``handle_action``; this was named
+        ``execute`` so every "parse_expression" (the H(s) box's Apply / Enter
+        / blur) returned 400 "Unknown action" and nothing happened (BUG-254).
+        """
         params = params or {}
         if action == "parse_expression":
             return self._action_parse_expression(params)
@@ -196,6 +201,8 @@ class VectorFreqResponseSimulator(BaseSimulator):
                 self._compute()
             return self.get_state()
         return self.get_state()
+
+    execute = handle_action  # old name, kept for direct callers
 
     # =========================================================================
     # Preset management
