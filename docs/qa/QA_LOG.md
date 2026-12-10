@@ -1247,6 +1247,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** r̈ = r α̇² − g sin α — a frictionless sliding mass, accelerating 40 % faster than the "ball rolling on a tilting beam" the sim describes.
 - **Fix:** rolling-ball equations (R cancels in the ball equation; J_b = 2/5 m R² added to the beam inertia). Linearisation/LQR/pole placement/LQG follow automatically and all still balance the ball from 0.2 m (PID cannot stabilise this 4th-order loop with no s³/s² damping, before or after — unchanged). Test `backend/tests/test_ball_beam_rolling.py` (5/7 factor, beam inertia; fails on the old model). Not benchmarked.
 
+### BUG-308 · `coupled_tanks_3d` · Unreachable level references reported as "Unstable", reason never shown
+
+- **Severity:** wrong verdict / missing explanation
+- **Steps:** h₁ Reference 1.5, h₂ Reference 0.5 (any controller); or Pump Capacity 0.5 with h₁ 2.0, h₂ 2.5.
+- **Expected:** "this reference cannot be held": tank 1 drains into tank 2, so h₁ > h₂ needs q₂ < 0, and the second case needs q₁ = 1.25 > capacity 0.5.
+- **Actual:** "Unstable" — the stability flag only means "within 0.1 m of the reference"; the backend computed a warning for the q₂ < 0 case but nothing displayed it, and the capacity case was not checked at all.
+- **Fix:** metrics carry `reference_reachable` / `reference_note` (0 ≤ q_eq ≤ pump capacity, leak included); the metrics strip shows "Unreachable ref." with the reason instead of "Unstable". Browser: h₁ 1.5 / h₂ 0.5 → "Unreachable ref. — needs q₂ = −0.459 < 0 …"; back to 0.5/1.0 → "Stable". Test `backend/tests/test_coupled_tanks_reachability.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

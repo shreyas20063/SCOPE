@@ -17,6 +17,8 @@ function CoupledTanks3DViewer({ metadata, plots }) {
   const controllerInfo = metadata?.controller_info || {};
   const metrics = metadata?.metrics || {};
   const isStable = metrics.is_stable ?? false;
+  // an unreachable reference is a saturation problem, not instability (BUG-308)
+  const unreachable = !isStable && metrics.reference_reachable === false;
 
   const [isDark, setIsDark] = React.useState(
     () => document.documentElement.getAttribute('data-theme') !== 'light'
@@ -119,9 +121,15 @@ function CoupledTanks3DViewer({ metadata, plots }) {
         <div className="ct3d-metric">
           <span className="ct3d-metric-label">Stability</span>
           <span className={`ct3d-metric-value ${isStable ? 'stable' : 'unstable'}`}>
-            {isStable ? 'Stable' : 'Unstable'}
+            {isStable ? 'Stable' : unreachable ? 'Unreachable ref.' : 'Unstable'}
           </span>
         </div>
+        {unreachable && metrics.reference_note && (
+          <div className="ct3d-metric ct3d-metric-note">
+            <span className="ct3d-metric-label">Reference</span>
+            <span className="ct3d-metric-value unstable">{metrics.reference_note}</span>
+          </div>
+        )}
         {metrics.h1_ss_error != null && (
           <div className="ct3d-metric">
             <span className="ct3d-metric-label">h1 SS Err</span>

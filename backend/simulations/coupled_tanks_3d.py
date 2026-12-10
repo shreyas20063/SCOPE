@@ -532,6 +532,21 @@ class CoupledTanks3DSimulator(BaseSimulator):
         metrics["is_stable"] = is_stable
         metrics["h1_ss_error"] = h1_err
         metrics["h2_ss_error"] = h2_err
+        # Can the pumps hold the reference at all? (0 ≤ q_eq ≤ capacity.) A
+        # reference that needs q₂ < 0 or more than the pump capacity was shown
+        # as "Unstable" with no reason — the levels settle elsewhere because the
+        # pumps saturate, not because the loop is unstable (BUG-308).
+        notes = []
+        if u_eq[1] < -1e-6:
+            notes.append(
+                f"needs q\u2082 = {u_eq[1]:.3f} < 0 (pumps cannot extract water); "
+                f"h\u2082 ref must be \u2265 h\u2081 ref ({self._h1_ref:.2f})")
+        for sub, q in zip(("\u2081", "\u2082"), u_eq):
+            if q > self._u_max + 1e-6:
+                notes.append(
+                    f"needs q{sub} = {q:.3f} > pump capacity {self._u_max:.2f}")
+        metrics["reference_reachable"] = not notes
+        metrics["reference_note"] = "; ".join(notes) if notes else None
 
         self._result = {
             "sim": result,
