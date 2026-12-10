@@ -386,6 +386,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** a fixed [−600, 50] × [−120, 120] frame (a constant from the desktop version, which had larger ω₀): at the defaults the conjugate pair (−5 ± 8.66j) merged into one blob against the jω axis and the ω₀ circle was invisible; at ω₀ = 1 the poles were a speck. Screen: `screens/BUG-196-before.png`.
 - **Fix:** frame in units of ω₀: ±1.3ω₀ vertically, from −max(1.3ω₀, 1.15·|far pole|) to +0.3ω₀; Plotly's 1:1 aspect widens it toward the left half-plane (`constraintoward: right`); stable-region shading and the jω line extend past any view. At a fixed ω₀ the frame stays put while Q moves the poles along the circle (`screens/BUG-196-after.png`). Tests: `backend/tests/test_second_order_pole_frame.py` (12 settings: poles and circle inside, underdamped pair spans > 30 % of the height, frame steady in Q; 4 fail on the old code).
 
+### BUG-197 · shared Hub (seen in `block_diagram_builder`) · Producer-only sims said "Hub data was not applied" when the Hub held the other domain
+
+- **Severity:** broken control (misleading message)
+- **Steps:** Push a CT system to the Hub (e.g. second_order_system → Push to Hub), then open block_diagram_builder (or any producer-only sim whose domain differs, e.g. a 3D sim after pushing a DT system).
+- **Expected:** producer-only sims export to the Hub and never import, so no pull and no warning.
+- **Actual:** banner "Hub contains a continuous-time system — this simulation works in discrete-time. Hub data was not applied." (BDB even supports CT). BUG-176 exempted producer-only sims from the rejected-pull banner only; the domain and SISO/MIMO checks ran first.
+- **Fix:** `useSimulation` skips the Hub pull loop entirely when `metadata.hub_producer_only` (12 sims). Checked in the browser with a CT system in the Hub: block_diagram_builder and ball_beam_3d show no banner; the DT consumer inverse_z_transform still does.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
