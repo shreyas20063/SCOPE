@@ -321,8 +321,8 @@ function PropertiesPanel({ properties, eigenvalues, isStable, isMarginal, system
             <thead>
               <tr>
                 <th>Pole</th>
-                <th>\u03c9<sub>n</sub> (rad/s)</th>
-                <th>\u03b6</th>
+                <th>ω<sub>n</sub> (rad/s)</th>
+                <th>ζ</th>
                 <th>Type</th>
               </tr>
             </thead>
@@ -509,7 +509,7 @@ export default function StateSpaceViewer({ metadata, plots, onButtonClick, isUpd
       {/* Error banner */}
       {errorMsg && (
         <div className="ss-error" role="alert">
-          <span className="ss-error-icon">\u26A0</span>
+          <span className="ss-error-icon">⚠</span>
           <span>{errorMsg}</span>
         </div>
       )}
