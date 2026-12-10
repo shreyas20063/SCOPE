@@ -841,6 +841,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** nothing changed; every Apply POSTed /execute → 400 Bad Request (network log). main.py dispatches custom actions to `handle_action`; this simulator named its handler `execute`.
 - **Fix:** renamed to `handle_action` (`execute` kept as an alias). A scan of all 57 simulators found no other one whose viewer sends actions without a `handle_action`. Test `backend/tests/test_vector_freq_response_expression.py` posts the action through the real /execute route (400 on the old code). Browser: 3(s+2)/(s+4) → Zero −2, Pole −4; 1/(s(s+1)) → poles 0, −1.
 
+### BUG-255 · shared `core/tf_parser` (vector_freq_response, root_locus) · Expression parser mis-read and silently truncated input
+
+- **Severity:** wrong maths
+- **Steps:** vector_freq_response H(s) box (after BUG-254) or root_locus expression input: (s²+1)/(s+1)^2; s^; (s+1; s^2.5; abc; s/0.
+- **Expected:** (s+1)^2 = s² + 2s + 1; malformed input rejected with a message.
+- **Actual:** (s+1)^2 → s (denominator "1, 0"); "(s+1" → s; "s^", "s+" → s; "s^2.5" → 0.5s²; "1/(s-)" → 1/s; "abc" → 1; "s/0" accepted with a zero denominator.
+- **Fix:** each side of the top-level '/' parsed with sympy (character whitelist, balanced parentheses, one '/', implicit products like 2(s+1), s(s+2)) and required to be a polynomial in s with whole-number powers; zero denominator rejected. Test `backend/tests/test_tf_parser.py`: 20 valid textbook forms give exactly the old coefficient strings (except the corrected (s+1)^2) and 15 malformed inputs raise (16 fail on the old parser). 116 root_locus/vector_freq_response tests pass; benchmarks 25/25, 0 of 12,568 differ. Browser: zeros ±j, double pole −1; "Parse error: Unbalanced parentheses".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
