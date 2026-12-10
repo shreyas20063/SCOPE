@@ -1674,7 +1674,10 @@ SIMULATION_CATALOG = [
                 {"value": "auto_causal", "label": "Causal (outside all poles)"},
                 {"value": "auto_anticausal", "label": "Anti-causal (inside all poles)"},
                 {"value": "annular", "label": "Annular Ring (two-sided)"},
-            ], "default": "auto_causal", "group": "Region of Convergence"},
+            ], "default": "auto_causal", "group": "Region of Convergence",
+             # right/left-sided families fix their own ROC; the selector did
+             # nothing there (BUG-230)
+             "visible_when": {"signal_family": ["two_sided", "second_order", "damped_sinusoid", "custom_rational"]}},
 
             {"type": "slider", "name": "num_samples", "label": "Samples", "min": 10, "max": 60, "step": 1, "default": 30, "group": "Display"},
             {"type": "checkbox", "name": "show_convergence", "label": "Show Convergence", "default": False, "group": "Display"},

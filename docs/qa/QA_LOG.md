@@ -646,6 +646,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** title "(z₀ in ROC)" with no partial-sum trace — only n ≥ 0 was summed.
 - **Fix:** symmetric partial sums S_K = Σ_{|n|<K} x[n]z₀⁻ⁿ (identical to the old series for right-sided sequences), capped at the computed samples. Tests in `backend/tests/test_z_transform_roc_convergence.py` (left-sided case fails on the old code). Browser: left-sided sums end at −0.070 − 0.921j after 10 terms, heading to H(z₀) = −0.054 − 0.940j.
 
+### BUG-230 · `z_transform_roc` · ROC Region selector shown for families that ignore it
+
+- **Severity:** functional (inert control)
+- **Steps:** Signal Family → Right-sided (or Left-sided); ROC Region → Anti-causal.
+- **Expected:** either the ROC changes or the control is not offered.
+- **Actual:** nothing changes — the backend forces causal/anti-causal for these families — but the selector stays visible and keeps the chosen value.
+- **Fix:** `visible_when` limits the selector to two-sided, second-order, damped sinusoid and custom families. Test `backend/tests/test_z_transform_roc_controls.py` asserts the selector is visible exactly for the families where the selection changes the ROC (fails on the old catalog). Browser: hidden for right/left-sided, shown for two-sided/custom.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
