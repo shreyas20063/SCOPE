@@ -20,6 +20,8 @@ import numpy as np
 from typing import Any, Dict, List, Optional, Tuple
 from scipy import signal
 
+from core.freq_margins import analysis_response, dc_gain, eval_tf, low_freq_phase, margins as shared_margins
+
 from .base_simulator import BaseSimulator
 
 
@@ -412,60 +414,34 @@ class SteadyStateErrorSimulator(BaseSimulator):
     @staticmethod
     def _compute_margins(num_L: np.ndarray,
                          den_L: np.ndarray) -> Dict[str, Any]:
-        """Compute gain margin, phase margin, and crossover frequencies."""
-        try:
-            sys_L = signal.TransferFunction(num_L, den_L)
-            w = np.logspace(-3, 4, 2000)
-            w, H_resp = signal.freqresp(sys_L, w)
+        """Gain/phase margins and the loop Bode data.
 
+        Margins by the shared rules (core/freq_margins.py): phase anchored to
+        its low-frequency asymptote, every crossover (nearest instability),
+        read on a grid spanning all poles/zeros. The old code unwrapped from
+        np.angle's branch, so every Type-2/3 preset read PM 232°–359° for
+        loops whose PM is −1° to −128° (BUG-295).
+        """
+        try:
+            w = np.logspace(-3, 4, 2000)
+            H_resp = eval_tf(num_L, den_L, w)
             mag = np.abs(H_resp)
             phase_deg = np.degrees(np.unwrap(np.angle(H_resp)))
+            phase_deg = phase_deg + 360.0 * np.round(
+                (low_freq_phase(num_L, den_L) - phase_deg[0]) / 360.0)
 
-            # Gain crossover: |L(jw)| = 1 (0 dB)
-            gc_idx = None
-            for i in range(len(mag) - 1):
-                if (mag[i] >= 1.0 and mag[i + 1] < 1.0) or \
-                   (mag[i] <= 1.0 and mag[i + 1] > 1.0):
-                    # Linear interpolation
-                    frac = (1.0 - mag[i]) / (mag[i + 1] - mag[i])
-                    gc_idx = i
-                    w_gc = w[i] + frac * (w[i + 1] - w[i])
-                    phase_gc = phase_deg[i] + frac * (phase_deg[i + 1] - phase_deg[i])
-                    break
-
-            # Phase crossover: angle(L(jw)) = -180°
-            pc_idx = None
-            for i in range(len(phase_deg) - 1):
-                if (phase_deg[i] >= -180 and phase_deg[i + 1] < -180) or \
-                   (phase_deg[i] <= -180 and phase_deg[i + 1] > -180):
-                    frac = (-180 - phase_deg[i]) / (phase_deg[i + 1] - phase_deg[i])
-                    pc_idx = i
-                    w_pc = w[i] + frac * (w[i + 1] - w[i])
-                    mag_pc = mag[i] + frac * (mag[i + 1] - mag[i])
-                    break
+            w_an, _, mag_an, ph_an, _ = analysis_response(num_L, den_L, w)
+            m = shared_margins(w_an, mag_an, ph_an, dc_gain(num_L, den_L))
 
             result: Dict[str, Any] = {
                 "w": w.tolist(),
                 "mag_db": (20 * np.log10(np.maximum(mag, 1e-20))).tolist(),
                 "phase_deg": phase_deg.tolist(),
             }
-
-            if gc_idx is not None:
-                pm = 180.0 + phase_gc
-                result["PM"] = float(pm)
-                result["w_gc"] = float(w_gc)
-            else:
-                result["PM"] = float("inf")
-                result["w_gc"] = None
-
-            if pc_idx is not None:
-                gm = -20 * np.log10(max(mag_pc, 1e-20))
-                result["GM"] = float(gm)
-                result["w_pc"] = float(w_pc)
-            else:
-                result["GM"] = float("inf")
-                result["w_pc"] = None
-
+            result["PM"] = float(m["phase_margin_deg"]) if m["phase_margin_deg"] is not None else float("inf")
+            result["w_gc"] = m["gain_crossover_freq"]
+            result["GM"] = float(m["gain_margin_db"]) if m["gain_margin_db"] is not None else float("inf")
+            result["w_pc"] = m["phase_crossover_freq"]
             return result
         except Exception:
             return {"w": [], "mag_db": [], "phase_deg": [],

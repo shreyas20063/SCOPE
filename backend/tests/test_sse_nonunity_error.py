@@ -33,3 +33,28 @@ def test_unity_error_unchanged():
     ess, tr = _err("ramp", feedback_type="unity")
     assert abs(ess - 0.5) < 1e-9 and abs(tr["y"][-1] - 0.5) < 0.01
     assert tr["name"] == "Error e(t)"
+
+
+def _ref_pm(num, den):
+    """PM from |L| = 1 by root-finding; wrap(180° + ∠L) needs no unwrapping."""
+    import numpy as np
+    from scipy.optimize import brentq
+    L = lambda w: np.polyval(num, 1j * w) / np.polyval(den, 1j * w)
+    w = np.logspace(-4, 4, 100001)
+    m = np.abs(L(w)) - 1.0
+    pms = []
+    for i in np.where(np.diff(np.sign(m)))[0]:
+        wg = brentq(lambda x: abs(L(x)) - 1.0, w[i], w[i + 1])
+        pms.append(((180.0 + np.degrees(np.angle(L(wg)))) % 360.0 + 180.0) % 360.0 - 180.0)
+    return min(pms, key=abs)
+
+
+def test_type2_and_type3_phase_margins():
+    # BUG-295: Type-2/3 presets read PM 232°–359° (360° branch error).
+    for preset in ("type2_standard", "type2_complex", "type3"):
+        for K in (2, 50):
+            s = SteadyStateErrorSimulator("steady_state_error")
+            s.initialize({"plant_preset": preset, "gain_K": K})
+            pm = s.get_state()["metadata"]["phase_margin"]
+            num, den = s._get_plant_tf()
+            assert abs(pm - _ref_pm(num, den)) < 0.2, (preset, K, pm)

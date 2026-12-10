@@ -1148,6 +1148,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the panel said e_ss = 0 (and the plot annotated "e(t) → 0") while the plotted curve was r − y, which settles at 0.50 (y → T(0) = 1/2).
 - **Fix:** for non-unity H the error plot simulates the actuating error through E/R = D_G·D_H/(D_G·D_H + N_G·N_H) and is labelled "Actuating error r − h∗y"; unity feedback keeps e = r − y (identical signal). H = 2: step → 0, ramp → 0.2499 (panel 0.25). Test `backend/tests/test_sse_nonunity_error.py` (fails on the old code). Benchmarks CS05/CS06 unchanged.
 
+### BUG-295 · `steady_state_error` · Phase margin 232°–359° on every Type-2/3 preset
+
+- **Severity:** wrong maths
+- **Steps:** Plant Type-2 standard / Type-2 complex / Type-3, any K; read PM in the margins panel.
+- **Expected:** e.g. Type-2 standard K 10: PM −5.7°; Type-3 K 10: −108.4° (closed loop unstable).
+- **Actual:** 354.3° and 251.6° — the loop phase was unwrapped from np.angle's branch (first sample at +179° instead of −181°), the same defect as BUG-273. 15 of 55 preset × gain cases wrong.
+- **Fix:** margins by the shared rules (`core/freq_margins.py`, analysis grid, anchored phase, all crossovers); the Bode-phase trace anchored the same way. 0 of 55 differ from python-control. Test added to `backend/tests/test_sse_nonunity_error.py` (independent root-finding PM; fails on the old code). Benchmarks unchanged (CS05/CS06 record no margins).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
