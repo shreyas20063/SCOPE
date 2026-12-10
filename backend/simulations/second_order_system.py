@@ -28,8 +28,10 @@ class SecondOrderSystemSimulator(BaseSimulator):
     FREQ_POINTS = 2000
 
     # Fixed axis ranges (from original visuals.py)
-    POLE_ZERO_X_RANGE = [-600, 50]
-    POLE_ZERO_Y_RANGE = [-120, 120]
+    # Pole-zero frame in units of omega_0 (BUG-196): the omega_0 circle and the
+    # underdamped poles always fit; Q moves the poles in a steady frame.
+    POLE_ZERO_RADIUS = 1.3      # half-height, x omega_0
+    POLE_ZERO_RHP = 0.3         # visible right half-plane, x omega_0
     BODE_MAG_X_RANGE = [0.1, 10000]
     BODE_MAG_Y_RANGE = [-80, 40]
     BODE_PHASE_Y_RANGE = [-200, 10]
@@ -271,42 +273,26 @@ class SecondOrderSystemSimulator(BaseSimulator):
         # Get damping type for title
         damping_label = "Underdamped" if Q > 0.5 else ("Critical" if abs(Q - 0.5) < 0.01 else "Overdamped")
 
-        # Default fixed axis limits
-        default_xlim = self.POLE_ZERO_X_RANGE
-        default_ylim = self.POLE_ZERO_Y_RANGE
-
-        # Calculate actual pole bounds for auto-adjusting
-        pole_x_values = []
-        pole_y_values = []
-        for pole in self._poles:
-            if np.iscomplex(pole):
-                pole_x_values.append(pole.real)
-                pole_y_values.append(abs(pole.imag))
-            else:
-                pole_x_values.append(float(pole))
-
-        # Determine if we need to expand axes (only expand, never shrink)
-        margin = 0.15
-        xlim = list(default_xlim)
-        ylim = list(default_ylim)
-
-        if pole_x_values:
-            min_x = min(pole_x_values)
-            if min_x < default_xlim[0]:
-                xlim[0] = min_x * (1 + margin) if min_x < 0 else min_x - abs(min_x) * margin
-
-        if pole_y_values:
-            max_y = max(pole_y_values)
-            if max_y > default_ylim[1]:
-                ylim[1] = max_y * (1 + margin)
-                ylim[0] = -ylim[1]
+        # Frame scaled to omega_0 (BUG-196). The fixed [-600, 50] x [-120, 120]
+        # frame carried over from the desktop version (larger omega_0) put the
+        # default poles (|p| = 10) in a 650-unit-wide plane: both poles merged
+        # into one blob against the j-omega axis and the omega_0 circle vanished.
+        # Widened only for the far overdamped pole (up to ~20 omega_0 at Q = 0.1).
+        radius = self.POLE_ZERO_RADIUS * omega_0
+        far = max(abs(complex(p).real) for p in self._poles)
+        xlim = [-max(radius, 1.15 * far), self.POLE_ZERO_RHP * omega_0]
+        ylim = [-radius, radius]
 
         traces = []
 
+        # The 1:1 aspect makes Plotly widen one range to fit the plot's shape,
+        # so the region and the axis line extend far past any view (clipped).
+        reach = 20 * max(-xlim[0], ylim[1])
+
         # Shade stable region (left half-plane) with emerald green
         traces.append({
-            "x": [xlim[0], 0, 0, xlim[0], xlim[0]],
-            "y": [ylim[0], ylim[0], ylim[1], ylim[1], ylim[0]],
+            "x": [-reach, 0, 0, -reach, -reach],
+            "y": [-reach, -reach, reach, reach, -reach],
             "type": "scatter",
             "mode": "lines",
             "fill": "toself",
@@ -320,7 +306,7 @@ class SecondOrderSystemSimulator(BaseSimulator):
         # Add imaginary axis (jω axis) - the stability boundary
         traces.append({
             "x": [0, 0],
-            "y": [ylim[0], ylim[1]],
+            "y": [-reach, reach],
             "type": "scatter",
             "mode": "lines",
             "line": {"color": self.IMAGINARY_AXIS_COLOR, "width": 2.5, "dash": "solid"},
@@ -395,6 +381,9 @@ class SecondOrderSystemSimulator(BaseSimulator):
                     "zerolinecolor": "rgba(0, 0, 0, 0.5)",
                     "zerolinewidth": 1,
                     "range": xlim,
+                    # widen toward the left half-plane, keep the RHP sliver
+                    "constrain": "range",
+                    "constraintoward": "right",
                     "fixedrange": False,
                 },
                 yaxis={

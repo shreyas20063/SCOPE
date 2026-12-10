@@ -378,6 +378,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** double pole at −ω₀/2 (half the true distance); with the rounded 0.707, Q ∈ (0.707, 0.70711) took √(negative) for ω_r.
 - **Fix:** −ω₀ and the exact 1/√2 threshold. Tests: `backend/tests/test_second_order_poles.py` (every branch against `np.roots` of the denominator, 9 settings; 4 fail on the old code, the 5 already-correct branches pass on both).
 
+### BUG-196 · `second_order_system` · Pole-zero map unreadable: fixed 650-unit frame for poles of size ~10
+
+- **Severity:** visual
+- **Steps:** open the sim (ω₀ = 10, Q = 1); or ω₀ = 1.
+- **Expected:** the two poles, the ω₀ circle and the stable region legible at every setting.
+- **Actual:** a fixed [−600, 50] × [−120, 120] frame (a constant from the desktop version, which had larger ω₀): at the defaults the conjugate pair (−5 ± 8.66j) merged into one blob against the jω axis and the ω₀ circle was invisible; at ω₀ = 1 the poles were a speck. Screen: `screens/BUG-196-before.png`.
+- **Fix:** frame in units of ω₀: ±1.3ω₀ vertically, from −max(1.3ω₀, 1.15·|far pole|) to +0.3ω₀; Plotly's 1:1 aspect widens it toward the left half-plane (`constraintoward: right`); stable-region shading and the jω line extend past any view. At a fixed ω₀ the frame stays put while Q moves the poles along the circle (`screens/BUG-196-after.png`). Tests: `backend/tests/test_second_order_pole_frame.py` (12 settings: poles and circle inside, underdamped pair spans > 30 % of the height, frame steady in Q; 4 fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
