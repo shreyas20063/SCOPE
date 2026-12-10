@@ -1014,6 +1014,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** absent: commit 156c40ba added it (and High GM, Low PM) to the simulator's schema but not to the catalog the UI renders.
 - **Fix:** added to the catalog dropdown. Browser: K 3 → Stable, GM 6.02 dB, PM 20.04°, ω_pc 1.41; K 6 → Marginally Stable, GM 0 dB, PM 0°; K 6.5 → Unstable. "High GM, Low PM" is left out — see needs-decision (it has no gain crossover for any K on the slider).
 
+### BUG-278 · `nyquist_bode_comparison` · Margins and closed-loop metrics depended on the plot window
+
+- **Severity:** wrong maths
+- **Steps:** 2nd Order, K 10, ζ 0.1 (PM 3.8° at 16.6 rad/s); set Max Freq (10^x) to 1.
+- **Expected:** the same PM 3.8°, BW 25.75 rad/s, M_r 23.6 dB — the window only changes what is drawn.
+- **Actual:** "PM ∞", no BW, M_r 3.08 dB; likewise Min Freq 10^0 on K/(s(s+1)(s+2)), K 3 dropped the 0.97 rad/s crossover (PM ∞). A window starting above the corners also put the phase on the wrong branch (five poles below 1 rad/s: −61° instead of −421°).
+- **Fix:** margins, BW and M_r are read on an analysis grid spanning every pole/zero by three decades each side (containing the display samples exactly); the phase is anchored at its low end and the plotted curve reuses those samples. The phase-crossover marker sits on the level actually crossed. Tests added to `backend/tests/test_nyquist_bode_margins.py` (2 fail on the previous code). Browser: PM 3.8° / BW 25.75 at Max Freq 10^3 and 10^1.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

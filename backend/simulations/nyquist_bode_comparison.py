@@ -302,32 +302,51 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         self._zeros = np.roots(self._num_coeffs) if len(self._num_coeffs) > 1 else np.array([])
         self._poles = np.roots(self._den_coeffs) if len(self._den_coeffs) > 1 else np.array([])
 
+    def _eval_H(self, omega: np.ndarray) -> np.ndarray:
+        s = 1j * omega
+        num_val = np.polyval(self._num_coeffs, s)
+        den_val = np.polyval(self._den_coeffs, s)
+        den_val = np.where(np.abs(den_val) < 1e-30, 1e-30, den_val)  # avoid ÷0
+        return num_val / den_val
+
     def _compute_frequency_response(self) -> None:
-        """Evaluate H(jω) across the frequency range."""
+        """Evaluate H(jω) on the display window and on the analysis grid."""
         freq_min = float(self.parameters["freq_min_exp"])
         freq_max = float(self.parameters["freq_max_exp"])
         self._omega = np.logspace(freq_min, freq_max, self.FREQ_POINTS)
 
-        s = 1j * self._omega
-        num_val = np.polyval(self._num_coeffs, s)
-        den_val = np.polyval(self._den_coeffs, s)
-
-        # Avoid division by zero
-        den_val = np.where(np.abs(den_val) < 1e-30, 1e-30, den_val)
-        self._H = num_val / den_val
-
-        magnitude = np.abs(self._H)
-        magnitude = np.clip(magnitude, 1e-30, None)  # Avoid log(0)
-        self._magnitude_db = 20.0 * np.log10(magnitude)
-        self._phase_deg = np.unwrap(np.angle(self._H)) * 180.0 / np.pi
+        # Analysis grid. Margins and closed-loop metrics used to be read off
+        # the display window, so a crossover or resonance outside it vanished
+        # (ζ=0.1, K=10: PM 3.8° at 16.6 rad/s became "PM ∞" with Max Freq 10;
+        # BUG-278). This grid spans every pole/zero by three decades on each
+        # side and contains the display samples exactly.
+        roots = [np.roots(np.trim_zeros(np.atleast_1d(c), "f"))
+                 for c in (self._num_coeffs, self._den_coeffs)
+                 if len(np.trim_zeros(np.atleast_1d(c), "f")) > 1]
+        radii = np.abs(np.concatenate(roots)) if roots else np.array([])
+        radii = radii[radii > 1e-9]
+        lo = min(self._omega[0], 1e-3 * (radii.min() if len(radii) else 1.0))
+        hi = max(self._omega[-1], 1e3 * (radii.max() if len(radii) else 1.0))
+        n_an = int(np.clip(400 * np.log10(hi / lo), 2000, 8000))
+        self._omega_an = np.union1d(np.logspace(np.log10(lo), np.log10(hi), n_an), self._omega)
+        self._H_an = self._eval_H(self._omega_an)
+        self._mag_db_an = 20.0 * np.log10(np.clip(np.abs(self._H_an), 1e-30, None))
+        phase_an = np.degrees(np.unwrap(np.angle(self._H_an)))
         # np.unwrap starts on the (-180°, 180°] branch of the first sample, so a
         # Type-2 plant began at +179.4° instead of -180.6° and every margin read
         # off it was 360° out (PM 319° for 1/(s²(s+1)), BUG-273). Shift the whole
         # curve by the multiple of 360° that puts it on the low-frequency
         # asymptote ∠(b₀/a₀) − 90°·(poles at 0 − zeros at 0), a negative ratio
-        # taken as −180° (lag convention).
-        self._phase_deg = self._phase_deg + 360.0 * np.round(
-            (self._low_freq_phase() - self._phase_deg[0]) / 360.0)
+        # taken as −180° (lag convention) — at the grid's low end, three decades
+        # below every corner, where that asymptote actually holds.
+        self._phase_an = phase_an + 360.0 * np.round(
+            (self._low_freq_phase() - phase_an[0]) / 360.0)
+
+        # Display window: the same samples, phase on the same branch.
+        idx = np.searchsorted(self._omega_an, self._omega)
+        self._H = self._H_an[idx]
+        self._magnitude_db = self._mag_db_an[idx]
+        self._phase_deg = self._phase_an[idx]
 
         # Nyquist display clipping: mask extreme |H| once, reused by plot + state.
         self._nyq_clip_mask = np.abs(self._H) < self.NYQUIST_MAG_CLIP
@@ -347,9 +366,9 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
     def _compute_stability_margins(self) -> None:
         """Compute gain margin, phase margin, and stability status."""
-        mag_db = self._magnitude_db
-        phase = self._phase_deg
-        omega = self._omega
+        mag_db = self._mag_db_an          # analysis grid, not the display window
+        phase = self._phase_an
+        omega = self._omega_an
 
         def _crossings(f, other):
             """(ω, other(ω)) at every sign change of f, log-ω interpolated."""
@@ -452,7 +471,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         elif len(char_poly) == 0:
             return
 
-        T = self._H / (1.0 + self._H)
+        T = self._H_an / (1.0 + self._H_an)
         T_mag = np.abs(T)
 
         # |T(0)| from the polynomials directly (robust for Type ≥ 1 plants
@@ -468,8 +487,8 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         mr = float(T_mag[peak_idx])
         self._stability_info["cl_resonance_peak_db"] = round(float(20.0 * np.log10(max(mr, 1e-30))), 2)
         # ωr only exists when there is an actual interior peak above |T(0)|.
-        if mr > t0 * 1.001 and 0 < peak_idx < len(self._omega) - 1:
-            self._stability_info["cl_resonance_freq"] = round(float(self._omega[peak_idx]), 4)
+        if mr > t0 * 1.001 and 0 < peak_idx < len(self._omega_an) - 1:
+            self._stability_info["cl_resonance_freq"] = round(float(self._omega_an[peak_idx]), 4)
 
         # Bandwidth: first crossing of |T| below |T(0)|/√2 (log-interpolated).
         thresh = t0 / np.sqrt(2.0)
@@ -478,7 +497,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             i = below[0]
             m0, m1 = T_mag[i - 1], T_mag[i]
             frac = (m0 - thresh) / (m0 - m1) if m0 != m1 else 0.0
-            w_bw = self._omega[i - 1] * (self._omega[i] / self._omega[i - 1]) ** frac
+            w_bw = self._omega_an[i - 1] * (self._omega_an[i] / self._omega_an[i - 1]) ** frac
             self._stability_info["cl_bandwidth"] = round(float(w_bw), 4)
 
     # =========================================================================
@@ -646,9 +665,12 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         # Phase crossover marker
         if si.get("phase_crossover_freq") is not None:
             pc_freq = si["phase_crossover_freq"]
+            # the crossing may be of −540° etc. (BUG-274): mark it where it is
+            ph = float(np.interp(np.log10(pc_freq), np.log10(self._omega_an), self._phase_an))
+            pc_level = 180.0 + 360.0 * round((ph - 180.0) / 360.0)
             traces.append({
                 "x": [pc_freq],
-                "y": [-180],
+                "y": [pc_level],
                 "type": "scatter",
                 "mode": "markers",
                 "name": f"Phase Crossover (ω={pc_freq:.2g})",

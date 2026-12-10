@@ -88,3 +88,28 @@ def test_stability_verdict_is_the_closed_loop_one():
     assert _status(preset="marginally_stable", gain_K=6.5) == "Unstable"
     # 1/s²: CL s² + 1, poles ±j.
     assert _status(preset="custom", gain_K=1, custom_num="1", custom_den="1, 0, 0") == "Marginally Stable"
+
+
+def test_margins_do_not_depend_on_the_plot_window():
+    # BUG-278: ζ=0.1, K=10 crosses 0 dB at 16.6 rad/s; with Max Freq 10 rad/s
+    # the window cut it off and the banner said PM ∞.
+    base = dict(preset="second_order", gain_K=10, omega_0=5, zeta=0.1)
+    _, ref = _info(**base, freq_min_exp=-2, freq_max_exp=3)
+    for win in (dict(freq_max_exp=1), dict(freq_min_exp=0, freq_max_exp=1)):
+        _, si = _info(**base, **win)
+        assert abs(si["phase_margin_deg"] - ref["phase_margin_deg"]) < 0.05
+        assert abs(si["gain_crossover_freq"] - ref["gain_crossover_freq"]) < 1e-3
+        assert abs(si["cl_bandwidth"] - ref["cl_bandwidth"]) < 1e-2
+        assert abs(si["cl_resonance_peak_db"] - ref["cl_resonance_peak_db"]) < 0.1
+    # K/(s(s+1)(s+2)), K=3: ω_gc = 0.97 is below a 1 rad/s window
+    _, si = _info(preset="marginally_stable", gain_K=3, freq_min_exp=0)
+    assert abs(si["phase_margin_deg"] - 20.04) < 0.05
+
+
+def test_phase_branch_when_the_window_starts_above_the_corners():
+    # five poles below 1 rad/s: at ω = 1 the phase is ≈ −421°, not −61°
+    den = np.poly([-0.5, -0.2, -0.1, -0.05, -0.02])
+    s, _ = _info(preset="custom", gain_K=1, custom_num="1",
+                 custom_den=", ".join(f"{c:.12g}" for c in den), freq_min_exp=0)
+    expect = -sum(np.degrees(np.arctan(1.0 / a)) for a in (0.5, 0.2, 0.1, 0.05, 0.02))
+    assert abs(s._phase_deg[0] - expect) < 1e-6
