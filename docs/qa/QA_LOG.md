@@ -325,6 +325,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** `MetricRow` defaulted to an inline `#dde0e7` (the old dark-theme text colour): Aperture, Focal Length, Wavelength, NA, Rayleigh limit, EE50/EE80, peak, PSNR, MSE and Edge Preservation rendered at 1.16:1 contrast, i.e. invisible. Units read "um" next to "μm" on the plot axes. Screens: `screens/BUG-189-before.png`.
 - **Fix:** default value colour `var(--ink)`; ochre values use the deeper text ochre (#a06f0c); "um" → "μm" (status bar, PSF tab, metric cards); "Peak Intensity" relabelled "Sampled Peak" (since BUG-185 it is the pixel-sampled peak relative to a perfect lens, distinct from the Strehl ratio). Contrast linter: 0 low-contrast elements on all three tabs (`screens/BUG-189-after.png`).
 
+### BUG-190 · shared Plotly theme (seen in `lens_optics`) · Image heatmaps framed by stray axis lines and ticks
+
+- **Severity:** visual (reskin regression)
+- **Steps:** lens_optics → Images tab (also the PSF heatmap on PSF Analysis).
+- **Expected:** image plots whose axes hide tick labels and grid show just the image.
+- **Actual:** an L-shaped ink axis line with outside ticks framed each image and the empty space above it. Plotly 2.35 sets `showline` to `!!linecolor` (`line_grid_defaults.js`), and the theme gives every axis a `linecolor`; heatmaps (`2dMap` traces) default ticks to outside (`layout_defaults.js`). Screens: `screens/BUG-190-before.png`.
+- **Fix:** `plotTheme.js` `axis()`: an axis with `showticklabels: false` and `showgrid: false` and no explicit `showline` gets `showline: false`, `ticks: ''`. Explicit lines are kept (signal_operations' shared-x top panel still framed); ordinary axes unchanged. Checked with the bundled theme in Node (passes; old theme fails) and in the browser (`screens/BUG-190-after.png`).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

@@ -79,6 +79,13 @@ function axis(ax) {
     a.zerolinecolor = INK_4;
   }
   a.linecolor = a.linecolor ? lineRole(a.linecolor) : INK_3;
+  // Plotly turns the axis line on whenever linecolor is given, and heatmaps
+  // default to outside ticks. A bare axis (no tick labels, no grid) is an
+  // image frame: keep it clean unless the figure asks for a line or ticks.
+  if (a.showticklabels === false && a.showgrid === false && a.showline === undefined) {
+    a.showline = false;
+    if (a.ticks === undefined) a.ticks = '';
+  }
   if (a.tickcolor) a.tickcolor = lineRole(a.tickcolor);
   // Axis label colours that are hues (dual-axis plots) are kept, mapped.
   a.tickfont = font(a.tickfont, { color: INK_3, keepColorIfHue: true });
