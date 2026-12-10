@@ -14,6 +14,13 @@ import '../styles/AudioFreqResponseViewer.css';
 // ─────────────────────────────────────────────────
 // SVG S-Plane Component
 // ─────────────────────────────────────────────────
+
+// 1st, 2nd, 3rd, 4th … 11th, 12th, 13th, 21st (was always 'th': "1th order", BUG-260)
+function ordinal(n) {
+  const v = Math.abs(n) % 100;
+  const suf = (v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[v % 10] || 'th');
+  return `${n}${suf}`;
+}
 
 const SVG_SIZE = 520;
 const PAD = 50;
@@ -490,7 +497,7 @@ function AudioFreqResponseViewer({ metadata, plots, currentParams, onParamChange
           {stabilityBadge}
           {filterBadge}
           <span className="afr-tf-info">
-            {metadata?.system_order ?? 0}th order &middot; {poles.length}P {zeros.length}Z &middot; K={metadata?.gain_K ?? 1}
+            {ordinal(metadata?.system_order ?? 0)} order &middot; {poles.length}P {zeros.length}Z &middot; K={metadata?.gain_K ?? 1}
           </span>
         </div>
       </div>

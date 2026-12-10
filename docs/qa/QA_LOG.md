@@ -878,6 +878,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the parser copied from the old block-diagram code produced numerator s for 3(s+2) (zero at 0, wrong K), denominator s for s(s+1) and for (s+1)^2, and accepted "s^", "(s+1", "s^2.5", "abc", "1/(s-)".
 - **Fix:** `_parse_ratio` now uses the shared sympy-based parser (new `core.tf_parser.parse_tf_coefficients`, float lists; `parse_tf_expression` formats it); the copied helpers are removed. Test `backend/tests/test_audio_freq_parse_tf.py` through the parse_tf action (8 of 11 fail on the old code). Browser: "H(s) = 3 (s + 2) / (s + 4) · K=3".
 
+### BUG-260 · `audio_freq_response` · "1th order", "2th order"
+
+- **Severity:** visual (text)
+- **Actual:** the system badge always appended "th": "1th order · 1P 1Z".
+- **Fix:** ordinal suffix (1st, 2nd, 3rd, 4th, 11th–13th). Browser: "1st / 2nd / 3rd order".
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
