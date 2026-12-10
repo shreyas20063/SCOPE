@@ -435,6 +435,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** badge colours are sent by the backend as Tailwind hex values (the CSS codemod cannot reach them): amber `#f59e0b` text on its own 15 % tint read 1.74:1; the Transformed DC value used plain ochre (2.99:1).
 - **Fix:** backend sends textbook ink hues at text weight (brick, deep ochre #a06f0c, navy, plum, forest); DC metric uses deep ochre. Contrast linter: 0 with all five operations active. No numerical change.
 
+### BUG-203 · `feedback_convergence` · Partial sums wrong for alternating divergent gains
+
+- **Severity:** wrong maths
+- **Steps:** Feedback Gain p₀ = −2 (or preset Alternating Diverge p₀ = −1.3), Number of Samples 30 → Partial Sum S[n].
+- **Expected:** S[n] = (1 − p₀ⁿ⁺¹)/(1 − p₀): for p₀ = −2: 1, −1, 3, −5, 11, −21, 43, −85, then off-scale.
+- **Actual:** S[n] was the cumulative sum of the display-clipped terms (|y| ≤ 50): p₀ = −2, n = 6 showed 29 instead of 43; p₀ = −1.3 was off by up to 55 while still inside the ±100 plot range. Positive divergent gains were unaffected (their sums leave the range first).
+- **Fix:** partial sums from the exact terms, clipped only for display. Browser: 1, −1, 3, −5, 11, −21, 43, −85, 100 (clip). Tests: `backend/tests/test_feedback_convergence_partial_sums.py` (closed form, 10 gains; −2 and −1.3 fail on the old code).
+- **Benchmarks:** none use feedback_convergence.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

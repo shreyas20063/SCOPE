@@ -211,9 +211,11 @@ class FeedbackConvergenceSimulator(BaseSimulator):
             envelope = abs_p0 ** n
         envelope_clipped = np.clip(envelope, 0, self.MAX_DISPLAY_VALUE)
 
-        # Partial sums: S[n] = sum_{k=0}^{n} p₀^k
-        # Use clipped y for partial sums so they don't overflow
-        partial_sums = np.cumsum(y_clipped)
+        # Partial sums: S[n] = sum_{k=0}^{n} p₀^k, from the exact terms (|p₀| <= 2,
+        # n < 30, so no overflow). Summing the display-clipped terms made the
+        # alternating divergent sums wrong inside the plotted range: p₀ = -2,
+        # n = 6 showed 29 instead of 43 (BUG-203). Clip only for display.
+        partial_sums = np.cumsum(y)
         partial_sums_clipped = np.clip(
             partial_sums, -self.MAX_DISPLAY_VALUE * 2, self.MAX_DISPLAY_VALUE * 2
         )
