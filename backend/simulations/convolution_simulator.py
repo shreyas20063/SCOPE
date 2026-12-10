@@ -389,7 +389,26 @@ class ConvolutionSimulator(BaseSimulator):
         return self.get_state()
 
     def reset(self) -> Dict[str, Any]:
-        """Reset animation to initial state while preserving current mode and signals."""
+        """Reset every parameter to its default (the panel's "Reset to Defaults").
+
+        The playback button that rewinds t0 while keeping the chosen signals is
+        the separate 'rewind' action (BUG-174: both used to call this method, so
+        "Reset to Defaults" never left Custom Expressions or a chosen preset).
+        """
+        self.parameters = self.DEFAULT_PARAMS.copy()
+        self._initialized = True
+        self._error_message = None
+        self._compute()
+        return self.get_state()
+
+    def handle_action(self, action: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Custom button actions routed from the frontend."""
+        if action == "rewind":
+            return self.rewind()
+        return self.get_state()
+
+    def rewind(self) -> Dict[str, Any]:
+        """Rewind the animation to t0 = 0, keeping the current mode and signals."""
         # Preserve current mode and signal settings
         current_mode = self.parameters.get("mode", "continuous")
         current_input_mode = self.parameters.get("input_mode", "preset")

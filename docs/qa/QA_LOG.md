@@ -179,6 +179,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Benchmarks:** unchanged (0 of 12,568; no benchmark uses sinc).
 - **Re-verified:** y(1) = 0.4539 (0.5 % quadrature error vs 0.4514); y(0) = 2·Si(π)/π = 1.1790 exactly.
 
+### BUG-174 · `convolution_simulator` · "Reset to Defaults" kept Custom Expressions, mode and preset
+
+- **Severity:** broken control
+- **Steps:** Input Source → Custom Expressions, type expressions → *Reset to Defaults*.
+- **Expected:** every control back to its default (Continuous, Demo Presets, Rect + Triangle).
+- **Actual:** the playback **Reset** button and the panel's **Reset to Defaults** both called the backend `reset()`, which this sim had overridden to preserve mode and signals (right for the playback button, wrong for the panel), against `BaseSimulator.reset`'s contract.
+- **Fix:** `reset()` restores defaults; the playback button is now a separate `rewind` action (label *Rewind*) that keeps the signals and returns to t₀ = 0. Tests: `backend/tests/test_convolution_reset.py`.
+- **Re-verified:** Rewind keeps Sinc + Rect and sets t₀ = 0 (y(0) = 1.1790); Reset to Defaults → Rect + Triangle, y(0) = 0.7505.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

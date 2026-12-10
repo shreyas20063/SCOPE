@@ -292,7 +292,7 @@ SIMULATION_CATALOG = [
             {"type": "button", "name": "play_pause", "label": "Play", "group": "Playback"},
             {"type": "button", "name": "step_backward", "label": "Step Back", "group": "Playback"},
             {"type": "button", "name": "step_forward", "label": "Step Forward", "group": "Playback"},
-            {"type": "button", "name": "reset", "label": "Reset", "group": "Playback"},
+            {"type": "button", "name": "rewind", "label": "Rewind", "group": "Playback"},
             {"type": "slider", "name": "time_shift", "label": "Time Position (t₀)", "min": -8, "max": 12, "step": 0.1, "default": 0, "unit": "", "group": "Playback"},
             {"type": "slider", "name": "animation_speed", "label": "Animation Speed", "min": 0.1, "max": 4.0, "step": 0.1, "default": 0.5, "unit": "x", "group": "Playback"},
         ],
