@@ -187,7 +187,27 @@ function trace(tr) {
 
 const AXIS_KEY = /^(x|y)axis\d*$/;
 
-export function themeLayout(layout) {
+/**
+ * On phones a legend inside the plot area covers the data. Move it to a
+ * horizontal row under the plot (Plotly grows the bottom margin for it).
+ * Legends a plot already placed outside the plot area are left alone.
+ */
+function narrowLegend(lg, L) {
+  const insideX = lg.x === undefined || (lg.x >= 0 && lg.x <= 1);
+  const insideY = lg.y === undefined || (lg.y >= 0 && lg.y <= 1);
+  if (!(insideX && insideY)) return lg;
+  const hasXTitle = Object.keys(L).some((k) => /^xaxis\d*$/.test(k) && L[k] && L[k].title);
+  return {
+    ...lg,
+    orientation: 'h',
+    x: 0,
+    xanchor: 'left',
+    y: hasXTitle ? -0.42 : -0.2,
+    yanchor: 'top',
+  };
+}
+
+export function themeLayout(layout, { narrow = false } = {}) {
   const L = isObj(layout) ? { ...layout } : {};
   L.paper_bgcolor = L.paper_bgcolor !== undefined ? bgRole(L.paper_bgcolor) : PAPER;
   L.plot_bgcolor = L.plot_bgcolor !== undefined ? bgRole(L.plot_bgcolor) : PAPER;
@@ -220,7 +240,7 @@ export function themeLayout(layout) {
     lg.bordercolor = RULE;
     lg.font = font(lg.font, { color: INK_2, size: 10.5 });
     if (lg.title !== undefined) lg.title = title(lg.title, { color: INK_2 });
-    L.legend = lg;
+    L.legend = narrow && L.showlegend !== false ? narrowLegend(lg, L) : lg;
   }
   L.hoverlabel = {
     ...(isObj(L.hoverlabel) ? L.hoverlabel : {}),
@@ -249,6 +269,6 @@ export function themeData(data) {
   return data.map(trace);
 }
 
-export function themeFigure(data, layout) {
-  return { data: themeData(data), layout: themeLayout(layout) };
+export function themeFigure(data, layout, opts = {}) {
+  return { data: themeData(data), layout: themeLayout(layout, opts) };
 }

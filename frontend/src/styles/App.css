@@ -1530,3 +1530,30 @@ body,
     opacity: 1;
   }
 }
+
+/* ==================================================================
+   Textbook theme — phone layout of the shared chrome
+   ================================================================== */
+
+/* Plot modebar: on phones and touch screens it would sit on top of the plot
+   title, so it appears only while the plot is hovered / tapped / focused. */
+@media (max-width: 768px), (hover: none) {
+  .js-plotly-plot .modebar-container {
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+  }
+  .js-plotly-plot:hover .modebar-container,
+  .js-plotly-plot:focus-within .modebar-container {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-header { height: 52px; padding: 0 16px; }
+  .wordmark__sub { display: none; }
+  .nav-links { gap: 14px; }
+  .app-footer { padding: 16px; }
+  .footer-content .footer-sep,
+  .footer-content .footer-tagline { display: none; }
+}
+

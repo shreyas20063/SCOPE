@@ -111,7 +111,7 @@ function App() {
         <div className="footer-content">
           <span className="footer-wordmark">SCOPE</span>
           <span className="footer-sep">·</span>
-          <span>An interactive textbook of signals, systems &amp; control</span>
+          <span className="footer-tagline">An interactive textbook of signals, systems &amp; control</span>
           <span className="footer-sep">·</span>
           <span>Made by Shreyas Reddy</span>
         </div>
