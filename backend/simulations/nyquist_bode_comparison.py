@@ -250,26 +250,26 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
         if preset == "first_order":
             a = float(self.parameters["pole_a"])
-            return f"H(s) = {K:.2g} / (s + {a:.2g})"
+            return f"H(s) = {K:.6g} / (s + {a:.6g})"
         elif preset == "second_order":
             w0 = float(self.parameters["omega_0"])
             z = float(self.parameters["zeta"])
-            return f"H(s) = {K * w0**2:.2g} / (s² + {2*z*w0:.2g}s + {w0**2:.2g})"
+            return f"H(s) = {K * w0**2:.6g} / (s² + {2*z*w0:.6g}s + {w0**2:.6g})"
         elif preset == "lead_lag":
             zz = float(self.parameters["zero_z"])
             p = float(self.parameters["pole_p"])
-            return f"H(s) = {K:.2g}(s + {zz:.2g}) / (s + {p:.2g})"
+            return f"H(s) = {K:.6g}(s + {zz:.6g}) / (s + {p:.6g})"
         elif preset == "two_real_poles":
             a = float(self.parameters["pole_a"])
             b = float(self.parameters["pole_b"])
-            return f"H(s) = {K:.2g} / ((s + {a:.2g})(s + {b:.2g}))"
+            return f"H(s) = {K:.6g} / ((s + {a:.6g})(s + {b:.6g}))"
         elif preset == "integrator_pole":
             a = float(self.parameters["pole_a"])
-            return f"H(s) = {K:.2g} / (s(s + {a:.2g}))"
+            return f"H(s) = {K:.6g} / (s(s + {a:.6g}))"
         elif preset == "marginally_stable":
-            return f"H(s) = {K:.2g} / (s(s + 1)(s + 2))"
+            return f"H(s) = {K:.6g} / (s(s + 1)(s + 2))"
         elif preset == "high_gm_low_pm":
-            return f"H(s) = {K:.2g}(s + 0.5) / ((s + 1)(s + 5)(s + 10))"
+            return f"H(s) = {K:.6g}(s + 0.5) / ((s + 1)(s + 5)(s + 10))"
         elif preset == "custom":
             num_str = self._poly_to_str(self._num_coeffs)
             den_str = self._poly_to_str(self._den_coeffs)
@@ -278,21 +278,20 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
     @staticmethod
     def _poly_to_str(coeffs: np.ndarray) -> str:
-        """Convert polynomial coefficients [a_n, ..., a_1, a_0] to string."""
+        """[a_n, …, a_0] → "s³ + 0.2s² − 3" (signs folded into the joins,
+        unit coefficients implicit; was "s^2 + -s", BUG-276)."""
+        sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
         n = len(coeffs) - 1
-        terms = []
+        out = ""
         for i, c in enumerate(coeffs):
             power = n - i
             if abs(c) < 1e-12:
                 continue
-            var_str = f"s^{power}" if power > 1 else ("s" if power == 1 else "")
-            # A leading unit coefficient on an s-term is implicit ("s", not "1s").
-            if power > 0 and abs(c) == 1.0:
-                coeff_str = "" if c > 0 else "-"
-            else:
-                coeff_str = f"{c:.3g}"
-            terms.append(f"{coeff_str}{var_str}")
-        return " + ".join(terms) if terms else "0"
+            var = ("s" + str(power).translate(sup)) if power > 1 else ("s" if power == 1 else "")
+            mag = "" if (power > 0 and abs(abs(c) - 1.0) < 1e-12) else f"{abs(c):.6g}"
+            sign = ("−" if c < 0 else "") if not out else (" − " if c < 0 else " + ")
+            out += f"{sign}{mag}{var}"
+        return out or "0"
 
     # =========================================================================
     # Frequency response computation

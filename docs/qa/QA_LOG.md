@@ -998,6 +998,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "Unstable", "Marginally Stable", "Unstable" — the badge applied GM > 0 ∧ PM > 0 rules that only hold for open-loop-stable loops with single crossovers, and called anything within 1 dB / 1° "Marginally Stable" either side of the boundary.
 - **Fix:** the verdict comes from the closed-loop poles (roots of D + N; marginal within 1e-7·|p|); the margins are still shown as robustness measures. Test added to `backend/tests/test_nyquist_bode_margins.py` (fails on the previous code).
 
+### BUG-276 · `nyquist_bode_comparison` · H(s) caption rounded parameters to 2 significant figures
+
+- **Severity:** wrong value shown
+- **Steps:** Lead/Lag, Pole p 12.5; or 2nd Order, ω₀ 12.5; or Custom, denominator 1, −1, 0.
+- **Expected:** "H(s) = 2.5(s + 1) / (s + 12.5)", "156.25 / (s² + 1.75s + 156.25)", "(s² − s)".
+- **Actual:** "(s + 12)", "1.6e+02 / (s² + 1.8s + 1.6e+02)", "(s^2 + -s)".
+- **Fix:** 6 significant figures; custom polynomials fold signs into the joins and use superscript powers like the presets. Test `backend/tests/test_nyquist_bode_tf_text.py` (fails on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
