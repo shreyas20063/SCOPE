@@ -884,6 +884,12 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the system badge always appended "th": "1th order · 1P 1Z".
 - **Fix:** ordinal suffix (1st, 2nd, 3rd, 4th, 11th–13th). Browser: "1st / 2nd / 3rd order".
 
+### BUG-261 · `audio_freq_response` · Filter-type badge and Apply button below 3:1
+
+- **Severity:** visual
+- **Actual:** "highpass" badge 2.65:1 and the Apply button 2.76:1 (tangerine on tangerine washes).
+- **Fix:** --accent-deep text. Browser: no contrast findings.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
