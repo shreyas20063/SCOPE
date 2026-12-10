@@ -453,6 +453,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** strict fs > 2·fmax; a separate critical state at fs = 2·fmax (`is_critical`, status "CRITICAL"): gauge "CRITICAL: fs = 2·fmax exactly; samples can miss the signal (needs fs > 2·fmax)", card "fs/2 = fmax (critical)" in deep ochre. Tests: `backend/tests/test_sampling_nyquist_boundary.py` (4 / 4 fail on the old code).
 - **Benchmarks:** none use sampling_reconstruction.
 
+### BUG-205 · `mass_spring_system` · Passive step and impulse responses wrong (inputs half cut off at t = 0)
+
+- **Severity:** wrong maths
+- **Steps:** Controller *none*; Input Waveform *step* or *impulse*; Damping 5 (any b > 0).
+- **Expected:** base excitation Y/X = (bs + k)/(ms² + bs + k): the textbook step / impulse responses.
+- **Actual:** the inputs were a sigmoid step and a Gaussian impulse centred at t = 0 while the simulation starts at t = 0, so half of each was missing: the step lost half of its b·x′ velocity kick (error up to 29 % of the peak at b = 5) and the impulse half its area (127–283 % error; the plotted base spiked to ~20 m and rescaled the response plot; the 3D base jumped likewise). The dissipated-energy integral (rectangle rule) also let the "total" drift ~0.5 %.
+- **Fix:** exact initial conditions by the initial-value theorem — step: y(0⁺) = 0, y′(0⁺) = bA/m, base held at A; impulse of area A: y(0⁺) = bA/m, y′(0⁺) = A(k − b²/m)/m, base back at 0 (drawn as an A·δ(t) marker at t = 0); trapezoidal dissipation integral. Impulse peak now 2.845 = scipy; total energy constant after the input (step 7 J, impulse 38 J, as hand-computed). Controller modes unchanged. Tests: `backend/tests/test_mass_spring_base_inputs.py` (scipy step/impulse oracle at 4 (m, k, b), energy conservation, plot range; 10 fail on the old code).
+- **Benchmarks:** none use mass_spring_system.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

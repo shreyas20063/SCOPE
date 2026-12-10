@@ -12,7 +12,7 @@ Equation of motion (base excitation):
 
 from typing import Any, Dict, List, Optional
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import cumulative_trapezoid, solve_ivp
 
 from .base_simulator import BaseSimulator
 from core.controllers import (
@@ -314,13 +314,24 @@ class MassSpringSimulator(BaseSimulator):
                 # Fall through to passive
 
         if not ran_controlled:
-            # Passive base-excitation model (original behavior)
-            x_func, xdot_func = self._build_input_functions(input_type, amp, freq)
-
-            if input_type == "none":
-                y0 = [amp, 0.0]
+            # Passive base-excitation model: Y/X = (b s + k) / (m s^2 + b s + k).
+            # Step and impulse are applied exactly (BUG-205): smooth inputs
+            # centred at t = 0 lost half of the step's b x' kick (29 % error at
+            # b = 5) and half of the impulse (up to 280 %). By the initial-value
+            # theorem a base step leaves y(0+) = 0, y'(0+) = bA/m with the base
+            # then held at A; a base impulse of area A leaves y(0+) = bA/m,
+            # y'(0+) = A (k - b^2/m) / m with the base back at 0.
+            if input_type == "step":
+                x_func = lambda t: amp
+                xdot_func = lambda t: 0.0
+                y0 = [0.0, b * amp / m]
+            elif input_type == "impulse":
+                x_func = lambda t: 0.0
+                xdot_func = lambda t: 0.0
+                y0 = [b * amp / m, amp * (k - b * b / m) / m]
             else:
-                y0 = [0.0, 0.0]
+                x_func, xdot_func = self._build_input_functions(input_type, amp, freq)
+                y0 = [amp, 0.0] if input_type == "none" else [0.0, 0.0]
 
             def ode(t: float, q: np.ndarray) -> list:
                 y_val, y_dot_val = q
@@ -350,8 +361,9 @@ class MassSpringSimulator(BaseSimulator):
 
         x_dot = np.gradient(self._x, self._time)
         rel_vel = self._y_dot - x_dot
-        dt_arr = np.gradient(self._time)
-        self._dissipated = np.cumsum(b * rel_vel ** 2 * dt_arr)
+        # Trapezoidal running integral: the rectangle-rule cumsum drifted the
+        # "total" (which is constant once the base stops) by ~0.5 %.
+        self._dissipated = cumulative_trapezoid(b * rel_vel ** 2, self._time, initial=0.0)
 
         self._total_e = self._ke + self._pe + self._dissipated
 
@@ -511,6 +523,20 @@ class MassSpringSimulator(BaseSimulator):
                 "line": {"color": "#ef4444", "width": 2.5},
             },
         ]
+
+        if (self.parameters.get("input_type") == "impulse"
+                and self.parameters.get("controller", "none") == "none"):
+            # The base impulse A*delta(t) has no finite height: draw it as a
+            # marker at t = 0 rather than a spike that rescales the plot.
+            data.append({
+                "x": [0.0, 0.0],
+                "y": [0.0, ymax + 0.5 * pad],
+                "type": "scatter",
+                "mode": "lines+markers",
+                "marker": {"symbol": ["circle", "triangle-up"], "size": [1, 11]},
+                "name": f"Input {self.parameters['input_amplitude']:g}\u00b7\u03b4(t)",
+                "line": {"color": "#3b82f6", "width": 2.5},
+            })
 
         layout = {
             **self._get_base_layout(),
