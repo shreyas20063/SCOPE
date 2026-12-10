@@ -1,0 +1,998 @@
+{
+  "metadata": {
+    "scope_version": {
+      "platform": "SCOPE",
+      "transport": "http_api",
+      "numpy_version": "1.26.4",
+      "scipy_version": "1.17.1",
+      "python_version": "3.11.15",
+      "timestamp": "2026-12-10T05:51:48Z",
+      "total_benchmarks": 25,
+      "passed": 25,
+      "failed": 0
+    },
+    "matlab_version": {
+      "platform": "MATLAB",
+      "matlab_version": "24.2.0.3070828 (R2024b) Update 7",
+      "timestamp": "2026-03-28T03:23:29Z"
+    }
+  },
+  "benchmarks": {
+    "SP01_rc_bode": [
+      {
+        "metric": "cutoff_freq_hz",
+        "scope": 159.2,
+        "matlab": 159.15494309189532,
+        "error": 0.0002831009029901999,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "bode_magnitude_db (max abs)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 2.842170943040401e-14,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "SP02_rc_bode_phase": [
+      {
+        "metric": "bode_magnitude_db (max abs)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 2.842170943040401e-14,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "CS01_2nd_order_underdamped": [
+      {
+        "metric": "omega_0",
+        "scope": 10.0,
+        "matlab": 10,
+        "error": 0.0,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "Q",
+        "scope": 3.162,
+        "matlab": 3.1622776601683795,
+        "error": 8.780385475854026e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "zeta",
+        "scope": 0.1581,
+        "matlab": 0.15811388300841897,
+        "error": 8.780385475854027e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "bandwidth",
+        "scope": 3.16,
+        "matlab": 3.162277660168379,
+        "error": 0.0007202593867920061,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "bode_magnitude_db (max abs)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 5.684341886080802e-14,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "CS02_2nd_order_overdamped": [
+      {
+        "metric": "omega_0",
+        "scope": 10.0,
+        "matlab": 10,
+        "error": 0.0,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "Q",
+        "scope": 0.2,
+        "matlab": 0.19952623149688797,
+        "error": 0.002374467254544558,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "zeta",
+        "scope": 2.5059,
+        "matlab": 2.5059361681363614,
+        "error": 1.4432983896921488e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      }
+    ],
+    "CS03_routh_stable": [
+      {
+        "metric": "routh_first_column (max abs)",
+        "scope": [
+          1.0,
+          6.0,
+          10.0,
+          6.0
+        ],
+        "matlab": [
+          1,
+          6,
+          10,
+          6
+        ],
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "sign_changes",
+        "scope": 0,
+        "matlab": 0,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "rhp_poles",
+        "scope": 0,
+        "matlab": 0,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "stable",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      }
+    ],
+    "CS04_routh_unstable": [
+      {
+        "metric": "routh_first_column (max abs)",
+        "scope": [
+          1.0,
+          2.0,
+          -2.0,
+          10.0
+        ],
+        "matlab": [
+          1,
+          2,
+          -2,
+          10
+        ],
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "sign_changes",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "rhp_poles",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "stable",
+        "scope": false,
+        "matlab": false,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      }
+    ],
+    "CS04b_routh_5th_order": [
+      {
+        "metric": "sign_changes",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "rhp_poles",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "stable",
+        "scope": false,
+        "matlab": false,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "matlab_routh_vs_roots_crosscheck",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      }
+    ],
+    "CS01b_near_zero_damping": [
+      {
+        "metric": "omega_0",
+        "scope": 10.0,
+        "matlab": 10,
+        "error": 0.0,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "Q",
+        "scope": 7.943,
+        "matlab": 7.943282347242813,
+        "error": 3.554541189279429e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "zeta",
+        "scope": 0.0629,
+        "matlab": 0.06294627058970838,
+        "error": 0.0007350807168541858,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "bandwidth",
+        "scope": 1.26,
+        "matlab": 1.2589254117941675,
+        "error": 0.0008535757525944664,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "bode_magnitude_db (max abs)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 9.592326932761353e-14,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "CS05_ess_type0": [
+      {
+        "metric": "system_type",
+        "scope": 0,
+        "matlab": 0,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "error_constant_Kp",
+        "scope": 5.0,
+        "matlab": 5,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "error_constant_Kv",
+        "scope": 0.0,
+        "matlab": 0,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "error_constant_Ka",
+        "scope": 0.0,
+        "matlab": 0,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_step",
+        "scope": 0.16666666666666666,
+        "matlab": 0.16666666666666666,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_ramp",
+        "scope": "Infinity",
+        "matlab": "Infinity",
+        "error": 0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_parabolic",
+        "scope": "Infinity",
+        "matlab": "Infinity",
+        "error": 0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      }
+    ],
+    "CS06_ess_type1": [
+      {
+        "metric": "system_type",
+        "scope": 1,
+        "matlab": 1,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "error_constant_Kp",
+        "scope": "Infinity",
+        "matlab": "Infinity",
+        "error": 0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "error_constant_Kv",
+        "scope": 2.0,
+        "matlab": 2,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "error_constant_Ka",
+        "scope": 0.0,
+        "matlab": 0,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_step",
+        "scope": 0.0,
+        "matlab": 0,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_ramp",
+        "scope": 0.5,
+        "matlab": 0.5,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "ess_parabolic",
+        "scope": "Infinity",
+        "matlab": "Infinity",
+        "error": 0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      }
+    ],
+    "CS07_lqr": [
+      {
+        "metric": "K_gain (max abs)",
+        "scope": [
+          0.9194580843846856,
+          0.019992006393608146
+        ],
+        "matlab": [
+          0.9194580843846853,
+          0.0199920063936063
+        ],
+        "error": 1.8457457784393227e-15,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "CS08_pole_placement": [
+      {
+        "metric": "K_gain (max abs)",
+        "scope": [
+          5.9999999999998295,
+          4.9999999999990905
+        ],
+        "matlab": [
+          5.9999999999998614,
+          4.99999999999925
+        ],
+        "error": 1.5987211554602254e-13,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "CS09_mimo_eigenvalues": [
+      {
+        "metric": "eigenvalues (max complex err)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 2.2887833992611187e-16,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "controllability_rank",
+        "scope": 4,
+        "matlab": 4,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "observability_rank",
+        "scope": 4,
+        "matlab": 4,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      }
+    ],
+    "CS10_mimo_lqr": [
+      {
+        "metric": "K_gain (max abs)",
+        "scope": "matrix",
+        "matlab": "matrix",
+        "error": 1.865174681370263e-14,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "RL01_root_locus": [
+      {
+        "metric": "breakaway_real",
+        "scope": -0.42264973081037427,
+        "matlab": -0.42264973081037416,
+        "error": 2.6268158801295175e-16,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "breakaway_K",
+        "scope": 0.38490017945975047,
+        "matlab": 0.38490017945975047,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "jw_crossing_omega",
+        "scope": 1.4142134223769445,
+        "matlab": 1.4142135623730951,
+        "error": 9.899222748022833e-08,
+        "tolerance": 0.0001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "jw_crossing_K",
+        "scope": 6.00000633153058,
+        "matlab": 6,
+        "error": 1.0552550966380636e-06,
+        "tolerance": 0.0001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "stability_K_max",
+        "scope": 6.00000633153058,
+        "matlab": 6,
+        "error": 1.0552550966380636e-06,
+        "tolerance": 0.0001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "asymptote_centroid",
+        "scope": -1.0,
+        "matlab": -1,
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "asymptote_angles (max abs)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 0.0,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "n_asymptotes",
+        "scope": 3,
+        "matlab": 3,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "phase_margin_deg",
+        "scope": 53.41069857399843,
+        "matlab": 53.41089241559194,
+        "error": 3.629252100843548e-06,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      }
+    ],
+    "CD01_pid_step_response": [
+      {
+        "metric": "rise_time",
+        "scope": 0.14014014014014015,
+        "matlab": 0.13916048478388834,
+        "error": 0.00703975239647357,
+        "tolerance": 0.05,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "overshoot_pct",
+        "scope": 0.0,
+        "matlab": 0,
+        "error": 0.0,
+        "tolerance": 0.05,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "settling_time",
+        "scope": 6.956956956956957,
+        "matlab": 8.04192410463473,
+        "error": 0.13491387553041972,
+        "tolerance": 0.15,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "steady_state_error",
+        "scope": 0.009805615195747741,
+        "matlab": 0,
+        "error": 0.009805615195747741,
+        "tolerance": 0.15,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "is_stable",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "phase_margin_deg",
+        "scope": 64.80224507142522,
+        "matlab": 64.80195708685308,
+        "error": 4.4440721404993984e-06,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "gain_crossover_freq",
+        "scope": 13.528425846892366,
+        "matlab": 13.527950718109503,
+        "error": 3.51220072251759e-05,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      }
+    ],
+    "CD02_open_loop_margins": [
+      {
+        "metric": "gain_margin_db",
+        "scope": 15.987249573854735,
+        "matlab": 15.986811869525159,
+        "error": 2.7379088035067683e-05,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "phase_margin_deg",
+        "scope": 80.69757025770238,
+        "matlab": 80.69662281638355,
+        "error": 1.174078029243459e-05,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "gain_crossover_freq",
+        "scope": 1.2861407165069925,
+        "matlab": 1.2861412087877773,
+        "error": 3.8275795957652956e-07,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "phase_crossover_freq",
+        "scope": 4.123279587224118,
+        "matlab": 4.123105629830341,
+        "error": 4.2190865186480463e-05,
+        "tolerance": 0.001,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "is_stable",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      }
+    ],
+    "LL01_lead_compensator": [
+      {
+        "metric": "lead_phi_max",
+        "scope": 54.9,
+        "matlab": 54.9031987724154,
+        "error": 5.826204095432875e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "lead_zero",
+        "scope": 1.5811,
+        "matlab": 1.5811388300841898,
+        "error": 2.455830155517965e-05,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "lead_pole",
+        "scope": 15.8114,
+        "matlab": 15.811388300841896,
+        "error": 7.399197263331189e-07,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "lead_hf_gain_db",
+        "scope": 20.0,
+        "matlab": 20,
+        "error": 0.0,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "compensated_pm",
+        "scope": 74.72,
+        "matlab": 74.72059650690689,
+        "error": 7.983165750459452e-06,
+        "tolerance": 0.01,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "gain_crossover_freq",
+        "scope": 0.8615,
+        "matlab": 0.8615048549135585,
+        "error": 5.635387346705473e-06,
+        "tolerance": 0.01,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "cl_stable",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "rise_time",
+        "scope": 1.9306,
+        "matlab": 1.922281631599877,
+        "error": 0.004327341146780822,
+        "tolerance": 0.08,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "overshoot",
+        "scope": 2.19,
+        "matlab": 2.32338690001499,
+        "error": 0.05741054148757114,
+        "tolerance": 0.08,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "settling_time",
+        "scope": 4.5538,
+        "matlab": 4.704025015690486,
+        "error": 0.03193542023892386,
+        "tolerance": 0.08,
+        "pass": true,
+        "category": "scalar"
+      }
+    ],
+    "NY01_nyquist_rhp_stable": [
+      {
+        "metric": "N",
+        "scope": -1,
+        "matlab": -1,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "P",
+        "scope": 1,
+        "matlab": 1,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "Z",
+        "scope": 0,
+        "matlab": 0,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "is_stable",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "equation_holds",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "phase_margin_deg",
+        "scope": 36.87,
+        "matlab": 36.86989764584401,
+        "error": 2.7760900496050795e-06,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      },
+      {
+        "metric": "gain_crossover_freq",
+        "scope": 1.0,
+        "matlab": 0.9999999971721699,
+        "error": 2.827830089205638e-09,
+        "tolerance": 0.003,
+        "pass": true,
+        "category": "display"
+      }
+    ],
+    "NY02_nyquist_unstable": [
+      {
+        "metric": "N",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "P",
+        "scope": 0,
+        "matlab": 0,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "Z",
+        "scope": 2,
+        "matlab": 2,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "integer"
+      },
+      {
+        "metric": "is_stable",
+        "scope": false,
+        "matlab": false,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      },
+      {
+        "metric": "equation_holds",
+        "scope": true,
+        "matlab": true,
+        "error": 0,
+        "tolerance": 0,
+        "pass": true,
+        "category": "boolean"
+      }
+    ],
+    "LG01_mimo_lqg": [
+      {
+        "metric": "K_gain (max abs)",
+        "scope": "matrix",
+        "matlab": "matrix",
+        "error": 1.865174681370263e-14,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "L_gain (max abs)",
+        "scope": "matrix",
+        "matlab": "matrix",
+        "error": 3.552713678800501e-15,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "regulator_eigs (max complex err)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 1.5975738988547494e-15,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "estimator_eigs (max complex err)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 3.1563349657991457e-15,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      },
+      {
+        "metric": "cl_eigs (max complex err)",
+        "scope": "array",
+        "matlab": "array",
+        "error": 6.8369059314320256e-15,
+        "tolerance": 1e-10,
+        "pass": true,
+        "category": "array"
+      }
+    ],
+    "AT01_zn_closed_loop": [
+      {
+        "metric": "Kp",
+        "scope": 75.60000000000001,
+        "matlab": 75.60000766326682,
+        "error": 1.0136595287317561e-07,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "Ki",
+        "scope": 99.21935135050637,
+        "matlab": 99.21936606694453,
+        "error": 1.4832223528648494e-07,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "scalar"
+      },
+      {
+        "metric": "Kd",
+        "scope": 14.400819805326295,
+        "matlab": 14.400820588870165,
+        "error": 5.440966818184729e-08,
+        "tolerance": 1e-06,
+        "pass": true,
+        "category": "scalar"
+      }
+    ]
+  },
+  "summary": {
+    "total_metrics": 99,
+    "passed": 99,
+    "failed": 0,
+    "computation_metrics": 81,
+    "computation_passed": 81,
+    "display_metrics": 18,
+    "display_passed": 18
+  }
+}

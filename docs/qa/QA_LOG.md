@@ -1,0 +1,132 @@
+# SCOPE QA log: browser pass + textbook reskin (branch `qa-reskin`)
+
+Resume point for any session picking this up: read **Method** and **Conventions**,
+then continue with the first sim whose status is `not started` / `in progress`.
+
+## Scope and setup
+
+- Branch `qa-reskin` = `textbook` (BUG-087..099) + `main` merged (CT/DT pole
+  conversion, initial conditions). Merge conflicts in `ct_dt_poles`,
+  `dt_ct_comparator`, `dt_difference_equation`, `ode_laplace_solver` were
+  resolved by taking main's version whole (Shreyas's call, 2026-12-10).
+- The catalog has **57** simulations (`backend/simulations/catalog.py`,
+  `SIMULATOR_REGISTRY` agrees). The "69" figure came from counting every
+  `"id": "..."` line, which also matches plot/option ids.
+- Bug numbers continue at **BUG-168** (BUG-100..167 are already used in
+  `.claude/bugs.md` by main's CT/DT and ODE work). Shreyas's call.
+- Backend suite on the merged branch: 1059 passed (2 SPA-fallback tests need a
+  built `frontend/dist`; they pass once it exists).
+- MATLAB benchmark baseline (before any QA fix): 25 benchmarks, **99/99 metrics
+  pass** (`docs/qa/benchmarks/*.baseline.json`).
+
+## Method
+
+- Servers from `.claude/launch.json` (uvicorn :8000, vite :3001); the app is
+  driven through the built-in browser: real clicks, drags, typing, select
+  changes. The backend API is never the test method.
+- Per sim: every slider at min / mid / max, every select option, every checkbox
+  and button (reset, presets, play/pause, step), expression inputs with valid
+  and invalid input, edge values (0, negative, very large, empty). Check plots
+  update and match the control, spot-check the maths by hand, no console errors,
+  no failed requests, no NaN / blank plots / stuck spinners. Layout at desktop
+  width and at 375 px. Hub flows where the sim produces/consumes.
+- Screenshots: `docs/qa/screens/` (`before/` = pre-reskin; `<sim_id>-*.png` for bugs).
+
+## Conventions
+
+- Severity order: **wrong maths > crash/blank > broken control > visual**.
+- One commit per bug: `fix(<sim_id>): ... (BUG-1xx)`; re-verified in the
+  browser with the same steps after the fix.
+- Fix changes numerical output -> run `validation/run_scope_benchmarks.py` before
+  and after and record the result here.
+- Design decisions / large refactors -> "Needs decision" list, move on.
+
+## Status
+
+| # | sim | name | category | status | bugs | notes |
+|---|-----|------|----------|--------|------|-------|
+| 1 | `rc_lowpass_filter` | RC Lowpass Filter | Circuits | not started | | |
+| 2 | `aliasing_quantization` | Aliasing & Quantization | Signal Processing | not started | | |
+| 3 | `amplifier_topologies` | Amplifier Topologies | Circuits | not started | | |
+| 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | not started | | |
+| 5 | `ct_dt_poles` | CT/DT Poles Conversion | Transforms | not started | | |
+| 6 | `dc_motor` | DC Motor Feedback Control | Control Systems | not started | | |
+| 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | not started | | |
+| 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | not started | | |
+| 9 | `fourier_series` | Fourier Series | Transforms | not started | | |
+| 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | not started | | |
+| 11 | `lens_optics` | Lens Optics | Optics | not started | | |
+| 12 | `modulation_techniques` | Modulation Techniques | Signal Processing | not started | | |
+| 13 | `second_order_system` | Second-Order System Response | Control Systems | not started | | |
+| 14 | `block_diagram_builder` | Block Diagram Builder | Control Systems | not started | | |
+| 15 | `signal_operations` | Signal Operations Explorer | Signal Processing | not started | | |
+| 16 | `feedback_convergence` | Feedback & Convergence Explorer | Signal Processing | not started | | |
+| 17 | `sampling_reconstruction` | Sampling & Reconstruction | Signal Processing | not started | | |
+| 18 | `mass_spring_system` | Spring Mass Damper System | Control Systems | not started | | |
+| 19 | `dt_difference_equation` | DT Difference Equation Solver | Signal Processing | not started | | |
+| 20 | `polynomial_multiplication` | Polynomial Multiplication | Signal Processing | not started | | |
+| 21 | `operator_algebra` | Operator Algebra Visualizer | Signal Processing | not started | | |
+| 22 | `pole_behavior` | Pole Behavior Explorer | Signal Processing | not started | | |
+| 23 | `cyclic_path_detector` | Cyclic Path Detector | Signal Processing | not started | | |
+| 24 | `cascade_parallel` | Cascade & Parallel Decomposition | Signal Processing | not started | | |
+| 25 | `fundamental_modes` | Fundamental Modes Superposition | Signal Processing | not started | | |
+| 26 | `dt_ct_comparator` | DT ↔ CT Comparator | Signal Processing | not started | | |
+| 27 | `impulse_construction` | Unit Impulse Construction | Signal Processing | not started | | |
+| 28 | `ct_impulse_response` | CT Impulse Response Builder | Signal Processing | not started | | |
+| 29 | `complex_poles_modes` | Complex Poles & Sinusoidal Modes | Control Systems | not started | | |
+| 30 | `z_transform_properties` | Z-Transform Properties Lab | Transforms | not started | | |
+| 31 | `z_transform_roc` | Z Transform & ROC Explorer | Transforms | not started | | |
+| 32 | `inverse_z_transform` | Inverse Z Transform Solver | Transforms | not started | | |
+| 33 | `dt_system_representations` | DT System Representation Navigator | Signal Processing | not started | | |
+| 34 | `laplace_roc` | Laplace Transform & s-Plane ROC Explorer | Transforms | not started | | |
+| 35 | `ivt_fvt_visualizer` | Initial & Final Value Theorem | Transforms | not started | | |
+| 36 | `laplace_properties` | Laplace Properties Lab | Transforms | not started | | |
+| 37 | `ode_laplace_solver` | ODE Solver via Laplace Transform | Transforms | not started | | |
+| 38 | `resonance_anatomy` | Resonance Anatomy Explorer | Control Systems | not started | | |
+| 39 | `eigenfunction_tester` | Eigenfunction Tester Lab | Transforms | not started | | |
+| 40 | `vector_freq_response` | Vector Diagram Frequency Response | Transforms | not started | | |
+| 41 | `audio_freq_response` | Filter Design Tool | Signal Processing | not started | | |
+| 42 | `delay_instability` | Delay Effect: The Domino of Instability | Control Systems | not started | | |
+| 43 | `state_space_analyzer` | State Space Analyzer | Control Systems | not started | | |
+| 44 | `signal_flow_scope` | Signal Scope | Control Systems | not started | | |
+| 45 | `root_locus` | Root Locus Analyzer | Control Systems | not started | | |
+| 46 | `nyquist_bode_comparison` | Nyquist-Bode Comparison | Control Systems | not started | | |
+| 47 | `routh_hurwitz` | Routh-Hurwitz Stability Criterion | Control Systems | not started | | |
+| 48 | `nyquist_stability` | Nyquist Stability Criterion | Control Systems | not started | | |
+| 49 | `controller_tuning_lab` | Controller Tuning Lab | Control Systems | not started | | |
+| 50 | `lead_lag_designer` | Lead-Lag Compensator Designer | Control Systems | not started | | |
+| 51 | `steady_state_error` | Steady-State Error Analyzer | Control Systems | not started | | |
+| 52 | `phase_portrait` | Nonlinear Phase Portrait Analyzer | Control Systems | not started | | |
+| 53 | `nonlinear_control_lab` | Nonlinear Control Lab | Control Systems | not started | | |
+| 54 | `mimo_design_studio` | MIMO State-Space Design Studio | Control Systems | not started | | |
+| 55 | `inverted_pendulum_3d` | Inverted Pendulum 3D | Control Systems | not started | | |
+| 56 | `ball_beam_3d` | Ball & Beam 3D | Control Systems | not started | | |
+| 57 | `coupled_tanks_3d` | Coupled Tanks 3D | Control Systems | not started | | |
+
+## Shared layer (reskin)
+
+- [x] Tokens (`styles/scope-tokens.css`), legacy variables remapped (`App.css`), fonts (`index.html`)
+- [x] Single paper theme (toggle and `D` shortcut removed)
+- [x] Legacy colour codemod (CSS -> tokens, JSX literals) and shadow flattening (`docs/qa/tools/`)
+- [x] Shared Plotly theme (`components/ThemedPlot.jsx`, `theme/plotTheme.js`); all 36 Plotly imports routed through it
+- [x] Top nav, footer, home page (contents), sim header, ControlPanel, PlotDisplay
+- [x] Launch animations: home intro removed; sim intro -> paper loading cover
+
+## Bugs
+
+(BUG-168 onward. Template: sim · steps · expected · actual · severity · screenshot · fix commit · re-verified.)
+
+## Needs decision
+
+1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
+   paper theme and the toggle is gone. A dark "ink" variant could be added later
+   on top of the tokens (all colours now flow through them).
+2. **Launch animations.** The oscilloscope intro (every sim open) and the home
+   intro were removed for the textbook look; the sim intro survives as a plain
+   loading cover. Restore from git history if wanted.
+
+## Benchmarks
+
+| when | benchmarks | metrics vs MATLAB | notes |
+|------|-----------|-------------------|-------|
+| baseline (before QA fixes) | 25 run | 99/99 pass | `docs/qa/benchmarks/*.baseline.json` |
