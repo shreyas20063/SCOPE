@@ -353,9 +353,19 @@ class LensOpticsSimulator(BaseSimulator):
             return padded
 
     def _convolve_with_psf(self, image: np.ndarray, psf: np.ndarray) -> np.ndarray:
-        """Convolve image with PSF."""
+        """Convolve image with PSF.
+
+        The scene extends past the sensor, so it is mirrored at the border
+        before convolving (BUG-186). Zero padding treated the outside as black:
+        the Airy rings spread energy across the whole 256-px PSF grid, so the
+        frame darkened up to 65 % at the edge and 5 % even 10 px in, and
+        PSNR / edge preservation measured that artefact (2.5-3 dB low).
+        """
         psf_normalized = psf / np.sum(psf)
-        blurred = fftconvolve(image, psf_normalized, mode='same')
+        pad = min(psf.shape[0] // 2, image.shape[0] - 1, image.shape[1] - 1)
+        extended = np.pad(image, pad, mode='reflect')
+        blurred = fftconvolve(extended, psf_normalized, mode='same')
+        blurred = blurred[pad:pad + image.shape[0], pad:pad + image.shape[1]]
         return np.clip(blurred, 0, 1).astype(np.float32)
 
     def _calculate_psf_metrics(self, psf: np.ndarray, pixel_size_m: float) -> Dict:
@@ -545,6 +555,10 @@ class LensOpticsSimulator(BaseSimulator):
                 "type": "heatmap",
                 "colorscale": "Greys",
                 "showscale": False,
+                # One fixed grey scale for both images, or each auto-stretches
+                # and the blurred image's contrast loss disappears (BUG-186).
+                "zmin": 0.0,
+                "zmax": 1.0,
             }],
             "layout": {
                 "xaxis": {"showticklabels": False, "showgrid": False, "zeroline": False},
@@ -566,6 +580,10 @@ class LensOpticsSimulator(BaseSimulator):
                 "type": "heatmap",
                 "colorscale": "Greys",
                 "showscale": False,
+                # One fixed grey scale for both images, or each auto-stretches
+                # and the blurred image's contrast loss disappears (BUG-186).
+                "zmin": 0.0,
+                "zmax": 1.0,
             }],
             "layout": {
                 "xaxis": {"showticklabels": False, "showgrid": False, "zeroline": False},

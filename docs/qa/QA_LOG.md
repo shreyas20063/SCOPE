@@ -289,6 +289,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Fix:** Strehl from the OTF integral (circular-aperture OTF × Gaussian seeing OTF, 200-node Gauss–Legendre): 0.849 / 0.365 / 0.050 at 0.5 / 1.5 / 5″ for any pixel size. The combined PSF is scaled to the diffraction-limited energy, so "Peak Intensity" and the cross-section share the perfect-lens scale (peak = sampled peak relative to a perfect lens). Verdict uses Maréchal (S ≥ 0.8). Tests: `backend/tests/test_lens_strehl.py` (scipy-quad oracle, pixel independence 0.5–10 µm, well-sampled peak cross-check; 6 of 8 fail on the old code).
 - **Benchmarks:** none use lens_optics.
 
+### BUG-186 · `lens_optics` · Blurred image darkened at the frame edge; quality metrics measured the artefact
+
+- **Severity:** wrong maths
+- **Steps:** Images tab, defaults (Edge Target, f/5) → inspect the blurred image edges; read PSNR / Edge Preservation.
+- **Expected:** a PSF conserves energy and the scene extends past the sensor, so a uniform region stays uniform up to the frame edge; metrics reflect the lens blur.
+- **Actual:** `fftconvolve(mode='same')` zero-padded the image. The 256-px Airy PSF carries ~16 % of its energy in rings spread across the grid, so the border darkened: 0.104 instead of 0.30 at the edge, still 5 % low 10 px in. PSNR read 26.1 dB instead of 28.6 (2.5–3 dB low at every setting), edge preservation 0.55 instead of 0.65. The original and blurred heatmaps were also auto-scaled separately (0.2–0.9 vs 0.07–0.90), stretching away the contrast loss the comparison is meant to show. Screens: `screens/BUG-186-before.png`.
+- **Fix:** mirror the scene at the border (reflect padding of half the PSF), convolve, crop; both image heatmaps on one fixed 0–1 grey scale. Edge pixel 0.302 = interior (`screens/BUG-186-after.png`). Tests: `backend/tests/test_lens_boundary.py` (uniform scene stays uniform to 1e-3 at three settings; border value; shared scale; all 5 fail on the old code).
+- **Benchmarks:** none use lens_optics.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
