@@ -125,6 +125,10 @@ class LensOpticsSimulator(BaseSimulator):
         )
 
         self._psf_metrics = self._calculate_psf_metrics(self._psf, pixel_size_m)
+        self._psf_metrics['strehl_ratio'] = (
+            self._strehl_ratio(diameter_m, focal_length_m, wavelength_m, seeing_arcsec)
+            if enable_atmosphere and seeing_arcsec > 0 else 1.0
+        )
         self._quality_metrics = self._calculate_quality_metrics(
             self._original_image, self._blurred_image
         )
@@ -171,6 +175,27 @@ class LensOpticsSimulator(BaseSimulator):
 
         return airy.astype(np.float32), extent, airy_radius
 
+    @staticmethod
+    def _strehl_ratio(diameter: float, focal_length: float, wavelength: float,
+                      seeing_arcsec: float) -> float:
+        """Long-exposure Strehl ratio of diffraction x Gaussian seeing (BUG-185).
+
+        S = int MTF_d(rho) G(rho) rho drho / int MTF_d(rho) rho drho, with the
+        circular-aperture OTF MTF_d (cutoff D / (lambda f)) and the seeing OTF
+        G = exp(-2 pi^2 sigma^2 rho^2). It is a property of the optics, so it
+        is computed exactly rather than from the pixel-sampled PSF, whose peak
+        loses sub-pixel seeing blur.
+        """
+        fc = diameter / (wavelength * focal_length)              # cycles / m
+        fwhm = seeing_arcsec * (np.pi / 180) / 3600 * focal_length
+        sigma = fwhm / (2 * np.sqrt(2 * np.log(2)))              # m
+        nodes, weights = np.polynomial.legendre.leggauss(200)
+        rho = 0.5 * fc * (nodes + 1)
+        v = rho / fc
+        mtf_d = (2 / np.pi) * (np.arccos(v) - v * np.sqrt(1 - v * v))
+        g = np.exp(-2 * np.pi**2 * sigma**2 * rho**2)
+        return float(np.sum(weights * mtf_d * g * rho) / np.sum(weights * mtf_d * rho))
+
     def _gaussian_psf(self, sigma_um: float, pixel_size: float, grid_size: int):
         """Generate Gaussian PSF (atmospheric seeing limited)."""
         pixel_size_um = pixel_size * 1e6
@@ -208,7 +233,9 @@ class LensOpticsSimulator(BaseSimulator):
         atmo_psf, _ = self._gaussian_psf(sigma_um, pixel_size, grid_size)
 
         combined = fftconvolve(airy, atmo_psf, mode='same')
-        combined = combined / np.sum(combined)
+        # Same total energy as the diffraction-limited PSF (peak 1), so peak
+        # values and cross-sections compare on one scale (BUG-185).
+        combined = combined / np.sum(combined) * np.sum(airy)
 
         return combined.astype(np.float32), extent
 
@@ -377,6 +404,7 @@ class LensOpticsSimulator(BaseSimulator):
         metrics['ee80_radius_pixels'] = float(radii[ee80_idx]) if ee80_idx < len(radii) else float(max_radius)
         metrics['ee80_radius_um'] = float(metrics['ee80_radius_pixels'] * pixel_size_m * 1e6)
 
+        # Placeholder; _compute replaces it with the exact OTF-based value.
         metrics['strehl_ratio'] = float(metrics['peak_intensity'])
 
         metrics['ee_radii'] = radii.tolist()[:50]
@@ -799,8 +827,7 @@ class LensOpticsSimulator(BaseSimulator):
     def _get_quality_assessment(self) -> str:
         """Generate quality assessment text."""
         ssim = self._quality_metrics.get("ssim", 0)
-        fwhm = self._psf_metrics.get("fwhm_um", 0)
-        airy = self._lens_metrics.get("airy_radius_um", 0)
+        strehl = self._psf_metrics.get("strehl_ratio", 0)
 
         if ssim > 0.95:
             quality = "Excellent"
@@ -811,7 +838,8 @@ class LensOpticsSimulator(BaseSimulator):
         else:
             quality = "Degraded"
 
-        if fwhm <= airy * 2:
+        # Marechal criterion: diffraction-limited when the Strehl ratio >= 0.8.
+        if strehl >= 0.8:
             diffraction = "Diffraction-limited"
         else:
             diffraction = "Seeing-limited"

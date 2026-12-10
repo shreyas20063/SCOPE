@@ -280,6 +280,15 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** page is 459 px wide in a 375 px viewport; Share sits at x = 415 (off-screen), Push to Hub floats mid-row. The reskin made `.sim-head__bar` `nowrap` on mobile, but the legacy ≤ 768 px rule still stretched `.header-actions` to `width: 100%` with `space-between`, so the block started after the breadcrumb and ran 84 px past the edge. Also the "← Contents" label sat at the top of its 44 px touch box, 13 px above the buttons' centre line. Screens: `screens/BUG-184-before.png`.
 - **Fix:** `.sim-head__bar .header-actions { width: auto; nowrap; flex-end }` in the mobile block; `.back-button` inline-flex + centred. Page width = viewport at 320, 375 and 768 px; desktop unchanged (`screens/BUG-184-after.png`).
 
+### BUG-185 · `lens_optics` · Strehl ratio wrong with atmospheric seeing; "Diffraction-limited" at Strehl 0.37
+
+- **Severity:** wrong maths
+- **Steps:** Quality Metrics tab → tick *Enable Atmospheric Seeing* (1.5″) → read *Strehl Ratio*; then change *Pixel Size* 1 → 0.5 → 2 µm.
+- **Expected:** long-exposure Strehl S = ∫MTF_d·G ρdρ / ∫MTF_d ρdρ = 0.365 (D 100 mm, f 500 mm, 550 nm, 1.5″), independent of the sensor; verdict "Seeing-limited" (Maréchal: diffraction-limited only if S ≥ 0.8).
+- **Actual:** 0.038, and 0.0095 / 0.157 at 0.5 / 2 µm pixels for the same optics: it was the peak of a unit-sum PSF (the Airy-only PSF is peak-normalised, so only that case read correctly). Badge said "Diffraction-limited" (criterion FWHM ≤ 2·Airy radius). Taking the peak of the pixel-sampled PSF instead would still be wrong when the seeing kernel is narrower than a pixel (0.998 instead of 0.849 at 0.5″, 2 µm).
+- **Fix:** Strehl from the OTF integral (circular-aperture OTF × Gaussian seeing OTF, 200-node Gauss–Legendre): 0.849 / 0.365 / 0.050 at 0.5 / 1.5 / 5″ for any pixel size. The combined PSF is scaled to the diffraction-limited energy, so "Peak Intensity" and the cross-section share the perfect-lens scale (peak = sampled peak relative to a perfect lens). Verdict uses Maréchal (S ≥ 0.8). Tests: `backend/tests/test_lens_strehl.py` (scipy-quad oracle, pixel independence 0.5–10 µm, well-sampled peak cross-check; 6 of 8 fail on the old code).
+- **Benchmarks:** none use lens_optics.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
