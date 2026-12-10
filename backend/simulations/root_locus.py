@@ -1793,19 +1793,24 @@ class RootLocusSimulator(BaseSimulator):
         critical_k_values = sorted(set(
             float(jw["K"]) for jw in jw_crossings if 0 < float(jw["K"]) <= k_max
         ))
+        # Crossings above the K slider, solved analytically. The ranges used to
+        # stop at k_max and the viewer labelled that end "∞": the fourth-order
+        # preset read "K ∈ [0, ∞] — Stable" though it is unstable for K > 126
+        # (BUG-270). In-window crossings are untouched (benchmark RL01).
+        beyond = [(k, w) for k, w in self._analytic_crossings(negative) if k > k_max * (1 + 1e-9)]
 
-        # Build K intervals: [0, k1], [k1, k2], ..., [kn, k_max]
-        boundaries = [0.0] + critical_k_values + [k_max]
+        # K intervals: [0, k1], …, [kn, ∞) — end None means unbounded
+        boundaries = [0.0] + critical_k_values + [k for k, _ in beyond]
         ranges = []
 
-        for i in range(len(boundaries) - 1):
+        for i in range(len(boundaries)):
             k_lo = boundaries[i]
-            k_hi = boundaries[i + 1]
-            if k_hi - k_lo < 1e-10:
+            k_hi = boundaries[i + 1] if i + 1 < len(boundaries) else None
+            if k_hi is not None and k_hi - k_lo < 1e-10:
                 continue
 
-            # Test stability at midpoint
-            k_test = (k_lo + k_hi) / 2.0
+            # Test stability at the midpoint (past the last crossing if unbounded)
+            k_test = (k_lo + k_hi) / 2.0 if k_hi is not None else 2.0 * k_lo + 1.0
             k_actual = -k_test if negative else k_test
             cl_poles = self._cl_poles_at_k(k_actual)
 
@@ -1816,16 +1821,51 @@ class RootLocusSimulator(BaseSimulator):
 
             ranges.append({
                 "start": float(k_lo),
-                "end": float(k_hi),
+                "end": float(k_hi) if k_hi is not None else None,
                 "stable": stable,
             })
 
         crossings_data = [
             {"k": float(jw["K"]), "omega": float(jw["omega"])}
             for jw in jw_crossings if 0 < float(jw["K"]) <= k_max
-        ]
+        ] + [{"k": float(k), "omega": float(w)} for k, w in beyond]
 
         return {"ranges": ranges, "crossings": crossings_data}
+
+    def _analytic_crossings(self, negative: bool) -> List[Tuple[float, float]]:
+        """All |K| > 0 where D(s) + K·N(s) has a root on the jω axis.
+
+        K = −D(jω)/N(jω) must be real: ω solves Im(D(jω)·conj(N(jω))) = 0.
+        Returns sorted (|K|, ω) with K > 0 (or K < 0 for the complementary locus).
+        """
+        D = np.atleast_1d(np.asarray(self._den, float))
+        N = np.atleast_1d(np.asarray(self._num, float))
+        if len(D) < 2 or not np.any(N):
+            return []
+        jD = D * (1j) ** np.arange(len(D) - 1, -1, -1)       # D(jω) in powers of ω
+        jN = N * (1j) ** np.arange(len(N) - 1, -1, -1)
+        im_poly = np.imag(np.polymul(jD, np.conj(jN)))
+        im_poly = np.trim_zeros(im_poly, "f")
+        omegas = [0.0]
+        if len(im_poly) > 1:
+            omegas += [float(r.real) for r in np.roots(im_poly)
+                       if abs(r.imag) < 1e-7 * max(1.0, abs(r)) and r.real > 1e-12]
+        out = []
+        for w in omegas:
+            nv = np.polyval(N, 1j * w)
+            if abs(nv) < 1e-12:
+                continue
+            g = -np.polyval(D, 1j * w) / nv
+            if abs(g.imag) > 1e-6 * max(1.0, abs(g)) or abs(g.real) < 1e-12:
+                continue
+            if (g.real < 0) == bool(negative):
+                out.append((abs(float(g.real)), abs(float(w))))
+        out.sort()
+        uniq: List[Tuple[float, float]] = []
+        for k, w in out:
+            if not uniq or abs(k - uniq[-1][0]) > 1e-6 * max(1.0, k):
+                uniq.append((k, w))
+        return uniq
 
     # =========================================================================
     # Locus Data for Animation

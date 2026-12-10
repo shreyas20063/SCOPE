@@ -314,7 +314,10 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
   if (!stabilityRanges || !stabilityRanges.ranges || stabilityRanges.ranges.length === 0) return null;
 
   const { ranges, crossings } = stabilityRanges;
-  const maxK = kMax || (ranges.length > 0 ? ranges[ranges.length - 1].end : 100);
+  const maxK = kMax || 100;
+  // end === null means the range is unbounded (backend analyses all K > 0,
+  // not just up to K max — BUG-270); the bar shows the [0, K max] window
+  const fmtEnd = (r) => (r.end == null ? '∞' : r.end.toFixed(1));
 
   return (
     <div className="rl-stability-ranges">
@@ -322,13 +325,16 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
       <div className="rl-stability-bar-container">
         <div className="rl-stability-bar">
           {ranges.map((r, i) => {
-            const width = ((r.end - r.start) / maxK) * 100;
+            const lo = Math.min(r.start, maxK);
+            const hi = Math.min(r.end == null ? maxK : r.end, maxK);
+            const width = ((hi - lo) / maxK) * 100;
+            if (width <= 0) return null;
             return (
               <div
                 key={i}
                 className={`rl-stability-segment ${r.stable ? 'stable' : 'unstable'}`}
                 style={{ width: `${width}%` }}
-                title={`K ∈ [${r.start.toFixed(1)}, ${r.end.toFixed(1)}] — ${r.stable ? 'Stable' : 'Unstable'}`}
+                title={`K ∈ [${r.start.toFixed(1)}, ${fmtEnd(r)}] — ${r.stable ? 'Stable' : 'Unstable'}`}
               />
             );
           })}
@@ -347,7 +353,7 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
       <div className="rl-stability-ranges-text">
         {ranges.map((r, i) => (
           <div key={i} className={`rl-stability-range-item ${r.stable ? 'stable' : 'unstable'}`}>
-            {r.stable ? '●' : '●'} K ∈ [{r.start.toFixed(1)}, {r.end >= kMax * 0.99 ? '∞' : r.end.toFixed(1)}]
+            {r.stable ? '●' : '●'} K ∈ [{r.start.toFixed(1)}, {fmtEnd(r)}]
             — {r.stable ? 'Stable' : 'Unstable'}
           </div>
         ))}

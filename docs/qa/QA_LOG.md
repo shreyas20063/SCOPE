@@ -951,6 +951,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 1/(s(s+1)(s+2)(s+6)) — stable for K < 24.9, unstable above: an ordinary gain limit like every other type-1 preset.
 - **Fix:** Ogata's example (s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1)): stable 0–15.6, unstable 15.6–67.5, stable 67.5–163.6, unstable beyond (checked by a brute-force closed-loop root sweep). Test `backend/tests/test_root_locus_conditional_preset.py` (fails on the old preset).
 
+### BUG-270 · `root_locus` · Stability ranges ended at K max but were labelled "∞"
+
+- **Severity:** wrong maths (as displayed)
+- **Steps:** Preset → Fourth Order, K Maximum 100; read Stability Ranges.
+- **Expected:** stable for K < 126, unstable beyond (jω crossing at ω = √5, K = 126).
+- **Actual:** "K ∈ [0.0, ∞] — Stable": the analysis stopped at the slider maximum and the viewer printed any range ending at K max as "∞"; the conditionally stable preset likewise hid its return to instability at K = 163.6.
+- **Fix:** crossings above K max are solved analytically (real ω with Im(D(jω)·N̄(jω)) = 0, K = −D/N > 0) and appended; the last range is unbounded (end null) and only then shown as ∞; the bar is clipped to the [0, K max] window. In-window crossings are untouched. Test `backend/tests/test_root_locus_stability_ranges.py` (each range checked against brute-force closed-loop roots; fails on the old code). 123 root-locus tests pass; benchmarks 25/25, 0 of 12,568 differ; MATLAB comparison passes. Browser: "[0.0, 126.0] Stable | [126.0, ∞] Unstable"; conditional preset shows the K = 163.56 crossing.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
