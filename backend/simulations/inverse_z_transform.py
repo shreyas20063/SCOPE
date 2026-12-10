@@ -925,11 +925,33 @@ class InverseZTransformSimulator(BaseSimulator):
 
     @staticmethod
     def _annular_shape(r_inner: float, r_outer: float, fillcolor: str) -> Dict[str, Any]:
-        """Build a filled circle shape (Plotly shape) for ROC region."""
+        """Filled ROC region r_inner < |z| < r_outer.
+
+        A disc when r_inner = 0; otherwise a ring: the outer circle plus the
+        inner circle traced the other way, which leaves a hole under the
+        nonzero fill rule. r_inner used to be ignored, so every causal ROC
+        |z| > r was painted as a solid disc covering |z| < r (BUG-235).
+        """
+        if r_inner <= 1e-9:
+            return {
+                "type": "circle",
+                "x0": -r_outer, "y0": -r_outer,
+                "x1": r_outer, "y1": r_outer,
+                "fillcolor": fillcolor,
+                "line": {"width": 0},
+                "layer": "below",
+            }
+
+        def loop(r: float, reverse: bool) -> str:
+            th = np.linspace(0.0, 2.0 * np.pi, 97)
+            if reverse:
+                th = th[::-1]
+            pts = " L ".join(f"{r * np.cos(t):.5f},{r * np.sin(t):.5f}" for t in th)
+            return f"M {pts} Z"
+
         return {
-            "type": "circle",
-            "x0": -r_outer, "y0": -r_outer,
-            "x1": r_outer, "y1": r_outer,
+            "type": "path",
+            "path": f"{loop(r_outer, False)} {loop(r_inner, True)}",
             "fillcolor": fillcolor,
             "line": {"width": 0},
             "layer": "below",

@@ -686,6 +686,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** Standard PFE: step 2 "… − 6.667", step 4 "h[n] = 4.167·(−0.3)ⁿ·u[n] + 2.5·(0.5)ⁿ·u[n]" — evaluates to h[0] = 6.667 while the plot (correctly) shows 0. Complex Poles lost its "+ 2" the same way.
 - **Fix:** step 4 includes k·δ[n−k]. Test in `backend/tests/test_inverse_z_transform_methods.py` evaluates the step-4 formula at every n and compares with the plotted sequence for all presets × causal/anti-causal/custom ROC (the two presets with direct terms fail on the old code).
 
+### BUG-235 · `inverse_z_transform` · ROC shading painted |z| > r as a solid disc (covering |z| < r)
+
+- **Severity:** wrong maths (z-plane)
+- **Steps:** any preset, ROC Specification → Causal (or Custom with a mixed ROC); look at the Pole-Zero Map shading.
+- **Expected:** shading only where the transform converges: |z| > 0.8 for example 1, the ring 0.5 < |z| < 2 for the mixed preset.
+- **Actual:** `_annular_shape` ignored its inner radius: a filled disc of radius 2 covered the origin and every pole; custom rings were drawn as full discs.
+- **Fix:** rings are drawn as a path (outer circle + reversed inner circle, a hole under the nonzero rule); discs stay discs. Test `backend/tests/test_inverse_z_transform_roc_shading.py` does a winding-number point-in-shape check (causal and mixed cases fail on the old code). Browser: SVG isPointInFill — causal: origin and |z| = 0.6 unshaded, 0.9 and 1.2 shaded; anti-causal disc unchanged.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
