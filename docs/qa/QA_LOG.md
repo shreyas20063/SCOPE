@@ -1022,6 +1022,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "PM ∞", no BW, M_r 3.08 dB; likewise Min Freq 10^0 on K/(s(s+1)(s+2)), K 3 dropped the 0.97 rad/s crossover (PM ∞). A window starting above the corners also put the phase on the wrong branch (five poles below 1 rad/s: −61° instead of −421°).
 - **Fix:** margins, BW and M_r are read on an analysis grid spanning every pole/zero by three decades each side (containing the display samples exactly); the phase is anchored at its low end and the plotted curve reuses those samples. The phase-crossover marker sits on the level actually crossed. Tests added to `backend/tests/test_nyquist_bode_margins.py` (2 fail on the previous code). Browser: PM 3.8° / BW 25.75 at Max Freq 10^3 and 10^1.
 
+### BUG-279 · `nyquist_bode_comparison` · Hover highlight marked the wrong frequency (or nothing)
+
+- **Severity:** functional (wrong point highlighted)
+- **Steps:** 2nd Order, K 10, ζ 0.1; hover the Bode magnitude curve near the left edge, then near the middle.
+- **Expected:** the synchronized marker on all three plots at the hovered ω.
+- **Actual:** hovering ω = 0.0322 rad/s marked ω = 1.07 rad/s; hovering anywhere past the first quarter of the axis marked nothing. Plotly's point index is into the full 2000-sample trace, but the sync arrays in metadata are subsampled to 500.
+- **Fix:** the index is divided by the trace's stride; traces that are not frequency sweeps (crossover diamonds, −1 point, unit circle) no longer move the marker. Browser: hover ω = 3.52 → marker at the nearest synced sample ω = 3.56 on magnitude, phase and Nyquist (18.71 − 5.40j, = H(j3.559) by hand).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
