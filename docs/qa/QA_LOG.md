@@ -477,6 +477,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** the button called the full reset: equation back to Difference Machine, input back to Impulse (same defect as BUG-174 in convolution_simulator). The viewer's own ⏮ Restart already rewound correctly.
 - **Fix:** the Playback button calls the existing `restart` action and is labelled "Rewind". Browser: after ×3 steps, Rewind clears the output and keeps Accumulator / Step. Test: `backend/tests/test_dt_difference_rewind.py` (fails on the old catalog).
 
+### BUG-208 · `operator_algebra` · Fractional exponent silently truncated (R^1.5 accepted as R)
+
+- **Severity:** wrong maths
+- **Steps:** Operator Polynomial `R^1.5` (or `(1-R)^0.5`).
+- **Expected:** rejected: an R-operator polynomial needs non-negative integer powers (R^-1 already was).
+- **Actual:** `int()` truncated the exponent: R^1.5 → R, h[n] = {0, 1}, no error.
+- **Fix:** exponent must be integral (2.0 still accepted). Browser: "Exponent must be a non-negative integer" in the error banner. Tests: `backend/tests/test_operator_algebra_exponents.py` (3 fractional cases fail on the old code).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

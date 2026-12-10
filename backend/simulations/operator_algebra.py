@@ -132,8 +132,11 @@ def _eval_ast(node: ast.AST, R: _PolyWrapper):
         if isinstance(node.op, ast.Pow):
             # Right side of ** must be a plain integer
             if isinstance(right, _PolyWrapper) and len(right.c) == 1:
-                exp = int(right.c[0])
-                return left ** exp
+                value = float(right.c[0])
+                # int() truncated R^1.5 to R silently (BUG-208)
+                if not value.is_integer():
+                    raise ValueError("Exponent must be a non-negative integer")
+                return left ** int(value)
             raise ValueError("Exponent must be a constant integer")
     raise ValueError(f"Cannot evaluate node: {type(node).__name__}")
 
