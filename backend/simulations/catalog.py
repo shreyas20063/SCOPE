@@ -1874,24 +1874,21 @@ SIMULATION_CATALOG = [
                 "type": "slider", "name": "pole1_real",
                 "label": "Pole 1 (Re)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": -1.0, "unit": "", "group": "Poles",
+                # each pole slider only where its family reads it; Custom uses
+                # the coefficients and pole 2 (Im) was read by no family (BUG-244)
+                "visible_when": {"signal_family": ["right_exponential", "left_exponential", "two_sided", "sum_exponentials", "second_order"]},
             },
             {
                 "type": "slider", "name": "pole1_imag",
                 "label": "Pole 1 (Im)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": 0.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["second_order", "custom_rational"]},
+                "visible_when": {"signal_family": "second_order"},
             },
             {
                 "type": "slider", "name": "pole2_real",
                 "label": "Pole 2 (Re)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": 2.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["two_sided", "sum_exponentials", "second_order"]},
-            },
-            {
-                "type": "slider", "name": "pole2_imag",
-                "label": "Pole 2 (Im)", "min": -5.0, "max": 5.0, "step": 0.1,
-                "default": 0.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["second_order", "custom_rational"]},
+                "visible_when": {"signal_family": ["two_sided", "sum_exponentials"]},
             },
             {
                 "type": "select", "name": "roc_selection",
@@ -1902,6 +1899,8 @@ SIMULATION_CATALOG = [
                     {"value": "strip", "label": "Strip (between poles)"},
                 ],
                 "default": "auto_causal", "group": "ROC",
+                # right/left-sided and two-sided force their own ROC
+                "visible_when": {"signal_family": ["sum_exponentials", "second_order", "custom_rational"]},
             },
             {
                 "type": "slider", "name": "time_range",

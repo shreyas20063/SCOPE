@@ -755,6 +755,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 0.99, 0.371, 0.136 — e^(−t)u(t): residue's r/(s − p)² term was inverted as r·e^(pt).
 - **Fix:** the m-th term of a repeated pole inverts to r·t^(m−1)/(m−1)!·e^(pt). Test `backend/tests/test_laplace_roc_inverse.py` compares with scipy.signal.impulse (state space; anti-causal via x(−t) ↔ X(−s)): double/triple-pole cases fail on the old code, simple-pole controls pass on both. Benchmarks: 25/25, 0 of 12,568 values differ (TR01 uses a simple pole).
 
+### BUG-244 · `laplace_roc` · Pole sliders and ROC selector shown for families that ignore them
+
+- **Severity:** functional (inert controls)
+- **Steps:** Signal Type → Custom Rational (pole sliders visible); Second-order (Pole 2 sliders visible); Right-sided / Two-sided (ROC Region visible).
+- **Expected:** a control is offered only where it changes the system.
+- **Actual:** Custom showed Pole 1 (Re/Im) and Pole 2 (Im) although it reads only the coefficients; Second-order showed Pole 2 (Re/Im) although it builds the conjugate pair from pole 1; Pole 2 (Im) was read by no family; the ROC selector was forced for right/left/two-sided.
+- **Fix:** catalog `visible_when` per family; Pole 2 (Im) removed. Test `backend/tests/test_laplace_roc_controls.py`: each control is visible exactly where changing it changes poles/H(s)/ROC (fails on the old catalog). Browser: Custom → ROC Region only; Second-order → Pole 1 (Re/Im) + ROC; Two-sided → Pole 1/2 (Re).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
