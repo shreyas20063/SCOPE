@@ -1068,6 +1068,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** GM −14.41 dB, PM −307.6°; RHP pole: no GM. The sim had its own copy of the margin code fixed in BUG-273/274/278 (phase on np.angle's branch, first crossover only, plot-window grid), and PM was the raw 180° + φ.
 - **Fix:** one shared `backend/core/freq_margins.py` used by both Nyquist sims: analysis grid spanning every pole/zero, phase anchored to its low-frequency asymptote, all crossovers (nearest instability), PM wrapped into (−180°, 180°] and an ω = 0 phase crossover when L(0) < 0 (python-control / MATLAB conventions). In nyquist_bode_comparison this changes only the lead loop (PM 230.5° → −129.5°) and loops with L(0) < 0 (2/(s−1): GM −6.02 dB at ω = 0); its PM bracket is now drawn from the level the curve actually sits near. Both sims match python-control `margin` on every preset × 15 gains (one ±180° tie). Tests: `test_nyquist_stability_verdict.py` (independent root-finding reference; fails on the old code), `test_nyquist_bode_margins.py`.
 
+### BUG-285 · `nyquist_stability` · "Conditional" preset was not conditionally stable (and its default cancelled a pole)
+
+- **Severity:** wrong maths (concept)
+- **Steps:** System Preset → Conditional; sweep Gain K 0.1 → 100.
+- **Expected:** a conditionally stable loop: stable, then unstable, then stable again as K grows.
+- **Actual:** K(s+z)/(s(s+1)(s+3)(s+4)) is stable only below a single gain limit; and the Zero z slider defaulted to 3, cancelling the pole at −3 (caption "5(s + 3)/(s(s+1)(s+3)(s+4))") while the label promised (s+6).
+- **Fix:** Ogata's example K(s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1)) as in root_locus (BUG-269); Zero z now only shows for the RHP-pole preset. Slider sweep: Stable to 15.6, Unstable to 67.5, Stable to 100; at K 40, P = 0, Z = 2, N = 2. Test added to `backend/tests/test_nyquist_stability_verdict.py` (fails on the old preset).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

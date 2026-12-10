@@ -58,8 +58,13 @@ class NyquistStabilitySimulator(BaseSimulator):
             "build": "integrator_two_poles",
         },
         "conditionally_stable": {
-            "name": "Conditional: K(s+6)/(s(s+1)(s+3)(s+4))",
-            "description": "Stable only for a range of K values",
+            # Ogata, Modern Control Engineering, conditionally stable example:
+            # stable for 0 < K < 15.6 and 67.5 < K < 163.6. The previous
+            # K(s+z)/(s(s+1)(s+3)(s+4)) was stable only for small K — an
+            # ordinary gain limit — and its default z = 3 cancelled the pole at
+            # −3 (BUG-285).
+            "name": "Conditional: K(s²+2s+4)/(s(s+4)(s+6)(s²+1.4s+1))",
+            "description": "Stable for 0 < K < 15.6, unstable for 15.6 < K < 67.5, stable again for 67.5 < K < 163.6",
             "build": "conditional",
         },
         "rhp_pole_stable": {
@@ -262,12 +267,10 @@ class NyquistStabilitySimulator(BaseSimulator):
             return np.array([K]), den
 
         elif build == "conditional":
-            z_val = float(self.parameters["zero_z"])
-            # K(s+z) / (s(s+1)(s+3)(s+4))
-            num = np.array([K, K * z_val])
-            den = np.convolve([1.0, 0.0], [1.0, 1.0])
-            den = np.convolve(den, [1.0, 3.0])
-            den = np.convolve(den, [1.0, 4.0])
+            # K(s²+2s+4) / (s(s+4)(s+6)(s²+1.4s+1))  (BUG-285)
+            num = K * np.array([1.0, 2.0, 4.0])
+            den = np.convolve(np.convolve([1.0, 0.0], [1.0, 4.0]),
+                              np.convolve([1.0, 6.0], [1.0, 1.4, 1.0]))
             return num, den
 
         elif build == "rhp_pole":
@@ -366,8 +369,7 @@ class NyquistStabilitySimulator(BaseSimulator):
             b = float(self.parameters["pole_b"])
             return f"L(s) = {K:.2g} / (s(s + {a:.2g})(s + {b:.2g}))"
         elif build == "conditional":
-            z_val = float(self.parameters["zero_z"])
-            return f"L(s) = {K:.2g}(s + {z_val:.2g}) / (s(s + 1)(s + 3)(s + 4))"
+            return f"L(s) = {K:.2g}(s\u00b2 + 2s + 4) / (s(s + 4)(s + 6)(s\u00b2 + 1.4s + 1))"
         elif build == "rhp_pole":
             z_val = float(self.parameters["zero_z"])
             b = float(self.parameters["pole_b"])

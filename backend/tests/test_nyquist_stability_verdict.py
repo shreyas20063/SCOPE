@@ -78,3 +78,17 @@ def test_margins_match_an_independent_reference():
             assert abs(si["gain_margin_db"] - gm) < 0.05, params
         if pm is not None:
             assert abs(si["phase_margin_deg"] - pm) < 0.1, params
+
+
+def test_conditionally_stable_preset_has_a_stable_island():
+    # BUG-285: the old K(s+z)/(s(s+1)(s+3)(s+4)) was stable only for small K.
+    # Ogata's example: stable K < 15.6, unstable 15.6–67.5, stable 67.5–163.6.
+    verdicts = [_status(preset="conditionally_stable", gain_K=K) for K in (10, 40, 80)]
+    assert verdicts == ["Stable", "Unstable", "Stable"]
+    s = _sim(preset="conditionally_stable", gain_K=40)
+    c = s._stability_criterion
+    assert (c["P"], c["Z"], c["N"]) == (0, 2, 2)
+    from simulations.catalog import SIMULATION_CATALOG
+    cat = next(x for x in SIMULATION_CATALOG if x["id"] == "nyquist_stability")
+    zero = next(c for c in cat["controls"] if c["name"] == "zero_z")
+    assert zero["visible_when"] == {"preset": "rhp_pole_stable"}   # no inert slider
