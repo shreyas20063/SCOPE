@@ -73,14 +73,14 @@ function SignalInfoCards({ signal1, signal2, needsSecond, roc1, roc2 }) {
       <div className="zt-signal-card" style={{ '--signal-color': '#1d3f6e' }}>
         <div className="zt-signal-card-title">Signal 1</div>
         <div className="zt-signal-card-label">{signal1.label}</div>
-        <div className="zt-signal-card-z">X\u2081(z) = {signal1.z_expr}</div>
+        <div className="zt-signal-card-z">X₁(z) = {signal1.z_expr}</div>
         <div className="zt-signal-card-roc">{formatRoc(roc1)}</div>
       </div>
       {needsSecond && signal2 && (
         <div className="zt-signal-card" style={{ '--signal-color': '#b8372f' }}>
           <div className="zt-signal-card-title">Signal 2</div>
           <div className="zt-signal-card-label">{signal2.label}</div>
-          <div className="zt-signal-card-z">X\u2082(z) = {signal2.z_expr}</div>
+          <div className="zt-signal-card-z">X₂(z) = {signal2.z_expr}</div>
           <div className="zt-signal-card-roc">{formatRoc(roc2)}</div>
         </div>
       )}
@@ -445,7 +445,7 @@ function ROCLegend({ roc1, roc2, rocResult, property }) {
             '--swatch-bg': 'rgba(29, 63, 110,0.15)',
           }}
         />
-        <span>ROC\u2081: {formatRoc(roc1)}</span>
+        <span>ROC₁: {formatRoc(roc1)}</span>
       </div>
       {needsSecond && roc2 && (
         <div className="zt-roc-item">
@@ -456,7 +456,7 @@ function ROCLegend({ roc1, roc2, rocResult, property }) {
               '--swatch-bg': 'rgba(184, 55, 47,0.15)',
             }}
           />
-          <span>ROC\u2082: {formatRoc(roc2)}</span>
+          <span>ROC₂: {formatRoc(roc2)}</span>
         </div>
       )}
       {rocResult && (

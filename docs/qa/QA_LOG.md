@@ -593,6 +593,13 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** page scrollWidth 385 at both widths: the breadcrumb (80 px) and ~270 px of actions were forced onto one non-wrapping row (my earlier mobile header rule), pushing Share to x = 386.
 - **Fix:** the header bar wraps; actions keep right alignment and drop to a second row only when they don't fit. Browser: scrollWidth = viewport at 320/375 for complex_poles_modes and root_locus; Share-only headers (rc_lowpass_filter) stay on one row; one row again at 768.
 
+### BUG-223 · `z_transform_properties` · Literal "X₁(z)" and "ROC₁" shown in the signal cards and ROC legend
+
+- **Severity:** visual
+- **Steps:** open the sim; read the Signal 1/Signal 2 cards and the z-plane ROC legend.
+- **Actual:** "X₁(z) = z/(z−1)", "ROC₁: …" — JSX text children do not process escape sequences (only JS string literals do).
+- **Fix:** the real characters ₁/₂. Browser: "X₁(z) = z/(z−1)", no literal escapes left in the viewer. A scan of all components found the same pattern in nyquist_stability (−, ⏪/⏩ buttons) and state_space_analyzer (ω, ζ headers, ⚠) — handled at those sims.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
