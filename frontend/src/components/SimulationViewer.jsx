@@ -7,7 +7,8 @@
 
 import React, { useState, useCallback, useRef, useEffect, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
-import PlotDisplay from './PlotDisplay';
+import PlotDisplay from './PlotDisplay';
+import Scene3DBoundary from './Scene3DBoundary';
 import ControlPanel from './ControlPanel';
 import ShareButton from './ShareButton';
 import ErrorBoundary from './ErrorBoundary';
@@ -1615,13 +1616,15 @@ function SimulationViewer({
                     </svg>
                     3D Visualization
                   </h4>
-                  <Suspense fallback={<LazyLoadFallback />}>
-                    <FurutaPendulum3D
-                      visualization3D={metadata?.visualization_3d}
-                      isStable={metadata?.system_info?.is_stable || false}
-                      onFrameChange={handleFrameChange}
-                    />
-                  </Suspense>
+                  <Scene3DBoundary>
+                    <Suspense fallback={<LazyLoadFallback />}>
+                      <FurutaPendulum3D
+                        visualization3D={metadata?.visualization_3d}
+                        isStable={metadata?.system_info?.is_stable || false}
+                        onFrameChange={handleFrameChange}
+                      />
+                    </Suspense>
+                  </Scene3DBoundary>
                 </div>
               )}
 

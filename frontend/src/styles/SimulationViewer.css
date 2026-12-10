@@ -3372,3 +3372,30 @@
   color: var(--ink-2);
   border: 1px solid var(--rule);
 }
+
+/* 3D scene unavailable (no WebGL): a quiet notice in place of the canvas */
+.scene3d-unavailable {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  border: 1px dashed var(--rule);
+  background: var(--paper-2);
+  text-align: center;
+}
+.scene3d-unavailable__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.scene3d-unavailable__text {
+  margin: 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink-2);
+}

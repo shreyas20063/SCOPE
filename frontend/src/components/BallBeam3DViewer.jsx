@@ -6,7 +6,8 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from './ThemedPlot';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import '../styles/BallBeam3D.css';
 
 const BallBeam3D = lazy(() => import('./BallBeam3D'));
@@ -55,14 +56,16 @@ function BallBeam3DViewer({ metadata, plots }) {
     <div className="bb3d-viewer">
       {/* 3D Viewport */}
       <div className="bb3d-viewport-section">
-        <Suspense fallback={<div className="bb3d-loading">Loading 3D...</div>}>
-          {animation && (
-            <BallBeam3D
-              animation={animation}
-              isStable={isStable}
-            />
-          )}
-        </Suspense>
+        <Scene3DBoundary>
+          <Suspense fallback={<div className="bb3d-loading">Loading 3D...</div>}>
+            {animation && (
+              <BallBeam3D
+                animation={animation}
+                isStable={isStable}
+              />
+            )}
+          </Suspense>
+        </Scene3DBoundary>
       </div>
 
       {/* Metrics Strip */}

@@ -6,7 +6,8 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from './ThemedPlot';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import '../styles/InvertedPendulum3D.css';
 
 const InvertedPendulum3D = lazy(() => import('./InvertedPendulum3D'));
@@ -55,14 +56,16 @@ function InvertedPendulum3DViewer({ metadata, plots }) {
     <div className="ip3d-viewer">
       {/* 3D Viewport */}
       <div className="ip3d-viewport-section">
-        <Suspense fallback={<div className="ip3d-loading">Loading 3D...</div>}>
-          {animation && (
-            <InvertedPendulum3D
-              animation={animation}
-              isStable={isStable}
-            />
-          )}
-        </Suspense>
+        <Scene3DBoundary>
+          <Suspense fallback={<div className="ip3d-loading">Loading 3D...</div>}>
+            {animation && (
+              <InvertedPendulum3D
+                animation={animation}
+                isStable={isStable}
+              />
+            )}
+          </Suspense>
+        </Scene3DBoundary>
       </div>
 
       {/* Metrics Strip */}

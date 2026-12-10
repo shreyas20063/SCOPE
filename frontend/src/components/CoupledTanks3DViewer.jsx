@@ -6,7 +6,8 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from './ThemedPlot';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import '../styles/CoupledTanks3D.css';
 
 const CoupledTanks3D = lazy(() => import('./CoupledTanks3D'));
@@ -94,17 +95,19 @@ function CoupledTanks3DViewer({ metadata, plots }) {
     <div className="ct3d-viewer">
       {/* 3D Viewport */}
       <div className="ct3d-viewport-section">
-        <Suspense fallback={<div className="ct3d-loading">Loading 3D...</div>}>
-          {animation ? (
-            <CoupledTanks3D
-              animation={animation}
-              isStable={isStable}
-              isDark={isDark}
-            />
-          ) : (
-            <div className="ct3d-loading">Waiting for simulation data...</div>
-          )}
-        </Suspense>
+        <Scene3DBoundary>
+          <Suspense fallback={<div className="ct3d-loading">Loading 3D...</div>}>
+            {animation ? (
+              <CoupledTanks3D
+                animation={animation}
+                isStable={isStable}
+                isDark={isDark}
+              />
+            ) : (
+              <div className="ct3d-loading">Waiting for simulation data...</div>
+            )}
+          </Suspense>
+        </Scene3DBoundary>
       </div>
 
       {/* Metrics Strip */}

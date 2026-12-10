@@ -263,6 +263,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** both option values (`zn_closed`, `itae_optimal`) ran the same `auto_tune_lqr_itae` Nelder-Mead search (~100 nonlinear 20 s simulations for the Furuta pendulum: 12.5 s per change).
 - **Fix:** `auto_tune_lqr_itae(refine=…)`: Fast returns the best of its five starting LQR weightings (Furuta scored over a 5 s horizon like the other plants), ITAE keeps the full search unchanged. Furuta Fast 12.5 s → 2.3 s (stable, Ts 0.29 s); ITAE unchanged (Ts 0.27 s). Tests: `backend/tests/test_auto_tune_fast.py` (Fast never calls the optimizer; fail on the old code).
 
+### BUG-183 · `furuta_pendulum` (+ inverted_pendulum_3d, ball_beam_3d, coupled_tanks_3d, mass_spring_system) · No WebGL blanks the whole simulation
+
+- **Severity:** crash/blank
+- **Steps:** Open `/simulation/furuta_pendulum` in a browser without WebGL (hardware acceleration off, locked-down lab PC, headless Chrome).
+- **Expected:** the 3D view degrades; the info panel, plots and controls keep working.
+- **Actual:** `new THREE.WebGLRenderer()` throws "Error creating WebGL context"; the error climbs to the plots-section ErrorBoundary and the entire left column (info panel, 3D view, all three plots) is replaced by "Something went wrong". Screens: `screens/BUG-183-before.png`.
+- **Fix:** `Scene3DBoundary` wraps each of the five Three.js scene mounts; `ErrorBoundary` gained an optional `fallback` prop (default unchanged). Without WebGL only the 3D card shows a "3D view unavailable" notice; everything else renders (`screens/BUG-183-after.png`). With WebGL the canvas renders as before (in-app browser check).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one

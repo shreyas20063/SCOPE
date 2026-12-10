@@ -8,7 +8,8 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
-import Plot from './ThemedPlot';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import './MassSpringViewer.css';
 
 const MassSpring3D = lazy(() => import('./MassSpring3D'));
@@ -767,19 +768,21 @@ function MassSpringViewer({ metadata, plots }) {
               systemInfo={null}
             />
           ) : (
-            <Suspense fallback={
-              <div className="ms-animation-panel">
-                <div className="ms-viewer-empty">
-                  <div className="ms-loading-spinner" />
-                  <p>Loading 3D view...</p>
+            <Scene3DBoundary>
+              <Suspense fallback={
+                <div className="ms-animation-panel">
+                  <div className="ms-viewer-empty">
+                    <div className="ms-loading-spinner" />
+                    <p>Loading 3D view...</p>
+                  </div>
                 </div>
-              </div>
-            }>
-              <MassSpring3D
-                visualization2D={metadata?.visualization_2d}
-                systemInfo={systemInfo}
-              />
-            </Suspense>
+              }>
+                <MassSpring3D
+                  visualization2D={metadata?.visualization_2d}
+                  systemInfo={systemInfo}
+                />
+              </Suspense>
+            </Scene3DBoundary>
           )}
         </div>
 
