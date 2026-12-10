@@ -3355,3 +3355,18 @@
   color: var(--ink-2);
   border: 1px solid var(--rule);
 }
+
+/* Per-panel icon / chip tints (steel on navy tint, brick on brick tint) fail
+   contrast on paper: every analysis panel's icons and chips print in ink. */
+[data-theme] [class*="-info-panel"] .info-card .info-card-icon,
+[data-theme] [class*="-info-panel"] .info-card-icon {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+}
+
+[data-theme] [class*="-info-panel"] .param-chip {
+  background: var(--paper);
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+}

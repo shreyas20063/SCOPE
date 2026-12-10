@@ -51,7 +51,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 | 4 | `convolution_simulator` | Convolution Simulator | Signal Processing | fixed | BUG-172, BUG-173, BUG-174 | y(t₀) hand-checked on all 5 CT presets + [1,2,1]*[1,1]; ~0.1–0.5 % quadrature error (not filed); invalid/empty expressions handled; mobile ok |
 | 5 | `ct_dt_poles` | CT/DT Poles Conversion | Transforms | pass |  | FE/BE/Tustin/ZOH poles, s_eq = ln z/T (incl. ln(−2)/3), marginal/unstable ratings, 3 scenarios checked; mobile ok |
 | 6 | `dc_motor` | DC Motor Feedback Control | Control Systems | fixed | BUG-175, BUG-176 | H(s), poles, 1/β, 4.32 % overshoot (ζ=0.707) checked; Hub push/panel ok; mobile ok |
-| 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | not started | | |
+| 7 | `feedback_system_analysis` | Feedback System Analysis | Circuits | fixed | BUG-177, BUG-178 | CL gain/BW/rise time hand-checked at default and two corners; mobile ok |
 | 8 | `fourier_phase_vs_magnitude` | Fourier Analysis: Phase Vs Magnitude | Transforms | not started | | |
 | 9 | `fourier_series` | Fourier Series | Transforms | not started | | |
 | 10 | `furuta_pendulum` | Furuta Pendulum | Control Systems | not started | | |
