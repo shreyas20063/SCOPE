@@ -7,6 +7,10 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  /* the layout switches on its own width, not the viewport's: with the
+     controls sidebar beside it, a 900 px window left the portrait ~110 px
+     wide next to the equilibria list (BUG-298) */
+  container-type: inline-size;
 }
 
 /* --- System Info Strip --- */
@@ -466,5 +470,26 @@
 
   .pp-eq-sep {
     display: none;
+  }
+}
+
+@container (max-width: 760px) {
+  .pp-main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-side-panels {
+    max-height: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pp-eq-panel,
+  .pp-traj-panel {
+    width: 100%;
+  }
+
+  .pp-phase-container {
+    min-height: 350px;
   }
 }

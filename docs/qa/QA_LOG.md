@@ -1170,6 +1170,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** "(−6.28, −0.00)" — the root finder returns x₂ = −1.6e−41 and toFixed(2) keeps the sign.
 - **Fix:** coordinates (equilibria and trajectory ICs) formatted through a helper that maps "−0.00" to "0.00". Browser: "(−6.28, 0.00)".
 
+### BUG-298 · `phase_portrait` · Portrait squeezed to ~110 px at mid window widths
+
+- **Severity:** layout (main plot unusable)
+- **Steps:** a ~900 px wide window (controls sidebar open).
+- **Expected:** a usable phase plane.
+- **Actual:** the plot sat beside the 280 px equilibria panel; its plot area was 110 × 398 px for an x-range twice the y-range. The stacking breakpoint was on the viewport (768 px), which ignores the sidebar.
+- **Fix:** `.pp-viewer` is a size container; below 760 px of its own width the panels stack under the portrait. 893 px window: plot area 406 × 248; 1600 px window: still two columns (636 + 280 px).
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
