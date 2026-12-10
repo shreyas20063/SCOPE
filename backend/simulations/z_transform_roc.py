@@ -350,7 +350,20 @@ class ZTransformROCSimulator(BaseSimulator):
         x_pos = np.zeros(N)
         x_neg = np.zeros(N)
 
+        # residuez lists a pole of multiplicity M as M consecutive entries whose
+        # terms are r/(1 - p z⁻¹)^m, m = 1..M. 1/(1 - p z⁻¹)^m inverts to
+        # C(n+m-1, m-1)·pⁿ (right-sided) or -C(n+m-1, m-1)·pⁿ (left-sided);
+        # every term used to be inverted as a simple pole (BUG-226).
+        def binom_poly(n_arr: np.ndarray, m: int) -> np.ndarray:
+            out = np.ones(len(n_arr))
+            for j in range(1, m):
+                out = out * (n_arr + j) / j
+            return out
+
+        mult, prev_pole = 0, None
         for i, (residue, pole) in enumerate(zip(self._residues, self._residue_poles)):
+            mult = mult + 1 if prev_pole is not None and abs(pole - prev_pole) < 1e-9 else 1
+            prev_pole = pole
             r_pole = abs(pole)
 
             # Determine if this pole is inside or outside the ROC
@@ -360,19 +373,19 @@ class ZTransformROCSimulator(BaseSimulator):
                 self._roc_outer == float("inf") and r_pole <= self._roc_inner + 1e-9
             ):
                 # Pole is inside ROC -> right-sided: residue * pole^n * u[n]
-                contribution = residue * np.power(pole, n_pos)
+                contribution = residue * binom_poly(n_pos, mult) * np.power(pole, n_pos)
                 x_pos += np.real(contribution)
             elif self._roc_outer != float("inf") and r_pole > self._roc_outer - 1e-9:
                 # Pole is outside ROC -> left-sided: -residue * pole^n * u[-n-1]
-                contribution = -residue * np.power(pole, n_neg)
+                contribution = -residue * binom_poly(n_neg, mult) * np.power(pole, n_neg)
                 x_neg += np.real(contribution)
             elif self._is_causal:
                 # Default causal: right-sided
-                contribution = residue * np.power(pole, n_pos)
+                contribution = residue * binom_poly(n_pos, mult) * np.power(pole, n_pos)
                 x_pos += np.real(contribution)
             else:
                 # Default anti-causal: left-sided
-                contribution = -residue * np.power(pole, n_neg)
+                contribution = -residue * binom_poly(n_neg, mult) * np.power(pole, n_neg)
                 x_neg += np.real(contribution)
 
         # Combine

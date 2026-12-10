@@ -614,6 +614,14 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - **Actual:** 12 px uppercase tangerine (--accent) on the result card's tangerine wash, 2.88:1, in every property view.
 - **Fix:** --accent-deep. Browser: no contrast findings.
 
+### BUG-226 · `z_transform_roc` · Repeated poles inverted as simple poles
+
+- **Severity:** wrong maths
+- **Steps:** Signal Family → Second-order, Pole 1 = Pole 2 = 0.5 (or Custom with den 1, -1, 0.25); ROC causal.
+- **Expected:** H(z) = 1/(1 − 0.5z⁻¹)² → x[n] = (n + 1)(0.5)ⁿ = 1, 1, 0.75, 0.5, …
+- **Actual:** 1, 0.5, 0.25, … — residuez returns r/(1 − pz⁻¹)ᵐ terms for a repeated pole and every one was inverted as r·pⁿ.
+- **Fix:** the m-th term inverts to C(n+m−1, m−1)·pⁿ (right-sided) or −C(n+m−1, m−1)·pⁿ (left-sided). Test `backend/tests/test_z_transform_roc_inverse.py` compares against an lfilter oracle (time-reversed for anti-causal ROCs): double/triple-pole cases fail on the old code, simple-pole controls pass on both.
+
 ## Needs decision
 
 1. **Dark mode.** The textbook design has no dark variant, so the app now runs one
