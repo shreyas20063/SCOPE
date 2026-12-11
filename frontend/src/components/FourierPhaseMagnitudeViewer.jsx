@@ -147,7 +147,7 @@ const ModeBadge = memo(function ModeBadge({ mode }) {
   if (!mode || mode === 'original') return null;
 
   const isUniformMag = mode === 'uniform_magnitude';
-  const label = isUniformMag ? 'Uniform Magnitude' : 'Uniform Phase';
+  const label = isUniformMag ? 'Phase only' : 'Magnitude only';
   const color = isUniformMag ? '#b8372f' : '#2f7a4b';
 
   return (
@@ -182,8 +182,8 @@ const SourceCard = memo(function SourceCard({ source, sourceNum, color, type }) 
                 <span className="comparison-arrow">Original → Reconstructed</span>
                 <span className="comparison-desc">
                   {source.mode === 'uniform_magnitude'
-                    ? 'All frequencies have same magnitude'
-                    : 'All frequencies have same phase'}
+                    ? 'Same magnitude at every frequency: only the phase is kept'
+                    : 'Zero phase at every frequency: only the magnitude is kept'}
                 </span>
               </div>
               <div className="comparison-images">
@@ -196,7 +196,7 @@ const SourceCard = memo(function SourceCard({ source, sourceNum, color, type }) 
                 <ImageCard
                   src={source?.reconstructed}
                   label="Reconstructed"
-                  sublabel={source.mode === 'uniform_magnitude' ? 'Uniform |F|' : 'Uniform ∠F'}
+                  sublabel={source.mode === 'uniform_magnitude' ? '|F| = 1' : '∠F = 0'}
                   borderColor="#9278bd"
                 />
               </div>

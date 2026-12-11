@@ -454,13 +454,13 @@ SIMULATION_CATALOG = [
             # Image Mode Selection
             {"type": "select", "name": "image1_mode", "label": "Image 1 Mode", "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"}
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)", "description": "Every frequency is given the same magnitude; only the phase is kept. Any constant gives the same picture once the image is rescaled for display."},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)", "description": "Every frequency is given zero phase; only the magnitude is kept."}
             ], "default": "original", "group": "Fourier Mode", "visible_when": {"analysis_mode": "image"}},
             {"type": "select", "name": "image2_mode", "label": "Image 2 Mode", "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"}
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)", "description": "Every frequency is given the same magnitude; only the phase is kept. Any constant gives the same picture once the image is rescaled for display."},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)", "description": "Every frequency is given zero phase; only the magnitude is kept."}
             ], "default": "original", "group": "Fourier Mode", "visible_when": {"analysis_mode": "image"}},
             # Audio Source Selection
             {"type": "select", "name": "audio1_type", "label": "Audio 1 Signal", "options": [
@@ -475,9 +475,6 @@ SIMULATION_CATALOG = [
                 {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
                 {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "square", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
-            # Uniform Value Sliders (matching PyQt5 exactly)
-            {"type": "slider", "name": "uniform_magnitude", "label": "Uniform Magnitude", "min": 0.1, "max": 100.0, "step": 0.1, "default": 10.0, "unit": "", "group": "Uniform Values", "description": "Value for uniform magnitude replacement", "visible_when": {"analysis_mode": "image"}},
-            {"type": "slider", "name": "uniform_phase", "label": "Uniform Phase", "min": -3.14, "max": 3.14, "step": 0.01, "default": 0.0, "unit": "rad", "group": "Uniform Values", "description": "Value for uniform phase replacement (-π to π)", "visible_when": {"analysis_mode": "image"}},
         ],
         "default_params": {
             "analysis_mode": "image",
@@ -486,9 +483,7 @@ SIMULATION_CATALOG = [
             "image1_mode": "original",
             "image2_mode": "original",
             "audio1_type": "sine",
-            "audio2_type": "square",
-            "uniform_magnitude": 10.0,
-            "uniform_phase": 0.0
+            "audio2_type": "square"
         },
         "plots": [
             # Image mode: plots are empty — images delivered via visualization_data

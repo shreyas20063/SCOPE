@@ -751,8 +751,8 @@ function FourierPhaseMagnitudeInfoPanel({ metadata }) {
   const formatMode = (mode) => {
     if (!mode) return 'Original';
     const m = mode.toLowerCase().replace(/\s+/g, '_');
-    if (m === 'uniform_magnitude') return 'Uniform Mag';
-    if (m === 'uniform_phase') return 'Uniform Phase';
+    if (m === 'uniform_magnitude') return 'Phase only';
+    if (m === 'uniform_phase') return 'Magnitude only';
     if (m === 'original') return 'Original';
     return mode; // Return as-is if already formatted
   };

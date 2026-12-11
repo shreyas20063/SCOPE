@@ -48,9 +48,12 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
     - analysis_mode: 'image' or 'audio'
     - image1_pattern / audio1_type: Source for signal 1
     - image2_pattern / audio2_type: Source for signal 2
-    - image1_mode / image2_mode: Original, Uniform Magnitude, Uniform Phase
-    - uniform_magnitude: 0.1 to 100.0 (default 10.0)
-    - uniform_phase: -π to π (default 0.0)
+    - image1_mode / image2_mode: original, uniform_magnitude (phase only,
+      |F| = 1), uniform_phase (magnitude only, ∠F = 0)
+
+    The constants are fixed: reconstructions are min-max normalised, so any
+    uniform magnitude is a pure scale, and a uniform phase φ₀ only multiplies
+    the real IFFT of |F| by cos φ₀ (BUG-310).
     """
 
     # Configuration matching PyQt5
@@ -125,8 +128,8 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "label": "Image 1 Mode",
             "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"},
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)"},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)"},
             ],
             "default": "original",
             "group": "Fourier Mode",
@@ -136,8 +139,8 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "label": "Image 2 Mode",
             "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"},
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)"},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)"},
             ],
             "default": "original",
             "group": "Fourier Mode",
@@ -167,27 +170,6 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "default": "square",
             "group": "Audio Source",
         },
-        # Uniform value sliders (matching PyQt5 exactly)
-        "uniform_magnitude": {
-            "type": "slider",
-            "label": "Uniform Magnitude",
-            "min": 0.1,
-            "max": 100.0,
-            "step": 0.1,
-            "default": 10.0,
-            "unit": "",
-            "description": "Value to use when replacing magnitude spectrum",
-        },
-        "uniform_phase": {
-            "type": "slider",
-            "label": "Uniform Phase",
-            "min": -3.14,
-            "max": 3.14,
-            "step": 0.01,
-            "default": 0.0,
-            "unit": "rad",
-            "description": "Value to use when replacing phase spectrum (-π to π)",
-        },
     }
 
     DEFAULT_PARAMS = {
@@ -198,8 +180,6 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
         "image2_mode": "original",
         "audio1_type": "sine",
         "audio2_type": "square",
-        "uniform_magnitude": 10.0,
-        "uniform_phase": 0.0,
     }
 
 
@@ -339,12 +319,10 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
 
     def _apply_mode(self, magnitude: np.ndarray, phase: np.ndarray, mode: str):
         """Apply processing mode to magnitude/phase."""
-        if mode == "uniform_magnitude":
-            uniform_val = self.parameters["uniform_magnitude"]
-            return np.full_like(magnitude, uniform_val), phase
-        elif mode == "uniform_phase":
-            uniform_val = self.parameters["uniform_phase"]
-            return magnitude, np.full_like(phase, uniform_val)
+        if mode == "uniform_magnitude":   # phase only: |F| = 1
+            return np.ones_like(magnitude), phase
+        elif mode == "uniform_phase":     # magnitude only: ∠F = 0
+            return magnitude, np.zeros_like(phase)
         else:  # original
             return magnitude, phase
 
