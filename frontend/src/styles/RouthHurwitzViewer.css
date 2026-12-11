@@ -6,6 +6,8 @@
 .rh-viewer {
   display: flex;
   flex-direction: column;
+  width: 100%;    /* auto side margins would size it to its content (BUG-315) */
+  min-width: 0;
   gap: 24px;
   padding: 8px 0;
   max-width: 1200px;
@@ -137,6 +139,7 @@
 }
 
 .rh-routh-body {
+  overflow-x: auto;   /* wide arrays scroll inside the card (BUG-315) */
   padding: 28px 32px;
 }
 
