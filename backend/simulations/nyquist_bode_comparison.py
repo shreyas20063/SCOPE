@@ -42,7 +42,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
                 {"value": "two_real_poles", "label": "Two Poles: K/((s+a)(s+b))"},
                 {"value": "integrator_pole", "label": "Integrator: K/(s(s+a))"},
                 {"value": "marginally_stable", "label": "Marginally Stable: K/(s(s+1)(s+2))"},
-                {"value": "high_gm_low_pm", "label": "High GM, Low PM: K(s+0.5)/((s+1)(s+5)(s+10))"},
+                {"value": "high_gm_low_pm", "label": "High GM, Low PM: K/(s(5s+1)(0.05s+1))"},
                 {"value": "custom", "label": "Custom Coefficients"},
             ],
             "default": "second_order",
@@ -207,11 +207,14 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             return np.array([K]), den
 
         elif preset == "high_gm_low_pm":
-            # K(s+0.5) / ((s+1)(s+5)(s+10)) — large gain margin, tight phase margin.
-            # Fixed zero: reading the invisible zero_z default (1.0) cancelled the
-            # pole at s=-1, collapsing the order and the GM/PM story (BUG-099).
-            num = np.array([K, K * 0.5])
-            den = np.convolve([1.0, 1.0], np.convolve([1.0, 5.0], [1.0, 10.0]))
+            # K / (s(5s+1)(0.05s+1)), Bode (time-constant) form, K = K_v.
+            # Phase crossover at 1/sqrt(T1*T2) = 2 rad/s, marginal at
+            # K = (T1+T2)/(T1*T2) = 20.2; at K = 1: GM 26.1 dB but PM 24 deg
+            # (50 % overshoot), so a large GM alone does not mean a good loop.
+            # Constants fixed, not read from hidden sliders (BUG-099). The old
+            # K(s+0.5)/((s+1)(s+5)(s+10)) never reached 0 dB (BUG-313).
+            num = np.array([K])
+            den = np.convolve([1.0, 0.0], np.convolve([5.0, 1.0], [0.05, 1.0]))
             return num, den
 
         elif preset == "custom":
@@ -271,7 +274,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         elif preset == "marginally_stable":
             return f"H(s) = {K:.6g} / (s(s + 1)(s + 2))"
         elif preset == "high_gm_low_pm":
-            return f"H(s) = {K:.6g}(s + 0.5) / ((s + 1)(s + 5)(s + 10))"
+            return f"H(s) = {K:.6g} / (s(5s + 1)(0.05s + 1))"
         elif preset == "custom":
             num_str = self._poly_to_str(self._num_coeffs)
             den_str = self._poly_to_str(self._den_coeffs)

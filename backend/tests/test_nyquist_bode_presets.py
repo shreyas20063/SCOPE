@@ -41,14 +41,36 @@ def test_marginally_stable_is_marginal_at_K6():
     assert np.allclose(char, [1.0, 3.0, 2.0, 6.0])
 
 
-def test_high_gm_low_pm_has_no_pole_zero_cancellation():
+def test_high_gm_low_pm_matches_label():
     s = _sim("high_gm_low_pm", 1.0)
-    zeros = np.roots(s._num_coeffs)
-    poles = np.roots(s._den_coeffs)
-    assert np.allclose(zeros, [-0.5])                          # labeled zero, not zero_z
-    for z in zeros:                                            # no zero coincides with a pole
-        assert np.min(np.abs(poles - z)) > 0.4
-    assert "(s + 0.5)" in s._format_tf_expression()
+    assert np.allclose(s._num_coeffs, [1.0])
+    assert np.allclose(s._den_coeffs, [0.25, 5.05, 1.0, 0.0])   # s(5s+1)(0.05s+1)
+    assert "s(5s + 1)(0.05s + 1)" in s._format_tf_expression()
+
+
+def test_high_gm_low_pm_shows_a_high_gm_with_a_low_pm():
+    # BUG-313: the old K(s+0.5)/((s+1)(s+5)(s+10)) never reached 0 dB on the
+    # K slider (PM infinite). By hand for K/(s(T1 s+1)(T2 s+1)), T1 = 5,
+    # T2 = 0.05: w_pc = 1/sqrt(T1 T2) = 2, K_crit = (T1+T2)/(T1 T2) = 20.2,
+    # GM = 20 log10(20.2/K); w_gc solves w^2 (25 w^2 + 1)(0.0025 w^2 + 1) = K^2.
+    for K in (1.0, 2.0, 5.0):
+        info = _sim("high_gm_low_pm", K)._stability_info
+        x = np.roots([0.0625, 25.0025, 1.0, -K * K])            # cubic in x = w^2
+        w = float(np.sqrt(max(r.real for r in x if abs(r.imag) < 1e-12 and r.real > 0)))
+        pm = 90.0 - np.degrees(np.arctan(5 * w) + np.arctan(0.05 * w))
+        assert info["is_stable"]
+        assert abs(info["gain_margin_db"] - 20 * np.log10(20.2 / K)) < 0.02
+        assert abs(info["phase_margin_deg"] - pm) < 0.02
+        assert abs(info["phase_crossover_freq"] - 2.0) < 1e-3
+    info = _sim("high_gm_low_pm", 1.0)._stability_info
+    assert info["gain_margin_db"] > 20 and info["phase_margin_deg"] < 30
+
+
+def test_high_gm_low_pm_is_offered_in_the_catalog():
+    from simulations.catalog import SIMULATION_CATALOG
+    entry = next(e for e in SIMULATION_CATALOG if e["id"] == "nyquist_bode_comparison")
+    preset = next(c for c in entry["controls"] if c["name"] == "preset")
+    assert "high_gm_low_pm" in [o["value"] for o in preset["options"]]
 
 
 def test_fixed_presets_ignore_invisible_sliders():
