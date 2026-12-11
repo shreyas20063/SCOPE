@@ -148,8 +148,8 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
         color: 'rgba(29, 63, 110, 0.4)',
         lineWidth: 1.5,
         dash: [6, 4],
-        projX: metadata.projection_x || 0,
-        projY: metadata.projection_y || 2,
+        projX: metadata.projection_x ?? 0,
+        projY: metadata.projection_y ?? 2,
       });
     }
 
@@ -159,8 +159,8 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
         color: '#b8372f',
         lineWidth: 2.5,
         dash: null,
-        projX: metadata.projection_x || 0,
-        projY: metadata.projection_y || 2,
+        projX: metadata.projection_x ?? 0,
+        projY: metadata.projection_y ?? 2,
         gradient: true,
         gradientEnd: '#b5810f',
       });
@@ -168,8 +168,8 @@ const PhasePortraitCanvas = memo(function PhasePortraitCanvas({
 
     // Equilibrium marker
     if (metadata?.x_eq) {
-      const pX = metadata.projection_x || 0;
-      const pY = metadata.projection_y || 2;
+      const pX = metadata.projection_x ?? 0;
+      const pY = metadata.projection_y ?? 2;
       drawEquilibrium(ctx, metadata.x_eq[pX], metadata.x_eq[pY], transform, metadata.is_stable);
     }
 
