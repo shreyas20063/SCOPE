@@ -661,7 +661,7 @@ class NonlinearControlLabSimulator(BaseSimulator):
             ],
         },
         "projection_x": {
-            "type": "select", "default": "0",
+            "type": "select", "default": "2",
             "options": [
                 {"value": "0", "label": "State 1"},
                 {"value": "1", "label": "State 2"},
@@ -670,7 +670,7 @@ class NonlinearControlLabSimulator(BaseSimulator):
             ],
         },
         "projection_y": {
-            "type": "select", "default": "2",
+            "type": "select", "default": "3",
             "options": [
                 {"value": "0", "label": "State 1"},
                 {"value": "1", "label": "State 2"},
@@ -757,8 +757,8 @@ class NonlinearControlLabSimulator(BaseSimulator):
         "plant_preset": "inverted_pendulum",
         "equilibrium_idx": "0",
         "controller_method": "lqr",
-        "projection_x": "0",
-        "projection_y": "2",
+        "projection_x": "2",
+        "projection_y": "3",
         "lqr_q1": 1.0, "lqr_q2": 1.0, "lqr_q3": 10.0, "lqr_q4": 1.0,
         "lqr_r1": 1.0, "lqr_r2": 1.0,
         "pole_real_1": -2.0, "pole_imag_1": 0.0,
@@ -842,9 +842,26 @@ class NonlinearControlLabSimulator(BaseSimulator):
         self._cached_plant_key: Optional[tuple] = None
         self._eq_warning: Optional[str] = None
 
+    # Default phase plane per plant: a position-velocity pair, so the
+    # controlled vector field on the slice (other states at equilibrium)
+    # is not identically zero (BUG-312). Plants not listed use (x1, x2).
+    DEFAULT_PROJECTION = {
+        "inverted_pendulum": ("2", "3"),   # (theta, theta_dot)
+        "ball_and_beam": ("0", "1"),       # (r, r_dot)
+    }
+
+    def _apply_default_projection(self) -> None:
+        """Set projection_x/y to the current plant's default phase plane."""
+        px, py = self.DEFAULT_PROJECTION.get(
+            str(self.parameters.get("plant_preset")), ("0", "1"))
+        self.parameters["projection_x"] = px
+        self.parameters["projection_y"] = py
+
     def initialize(self, params: Optional[Dict[str, Any]] = None) -> None:
         """Merge defaults with params, validate, and clear caches."""
         self.parameters = {**self.DEFAULT_PARAMS, **(params or {})}
+        if not {"projection_x", "projection_y"} & set(params or {}):
+            self._apply_default_projection()
         for name, value in self.parameters.items():
             self.parameters[name] = self._validate_param(name, value)
         self._roa_result = None
@@ -856,7 +873,10 @@ class NonlinearControlLabSimulator(BaseSimulator):
     def update_parameter(self, name: str, value: Any) -> Dict[str, Any]:
         """Validate one parameter, clear ROA cache (unless view-only), re-derive state."""
         if name in self.parameters:
+            old = self.parameters[name]
             self.parameters[name] = self._validate_param(name, value)
+            if name == "plant_preset" and self.parameters[name] != old:
+                self._apply_default_projection()
         # Clear ROA cache on parameter change (except when just
         # toggling visualization options)
         if name not in ("show_linear", "show_vector_field",
@@ -1239,8 +1259,8 @@ class NonlinearControlLabSimulator(BaseSimulator):
         perf = self._compute_performance_metrics(sim_data)
 
         # Step 6: Vector field and streamlines
-        proj_x = int(self.parameters.get("projection_x", "0"))
-        proj_y = int(self.parameters.get("projection_y", "2"))
+        proj_x = int(self.parameters.get("projection_x", "2"))
+        proj_y = int(self.parameters.get("projection_y", "3"))
         # Clamp projection indices to valid range
         proj_x = min(proj_x, self._n_states - 1)
         proj_y = min(proj_y, self._n_states - 1)

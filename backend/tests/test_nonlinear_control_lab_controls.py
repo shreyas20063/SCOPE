@@ -61,3 +61,41 @@ def test_phase_plane_frame_kept_when_vector_field_hidden():
     m = s.get_state()["metadata"]
     assert m["vector_field"] is not None and len(m["vector_field"]["x_grid"]) > 1
     assert m["show_vector_field"] is False
+
+
+# ---- BUG-312: default phase plane is a position-velocity pair per plant ----
+
+def _field_max(state):
+    vf = state["metadata"]["vector_field"]
+    return float(np.max(np.asarray(vf["magnitudes"])))
+
+
+def test_default_phase_plane_has_a_nonzero_vector_field():
+    sim = NonlinearControlLabSimulator("nonlinear_control_lab")
+    sim.initialize({})
+    st = sim.get_state()
+    assert (st["metadata"]["projection_x"], st["metadata"]["projection_y"]) == (2, 3)
+    assert _field_max(st) > 1e-3
+
+    st = sim.update_parameter("plant_preset", "ball_and_beam")
+    assert (st["metadata"]["projection_x"], st["metadata"]["projection_y"]) == (0, 1)
+    assert _field_max(st) > 1e-3
+
+    st = sim.update_parameter("plant_preset", "van_der_pol")
+    assert (st["metadata"]["projection_x"], st["metadata"]["projection_y"]) == (0, 1)
+
+
+def test_catalog_defaults_match_the_simulator():
+    assert CTRL["projection_x"]["default"] == "2"
+    assert CTRL["projection_y"]["default"] == "3"
+    assert CAT["default_params"]["projection_x"] == "2"
+    assert CAT["default_params"]["projection_y"] == "3"
+
+
+def test_user_projection_survives_other_changes_and_explicit_init():
+    sim = NonlinearControlLabSimulator("nonlinear_control_lab")
+    sim.initialize({"projection_x": "0", "projection_y": "1"})
+    assert (sim.parameters["projection_x"], sim.parameters["projection_y"]) == ("0", "1")
+    sim.update_parameter("lqr_q1", 5.0)
+    sim.update_parameter("plant_preset", "inverted_pendulum")   # unchanged preset
+    assert (sim.parameters["projection_x"], sim.parameters["projection_y"]) == ("0", "1")

@@ -3713,11 +3713,11 @@ SIMULATION_CATALOG = [
             {"type": "select", "name": "projection_x", "label": "Phase X-axis", "options": [
                 {"value": "0", "label": "State 1"}, {"value": "1", "label": "State 2"},
                 {"value": "2", "label": "State 3"}, {"value": "3", "label": "State 4"},
-            ], "default": "0", "group": "Display"},
+            ], "default": "2", "group": "Display"},
             {"type": "select", "name": "projection_y", "label": "Phase Y-axis", "options": [
                 {"value": "0", "label": "State 1"}, {"value": "1", "label": "State 2"},
                 {"value": "2", "label": "State 3"}, {"value": "3", "label": "State 4"},
-            ], "default": "2", "group": "Display"},
+            ], "default": "3", "group": "Display"},
             {"type": "button", "name": "compute_roa", "label": "Compute Region of Attraction", "group": "Analysis"},
 
             # Custom ODE
@@ -3759,7 +3759,7 @@ SIMULATION_CATALOG = [
             "pole_real_4": -5.0, "pole_imag_4": 0.0,
             "ic_offset_1": 0.0, "ic_offset_2": 0.1,
             "ic_offset_3": 0.2, "ic_offset_4": 0.0,
-            "sim_time": 10.0, "projection_x": "0", "projection_y": "2",
+            "sim_time": 10.0, "projection_x": "2", "projection_y": "3",
             "show_linear": True, "show_vector_field": True, "show_streamlines": True,
             "n_states_custom": "2", "n_inputs_custom": "1",
             "f1_expr": "x2", "f2_expr": "-sin(x1) - 0.5*x2 + u1",
