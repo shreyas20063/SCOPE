@@ -58,10 +58,11 @@
 
 .cpv-node-label {
   fill: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
   font-weight: 600;
   pointer-events: none;
+  font-size-adjust: 0.46;
 }
 
 .cpv-io-label {
@@ -106,10 +107,11 @@
 
 .cpv-info-label {
   color: var(--text-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.975rem;
+  text-transform: none;
+  letter-spacing: normal;
   white-space: nowrap;
+  font-style: italic;
 }
 
 .cpv-info-value {
@@ -122,8 +124,9 @@
 }
 
 .cpv-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--accent-color);
+  font-size-adjust: 0.46;
 }
 
 .cpv-cycle-legend {
@@ -210,12 +213,13 @@
   border: 2px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1.1rem;
   font-weight: 700;
   padding: 0.625rem;
   cursor: pointer;
   transition: border-color var(--transition-fast), background var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .cpv-quiz-btn:hover:not(:disabled) {

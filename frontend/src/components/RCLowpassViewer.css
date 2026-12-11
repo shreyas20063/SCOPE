@@ -31,18 +31,19 @@
 .rc-filter-status .status-badge {
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
   color: var(--paper);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .rc-filter-status .status-detail {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-primary, var(--paper-2));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .rc-filter-status .status-info {

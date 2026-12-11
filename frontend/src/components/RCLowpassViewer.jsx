@@ -144,7 +144,7 @@ function FilterStatusBadge({ metadata }) {
           className="status-badge"
           style={{ backgroundColor: statusColor }}
         >
-          {filterInfo.status}
+          {filterInfo.status && filterInfo.status.charAt(0) + filterInfo.status.slice(1).toLowerCase()}
         </span>
         <span className="status-detail">
           f/fc = {filterInfo.ratio}

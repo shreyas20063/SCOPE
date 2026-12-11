@@ -24,10 +24,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   color: var(--text-primary);
   flex-wrap: wrap;
+  font-size-adjust: 0.46;
 }
 
 .ct-equation-label {
@@ -50,10 +51,10 @@
   gap: 0.35rem;
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
+  font-size: 1.014rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .ct-status-badge.converging {
@@ -77,13 +78,15 @@
 .ct-terms-info {
   font-size: 0.8rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ct-error-info {
   font-size: 0.75rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* -- Block Diagram Section ------------------------------------- */
@@ -161,9 +164,10 @@
 .ct-step-counter {
   font-size: 0.75rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   min-width: 4.5rem;
   text-align: center;
+  font-size-adjust: 0.46;
 }
 
 /* -- Diagram Content Row --------------------------------------- */
@@ -197,9 +201,10 @@
 }
 
 .ct-svg-container svg .block-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 11px;
   fill: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .ct-svg-container svg .signal-label {
@@ -292,11 +297,12 @@
 }
 
 .ct-splane-title {
-  font-size: 0.7rem;
+  font-size: 0.91rem;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .ct-splane-inset {
@@ -314,7 +320,8 @@
 }
 
 .ct-splane-inset svg text {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* -- Term Description ------------------------------------------ */
@@ -327,8 +334,9 @@
   border-radius: var(--radius-md);
   font-size: 0.8rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   line-height: 1.5;
+  font-size-adjust: 0.46;
 }
 
 .ct-term-description .highlight {

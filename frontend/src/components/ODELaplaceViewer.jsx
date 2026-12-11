@@ -110,9 +110,9 @@ function fmtSigned(x) {
 // ── SystemInfoBadge ──────────────────────────────────────────────────────────
 
 const STABILITY_LABEL = {
-  stable: 'STABLE',
-  marginally_stable: 'MARGINALLY STABLE',
-  unstable: 'UNSTABLE',
+  stable: 'Stable',
+  marginally_stable: 'Marginally stable',
+  unstable: 'Unstable',
 };
 
 function SystemInfoBadge({ systemInfo, odeText, ic, warnings }) {
@@ -664,14 +664,14 @@ export default function ODELaplaceViewer({
         }
         .ode-badge-label {
           font-size: 0.7rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
           font-weight: 600;
           min-width: 35px;
         }
         .ode-badge-value {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.82rem;
           color: var(--text-primary, #ebe5d2);
           min-width: 0;
@@ -768,7 +768,7 @@ export default function ODELaplaceViewer({
           color: var(--text-primary, #ebe5d2);
         }
         .ode-step-equation {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.85rem;
           color: var(--accent-color, #4d7fb3);
           padding: 0.4rem 0.7rem;
@@ -858,8 +858,8 @@ export default function ODELaplaceViewer({
         .ode-detail-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
           padding: 0.6rem 0.85rem;
           border-bottom: 1px solid var(--border-color, #0e1626);
@@ -922,7 +922,7 @@ export default function ODELaplaceViewer({
           color: var(--text-primary, #ebe5d2);
         }
         .ode-detail-step-eq {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--accent-color, #4d7fb3);
           white-space: nowrap;
@@ -972,12 +972,12 @@ export default function ODELaplaceViewer({
         .ode-line-label {
           font-size: 0.62rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
         }
         .ode-line-text {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.7rem;
           color: var(--text-secondary, #6a7080);
           overflow-wrap: anywhere;
@@ -995,7 +995,7 @@ export default function ODELaplaceViewer({
         }
         .ode-transform-row,
         .ode-algebra-line {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.68rem;
           color: var(--text-muted, #6a7080);
           overflow-wrap: anywhere;
@@ -1012,7 +1012,7 @@ export default function ODELaplaceViewer({
           display: flex;
           align-items: center;
           gap: 0.4rem;
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.7rem;
           padding: 0.25rem 0.4rem;
           background: color-mix(in srgb, var(--accent-color, #4d7fb3) 4%, transparent);
@@ -1045,7 +1045,7 @@ export default function ODELaplaceViewer({
           margin-bottom: 0.2rem;
         }
         .ode-pair-ref-row {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.65rem;
           color: var(--text-muted, #6a7080);
         }
@@ -1084,8 +1084,8 @@ export default function ODELaplaceViewer({
         .ode-response-title {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
         }
 
@@ -1132,8 +1132,8 @@ export default function ODELaplaceViewer({
         .ode-ic-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--secondary-color, #1d3f6e);
           padding: 0.6rem 0.85rem;
           border-bottom: 1px solid var(--border-color, #0e1626);
@@ -1179,8 +1179,8 @@ export default function ODELaplaceViewer({
           vertical-align: bottom;
           font-size: 0.64rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
         }
         .ode-ic-table th[scope="row"],
@@ -1188,12 +1188,12 @@ export default function ODELaplaceViewer({
           text-align: left;
         }
         .ode-ic-table tbody th {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           color: var(--text-primary, #ebe5d2);
           font-weight: 600;
         }
         .ode-ic-table td {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-variant-numeric: tabular-nums;
           color: var(--text-primary, #ebe5d2);
         }
@@ -1240,8 +1240,8 @@ export default function ODELaplaceViewer({
         .ode-compare-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--warning-color, #b5810f);
           padding: 0.6rem 0.85rem;
           border-bottom: 1px solid var(--border-color, #0e1626);
@@ -1267,7 +1267,7 @@ export default function ODELaplaceViewer({
           white-space: nowrap;
         }
         .ode-compare-eq {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--warning-color, #b5810f);
           min-width: 0;

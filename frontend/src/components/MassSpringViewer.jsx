@@ -300,7 +300,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       ctx.lineTo(arrowX + 3, arrowTo - dir * 6);
       ctx.closePath();
       ctx.fill();
-      ctx.font = '600 9px "Fira Code", monospace';
+      ctx.font = '600 11px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'left';
       ctx.fillText('x(t)', arrowX + 6, (arrowFrom + arrowTo) / 2 + 3);
       ctx.restore();
@@ -334,7 +334,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
 
     // Labels for k and b
     ctx.save();
-    ctx.font = '600 11px "Fira Code", monospace';
+    ctx.font = '600 13px "EB Garamond", Georgia, serif';
     const labelMidY = (wallBottom + massTopY) / 2;
     ctx.fillStyle = isDark ? '#7fa3c9' : '#1d3f6e';
     ctx.textAlign = 'center';
@@ -385,7 +385,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     // "m" on mass
     ctx.save();
     ctx.fillStyle = '#f4f0e3';
-    ctx.font = 'bold 15px Inter, -apple-system, sans-serif';
+    ctx.font = 'bold 18px "EB Garamond", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('m', cx, massTopY + blockH / 2);
@@ -432,7 +432,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       ctx.closePath();
       ctx.fill();
 
-      ctx.font = '600 9px "Fira Code", monospace';
+      ctx.font = '600 11px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'left';
       ctx.fillText('v', arrowX + 6, arrowBaseY);
       ctx.restore();
@@ -448,7 +448,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     ctx.lineTo(cx + blockW / 2 + 15, massRestY);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font = '9px "Fira Code", monospace';
+    ctx.font = '11px "EB Garamond", Georgia, serif';
     ctx.fillStyle = isDark ? '#3a4252' : '#6a7080';
     ctx.textAlign = 'left';
     ctx.fillText('eq', cx + blockW / 2 + 18, massRestY + 3);
@@ -460,7 +460,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     const lineH = 18;
 
     ctx.save();
-    ctx.font = '12px "Fira Code", monospace';
+    ctx.font = '14px "EB Garamond", Georgia, serif';
     ctx.textAlign = 'left';
 
     ctx.fillStyle = '#1d3f6e';
@@ -477,7 +477,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     if (!playingRef.current) {
       ctx.save();
       ctx.fillStyle = isDark ? 'rgba(106, 112, 128,0.5)' : 'rgba(106, 112, 128,0.5)';
-      ctx.font = '600 11px Inter, sans-serif';
+      ctx.font = '600 13px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText('PAUSED', cx, h * 0.92);
       ctx.restore();

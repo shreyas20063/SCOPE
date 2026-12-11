@@ -23,10 +23,11 @@
 }
 
 .cpm-equation-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1.05rem;
   color: var(--text-primary);
   letter-spacing: 0.3px;
+  font-size-adjust: 0.46;
 }
 
 .cpm-equation-divider {
@@ -36,9 +37,10 @@
 }
 
 .cpm-equation-impulse {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 /* System Values Row */
@@ -71,18 +73,19 @@
 }
 
 .cpm-value-number {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   color: var(--accent-color);
   font-weight: 600;
+  font-size-adjust: 0.46;
 }
 
 /* Damping Badge */
 .cpm-damping-badge {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   margin-left: auto;
@@ -160,9 +163,10 @@
 }
 
 .cpm-pole-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 /* Plot Layout */

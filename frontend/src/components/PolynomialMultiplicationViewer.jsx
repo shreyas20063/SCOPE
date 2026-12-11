@@ -212,33 +212,33 @@ function CascadeBlockDiagram({ a, b, isDark }) {
   return (
     <div className="poly-block-diagram">
       <svg viewBox="0 0 700 100" className="poly-block-svg">
-        <text x="30" y="55" fill={textColor} fontSize="14" fontFamily="Inter, sans-serif" textAnchor="middle">
+        <text x="30" y="55" fill={textColor} fontSize="14" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle">
           δ[n]
         </text>
 
         <line x1="55" y1="50" x2="140" y2="50" stroke={arrowColor} strokeWidth="2" markerEnd="url(#poly-arrow)"/>
 
         <rect x="140" y="25" width="140" height="50" rx="8" fill={boxFill} stroke="#1d3f6e" strokeWidth="2"/>
-        <text x="210" y="45" fill="#1d3f6e" fontSize="13" fontFamily="'Fira Code', monospace" textAnchor="middle" fontWeight="600">
+        <text x="210" y="45" fill="#1d3f6e" fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle" fontWeight="600">
           H₁(R)
         </text>
-        <text x="210" y="62" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace" textAnchor="middle" opacity="0.8">
+        <text x="210" y="62" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle" opacity="0.8">
           {`1/(1−${fmtPole(a)}R)`}
         </text>
 
         <line x1="280" y1="50" x2="360" y2="50" stroke={arrowColor} strokeWidth="2" markerEnd="url(#poly-arrow)"/>
 
         <rect x="360" y="25" width="140" height="50" rx="8" fill={boxFill} stroke="#b8372f" strokeWidth="2"/>
-        <text x="430" y="45" fill="#b8372f" fontSize="13" fontFamily="'Fira Code', monospace" textAnchor="middle" fontWeight="600">
+        <text x="430" y="45" fill="#b8372f" fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle" fontWeight="600">
           H₂(R)
         </text>
-        <text x="430" y="62" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace" textAnchor="middle" opacity="0.8">
+        <text x="430" y="62" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle" opacity="0.8">
           {`1/(1−${fmtPole(b)}R)`}
         </text>
 
         <line x1="500" y1="50" x2="580" y2="50" stroke={arrowColor} strokeWidth="2" markerEnd="url(#poly-arrow)"/>
 
-        <text x="620" y="55" fill={textColor} fontSize="14" fontFamily="Inter, sans-serif" textAnchor="middle">
+        <text x="620" y="55" fill={textColor} fontSize="14" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" textAnchor="middle">
           y[n]
         </text>
 

@@ -35,10 +35,11 @@
 }
 
 .ivt-expression {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.95rem;
     color: var(--text-primary);
     letter-spacing: 0.02em;
+    font-size-adjust: 0.46;
 }
 
 .ivt-formula-divider {
@@ -76,10 +77,11 @@
 
 .ivt-card-label {
     color: var(--text-muted);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.975rem;
+    text-transform: none;
+    letter-spacing: normal;
     font-weight: 600;
+    font-style: italic;
 }
 
 .ivt-card-row {
@@ -92,14 +94,16 @@
 .ivt-card-key {
     color: var(--text-secondary);
     font-size: 0.8rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
+    font-size-adjust: 0.46;
 }
 
 .ivt-card-val {
     color: var(--text-primary);
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.9rem;
     font-weight: 500;
+    font-size-adjust: 0.46;
 }
 
 .ivt-validity-badge {
@@ -108,10 +112,10 @@
     justify-content: center;
     padding: 0.25rem 0.6rem;
     border-radius: var(--radius-full);
-    font-size: 0.7rem;
+    font-size: 0.91rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     border: 1px solid;
     align-self: flex-start;
     margin-top: 2px;
@@ -133,9 +137,9 @@
 .ivt-failure-icon {
     color: var(--error-color);
     font-weight: 700;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 1.04rem;
+    text-transform: none;
+    letter-spacing: normal;
     flex-shrink: 0;
 }
 

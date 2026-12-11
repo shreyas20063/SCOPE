@@ -37,12 +37,13 @@
 }
 
 .rh-poly-label {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--text-muted);
   white-space: nowrap;
+  font-style: italic;
 }
 
 .rh-poly-equation {
@@ -143,23 +144,25 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.88rem;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-color);
+  font-size-adjust: 0.46;
 }
 
 .rh-routh-table thead th {
   padding: 10px 18px;
   background: rgba(106, 112, 128, 0.06);
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: 0.936rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
+  letter-spacing: normal;
   text-align: center;
   border-bottom: 2px solid var(--border-color);
+  font-style: italic;
 }
 
 .rh-routh-table tbody td {
@@ -371,7 +374,8 @@
   font-weight: 500;
   padding: 5px 12px;
   border-radius: var(--radius-full);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .rh-stability-range-tag.stable {
@@ -431,11 +435,12 @@
 
 .rh-root-chip {
   font-size: 0.72rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   padding: 4px 10px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 .rh-root-chip.stable {

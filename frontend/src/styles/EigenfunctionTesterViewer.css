@@ -28,11 +28,12 @@
 }
 
 .ef-hs-expression {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.95rem;
   color: var(--accent-color);
   font-weight: 600;
   letter-spacing: 0.01em;
+  font-size-adjust: 0.46;
 }
 
 .ef-pole-zero-summary {
@@ -50,7 +51,8 @@
   border-radius: var(--radius-full);
   font-size: 0.72rem;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ef-pz-badge.poles {
@@ -122,22 +124,24 @@
 }
 
 .ef-signal-expr {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .ef-signal-s-value {
   font-size: 0.7rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ef-signal-category-tag {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.806rem;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -224,12 +228,13 @@
 }
 
 .ef-eigenvalue-header {
-  font-size: 0.78rem;
+  font-size: 1.014rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--primary-color);
   margin-bottom: 0.6rem;
+  font-style: italic;
 }
 
 .ef-eigenvalue-grid {
@@ -245,27 +250,30 @@
 }
 
 .ef-ev-label {
-  font-size: 0.72rem;
+  font-size: 0.936rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .ef-ev-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .ef-ev-equation {
   margin-top: 0.6rem;
   padding-top: 0.6rem;
   border-top: 1px solid rgba(106, 112, 128, 0.1);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.82rem;
   color: var(--text-secondary);
   line-height: 1.5;
+  font-size-adjust: 0.46;
 }
 
 /* ── Quiz Panel ─────────────────────────────────────────────────── */
@@ -286,7 +294,8 @@
 
 .ef-quiz-question strong {
   color: var(--accent-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ef-quiz-buttons {

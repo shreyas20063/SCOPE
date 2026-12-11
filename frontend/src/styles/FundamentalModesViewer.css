@@ -22,10 +22,11 @@
 }
 
 .fm-equation-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1.1rem;
   color: var(--text-primary);
   letter-spacing: 0.5px;
+  font-size-adjust: 0.46;
 }
 
 .fm-equation-label {
@@ -86,9 +87,10 @@
 }
 
 .fm-mode-param {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8rem;
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 .fm-mode-status {
@@ -99,10 +101,10 @@
 }
 
 .fm-mode-badge {
-  font-size: 0.7rem;
+  font-size: 0.91rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 2px 6px;
   border-radius: var(--radius-sm);
 }
@@ -157,16 +159,17 @@
 }
 
 .fm-score-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1rem;
   font-weight: 600;
+  font-size-adjust: 0.46;
 }
 
 .fm-rating-badge {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 3px 8px;
   border: 1px solid;
   border-radius: var(--radius-sm);
@@ -218,9 +221,10 @@
   width: 100%;
   padding-top: 8px;
   border-top: 1px solid var(--border-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 .fm-answer-label {

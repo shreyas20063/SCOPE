@@ -16,12 +16,14 @@
   width: min(560px, calc(100vw - 48px));
 }
 .sim-loader__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--accent);
   font-weight: 700;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .sim-loader__title {
   margin: 10px 0 18px;

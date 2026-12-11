@@ -63,7 +63,7 @@ function PoleInfoBadge({ metadata }) {
       borderRadius: 'var(--radius-md)', flexWrap: 'wrap',
     }}>
       <span style={{
-        color: 'var(--accent-color)', fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+        color: 'var(--accent-color)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
         fontSize: '1.05rem', fontWeight: 500,
       }}>
         p<sub>0</sub> = {metadata.pole_position}
@@ -71,7 +71,7 @@ function PoleInfoBadge({ metadata }) {
       <span style={{
         padding: '2px 10px', borderRadius: 'var(--radius-full)',
         color: 'white', fontSize: '0.8rem', fontWeight: 600,
-        textTransform: 'uppercase', letterSpacing: '0.03em',
+        fontStyle: 'italic',
         backgroundColor: color,
       }}>
         {metadata.stability}
@@ -202,13 +202,13 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
 
         {/* Region labels */}
         <text x={(poleToX(-2) + poleToX(-1)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif">DIVERGENT</text>
+          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Divergent</text>
         <text x={(poleToX(-1) + poleToX(0)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif">CONVERGENT</text>
+          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Convergent</text>
         <text x={(poleToX(0) + poleToX(1)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif">CONVERGENT</text>
+          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Convergent</text>
         <text x={(poleToX(1) + poleToX(2)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif">DIVERGENT</text>
+          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Divergent</text>
 
         {/* Main axis line */}
         <line x1={PAD} y1={LINE_Y} x2={SVG_W - PAD} y2={LINE_Y}
@@ -224,7 +224,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
                 stroke={lineColor} strokeWidth={isMajor ? 1.5 : 1} />
               {isMajor && (
                 <text x={tx} y={LINE_Y + 22} textAnchor="middle"
-                  fontSize="12" fill={textColor} fontFamily="'Fira Code', monospace" fontWeight="500">
+                  fontSize="12" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontWeight="500">
                   {t}
                 </text>
               )}
@@ -240,11 +240,11 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
 
         {/* Alternating-sign annotation */}
         <text x={(poleToX(-2) + poleToX(0)) / 2} y={LINE_Y + 36} textAnchor="middle"
-          fontSize="9" fill={textColor} fontFamily="Inter, sans-serif" fontStyle="italic">
+          fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontStyle="italic">
           alternating sign (p₀ &lt; 0)
         </text>
         <text x={(poleToX(0) + poleToX(2)) / 2} y={LINE_Y + 36} textAnchor="middle"
-          fontSize="9" fill={textColor} fontFamily="Inter, sans-serif" fontStyle="italic">
+          fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontStyle="italic">
           same sign (p₀ &gt; 0)
         </text>
 
@@ -257,7 +257,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
             <circle cx={poleToX(quizState.actual_pole)} cy={LINE_Y}
               r="8" fill="#2f7a4b" stroke="#22573a" strokeWidth="2" />
             <text x={poleToX(quizState.actual_pole)} y={LINE_Y - 22} textAnchor="middle"
-              fontSize="10" fill="#2f7a4b" fontWeight="600" fontFamily="'Fira Code', monospace">
+              fontSize="10" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               actual
             </text>
           </>
@@ -270,7 +270,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
               r="6" fill="none" stroke={quizState.correct ? '#2f7a4b' : '#b8372f'} strokeWidth="2"
               strokeDasharray="3,2" />
             <text x={poleToX(quizState.user_answer)} y={LINE_Y - 14} textAnchor="middle"
-              fontSize="9" fill={quizState.correct ? '#2f7a4b' : '#b8372f'} fontFamily="'Fira Code', monospace">
+              fontSize="9" fill={quizState.correct ? '#2f7a4b' : '#b8372f'} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               guess
             </text>
           </>
@@ -292,7 +292,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
             {/* Label above */}
             <text x={px} y={LINE_Y - 18} textAnchor="middle"
               fontSize="11" fill="var(--accent-color)" fontWeight="600"
-              fontFamily="'Fira Code', monospace">
+              fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               p₀ = {polePosition}
             </text>
           </g>
@@ -301,7 +301,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
         {/* Quiz crosshair hint */}
         {isQuizMode && !quizState?.answered && (
           <text x={SVG_W / 2} y={LINE_Y - 22} textAnchor="middle"
-            fontSize="11" fill="#b5810f" fontWeight="500" fontFamily="Inter, sans-serif">
+            fontSize="11" fill="#b5810f" fontWeight="500" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
             Click the number line to guess the pole location
           </text>
         )}

@@ -35,10 +35,11 @@
 }
 
 .lt-expression {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 1rem;
     color: var(--text-primary);
     letter-spacing: 0.02em;
+    font-size-adjust: 0.46;
 }
 
 /* Info row */
@@ -76,22 +77,25 @@
 
 .lt-card-label {
     color: var(--text-muted);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.975rem;
+    text-transform: none;
+    letter-spacing: normal;
     font-weight: 600;
+    font-style: italic;
 }
 
 .lt-card-value {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.9rem;
     color: var(--text-primary);
     font-weight: 500;
+    font-size-adjust: 0.46;
 }
 
 .lt-pole-value {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.85rem;
+    font-size-adjust: 0.46;
 }
 
 /* Split plot layout */

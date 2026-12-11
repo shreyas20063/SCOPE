@@ -24,9 +24,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.95rem;
   color: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .fc-equation-label {
@@ -49,10 +50,10 @@
   gap: 0.35rem;
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
+  font-size: 1.014rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .fc-status-badge.converging {
@@ -76,7 +77,8 @@
 .fc-sum-info {
   font-size: 0.8rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* ── Block Diagram ──────────────────────────────────── */
@@ -164,9 +166,10 @@
 .fc-step-counter {
   font-size: 0.75rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   min-width: 4.5rem;
   text-align: center;
+  font-size-adjust: 0.46;
 }
 
 /* SVG Block Diagram */
@@ -186,9 +189,10 @@
 }
 
 .fc-svg-container svg .block-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 11px;
   fill: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .fc-svg-container svg .signal-label {
@@ -292,8 +296,9 @@
   border-radius: var(--radius-md);
   font-size: 0.8rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   line-height: 1.5;
+  font-size-adjust: 0.46;
 }
 
 .fc-cycle-description .highlight {

@@ -111,6 +111,7 @@ then continue with the first sim whose status is `not started` / `in progress`.
 - [x] Shared Plotly theme (`components/ThemedPlot.jsx`, `theme/plotTheme.js`); all 36 Plotly imports routed through it
 - [x] Top nav, footer, home page (contents), sim header, ControlPanel, PlotDisplay
 - [x] Launch animations: home intro removed; sim intro -> paper loading cover
+- [x] No monospace (2026-12-11, user request): JetBrains Mono replaced by EB Garamond (`--font-data`, lining tabular figures, `font-size-adjust: 0.46`) in 377 CSS rules, 93 JSX/canvas/SVG literals, the Plotly theme and `kbd/code/pre`; stray `Inter`/system-sans stacks too. Tracked uppercase labels (130 rules) became italic sentence case at 1.3× size; status words authored in capitals sentence-cased. Sweep of all 57 sims: every visible text node in EB Garamond / Fraunces / KaTeX, no horizontal overflow.
 
 ## Bugs
 

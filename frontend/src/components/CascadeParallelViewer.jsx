@@ -72,7 +72,7 @@ function SystemInfoBadge({ systemInfo }) {
     <div className="cp-info-badge">
       <div className="cp-badge-row">
         <span className="cp-badge-label">Poles</span>
-        <span className="cp-badge-value" style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+        <span className="cp-badge-value" style={{ fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
           {poleStr}
         </span>
       </div>
@@ -89,7 +89,7 @@ function SystemInfoBadge({ systemInfo }) {
           background: is_stable ? 'rgba(47, 122, 75,0.12)' : 'rgba(184, 55, 47,0.12)',
           color: is_stable ? '#2f7a4b' : '#b8372f',
         }}>
-          {is_stable ? 'STABLE' : 'UNSTABLE'}
+          {is_stable ? 'Stable' : 'Unstable'}
         </span>
       </div>
     </div>
@@ -161,7 +161,7 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
       </defs>
 
       {/* x[n] label */}
-      <text x="10" y="55" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">x[n]</text>
+      <text x="10" y="55" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">x[n]</text>
       {/* Input arrow */}
       <line x1="48" y1="50" x2="72" y2="50" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-orig)" />
 
@@ -172,14 +172,14 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
       {/* Adder → output */}
       <line x1="97" y1="50" x2="270" y2="50" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-orig)" />
       {/* y[n] label */}
-      <text x="280" y="55" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">y[n]</text>
+      <text x="280" y="55" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">y[n]</text>
 
       {/* Feedback tap from output line */}
       <line x1="220" y1="50" x2="220" y2="100" stroke={feedbackColor} strokeWidth="1.5" />
 
       {/* Delay block R₁ */}
       <rect x="200" y="88" width="40" height="24" rx="4" fill={blockFill} stroke={blockStroke} strokeWidth="1.5" />
-      <text x="220" y="104" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">z⁻¹</text>
+      <text x="220" y="104" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">z⁻¹</text>
 
       {/* Gain a1 */}
       <line x1="200" y1="100" x2="150" y2="100" stroke={feedbackColor} strokeWidth="1.5" />
@@ -195,7 +195,7 @@ function OriginalBlockDiagram({ a1, a2, isDark }) {
       {/* Second delay from first delay output */}
       <line x1="220" y1="112" x2="220" y2="155" stroke={feedbackColor} strokeWidth="1.5" />
       <rect x="200" y="143" width="40" height="24" rx="4" fill={blockFill} stroke={blockStroke} strokeWidth="1.5" />
-      <text x="220" y="159" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">z⁻¹</text>
+      <text x="220" y="159" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">z⁻¹</text>
 
       {/* Gain a2 */}
       <line x1="200" y1="155" x2="150" y2="155" stroke={feedbackColor} strokeWidth="1.5" />
@@ -229,7 +229,7 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
       </defs>
 
       {/* Input */}
-      <text x="5" y="50" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">x[n]</text>
+      <text x="5" y="50" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">x[n]</text>
       <line x1="42" y1="45" x2="68" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
 
       {/* H1 block */}
@@ -237,7 +237,7 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
       {/* Symbolic in the block, value underneath: numeric labels printed
           "1--0.600z⁻¹" and an unbracketed complex pole, and overflowed the
           block (BUG-213). */}
-      <text x="125" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
+      <text x="125" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
         1/(1-p₁z⁻¹)
       </text>
       <text x="125" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">p₁ = {p1Str}</text>
@@ -247,14 +247,14 @@ function CascadeBlockDiagram({ p1Real, p1Imag, p2Real, p2Imag, isDark }) {
 
       {/* H2 block */}
       <rect x="210" y="25" width="110" height="40" rx="6" fill={blockFill} stroke={lineColor} strokeWidth="2" />
-      <text x="265" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">
+      <text x="265" y="42" textAnchor="middle" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
         1/(1-p₂z⁻¹)
       </text>
       <text x="265" y="56" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">p₂ = {p2Str}</text>
 
       {/* Output */}
       <line x1="320" y1="45" x2="348" y2="45" stroke={lineColor} strokeWidth="2" markerEnd="url(#cp-arrow-cas)" />
-      <text x="350" y="50" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">y[n]</text>
+      <text x="350" y="50" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">y[n]</text>
     </svg>
   );
 }
@@ -292,7 +292,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, A2Real, A2Imag, repeated, isDark
       </defs>
 
       {/* Input */}
-      <text x="5" y="77" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">x[n]</text>
+      <text x="5" y="77" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">x[n]</text>
       <line x1="42" y1="72" x2="60" y2="72" stroke={isDark ? '#6a7080' : '#6a7080'} strokeWidth="1.5" />
 
       {/* Split point */}
@@ -302,7 +302,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, A2Real, A2Imag, repeated, isDark
       <line x1="60" y1="72" x2="60" y2="35" stroke={line1Color} strokeWidth="1.5" />
       <line x1="60" y1="35" x2="90" y2="35" stroke={line1Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p1)" />
       <rect x="92" y="17" width="140" height="36" rx="6" fill={blockFill} stroke={line1Color} strokeWidth="1.5" />
-      <text x="162" y="33" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
+      <text x="162" y="33" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
         {mode1}
       </text>
       <text x="162" y="46" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{cap1}</text>
@@ -312,7 +312,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, A2Real, A2Imag, repeated, isDark
       <line x1="60" y1="72" x2="60" y2="110" stroke={line2Color} strokeWidth="1.5" />
       <line x1="60" y1="110" x2="90" y2="110" stroke={line2Color} strokeWidth="1.5" markerEnd="url(#cp-arrow-p2)" />
       <rect x="92" y="92" width="140" height="36" rx="6" fill={blockFill} stroke={line2Color} strokeWidth="1.5" />
-      <text x="162" y="108" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'Fira Code', monospace">
+      <text x="162" y="108" textAnchor="middle" fill={textColor} fontSize="10" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
         {mode2}
       </text>
       <text x="162" y="121" textAnchor="middle" fill={isDark ? '#6a7080' : '#6a7080'} fontSize="9">{cap2}</text>
@@ -326,7 +326,7 @@ function ParallelBlockDiagram({ A1Real, A1Imag, A2Real, A2Imag, repeated, isDark
 
       {/* Output */}
       <line x1="312" y1="72" x2="355" y2="72" stroke={sumColor} strokeWidth="2" markerEnd="url(#cp-arrow-sum)" />
-      <text x="358" y="77" fill={textColor} fontSize="13" fontFamily="'Fira Code', monospace">y[n]</text>
+      <text x="358" y="77" fill={textColor} fontSize="13" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">y[n]</text>
     </svg>
   );
 }
@@ -516,8 +516,8 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
         }
         .cp-badge-label {
           font-size: 0.7rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
           font-weight: 600;
         }
@@ -568,7 +568,7 @@ export default function CascadeParallelViewer({ metadata, plots, onButtonClick, 
           color: var(--text-primary, #ebe5d2);
         }
         .cp-step-equation {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.82rem;
           color: var(--accent-color, #4d7fb3);
           padding: 0.35rem 0.6rem;

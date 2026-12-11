@@ -23,13 +23,14 @@
 }
 
 .afr-tf-expression {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--text-primary);
   flex: 1;
   min-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-badges {
@@ -42,17 +43,18 @@
 .afr-tf-info {
   font-size: 0.72rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .afr-badge {
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  font-size: 0.65rem;
+  font-size: 0.845rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -188,14 +190,16 @@
 .afr-splane-svg .axis-label {
   fill: var(--text-muted);
   font-size: 9px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-svg .axis-title {
   fill: var(--text-secondary);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-weight: 600;
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-svg .placement-hint {
@@ -268,12 +272,13 @@
   gap: 16px;
   align-items: center;
   padding: 3px 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.68rem;
   color: var(--text-muted);
   border-top: 1px solid var(--border-color);
   margin-top: 4px;
   min-height: 22px;
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-readout strong {
@@ -362,10 +367,11 @@
 }
 
 .afr-tf-input-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-input {
@@ -376,9 +382,10 @@
   border: 1px solid var(--border-color);
   background: var(--surface-color);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.78rem;
   transition: border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-input:focus {

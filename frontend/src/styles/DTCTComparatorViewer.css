@@ -22,19 +22,20 @@
 
 .dtct-status-badge__pole {
   color: var(--accent-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1.05rem;
   font-weight: 500;
+  font-size-adjust: 0.46;
 }
 
 .dtct-status-badge__tag {
   padding: 2px 10px;
   border-radius: var(--radius-full);
   color: var(--paper);
-  font-size: 0.78rem;
+  font-size: 1.014rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .dtct-status-badge__tag--stable {
@@ -92,12 +93,13 @@
 
 .dtct-plot-panel__label {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 4px 0 0;
   color: var(--text-muted);
+  font-style: italic;
 }
 
 /* ── Stability Maps ─────────────────────────────────────────────── */
@@ -122,7 +124,8 @@
   font-weight: 600;
   color: var(--text-secondary);
   margin-bottom: 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .dtct-stability-map svg {
@@ -164,10 +167,11 @@
 }
 
 .dtct-note__math {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.78rem;
   color: var(--text-primary);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .dtct-note__math sup {
@@ -194,8 +198,9 @@
 
 .dtct-quiz-panel__question em {
   color: var(--accent-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-style: normal;
+  font-size-adjust: 0.46;
 }
 
 .dtct-quiz-options {

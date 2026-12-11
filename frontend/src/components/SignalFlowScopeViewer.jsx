@@ -107,7 +107,7 @@ function SFGNode({ node, onToggleProbe, isProbed, probeColor, theme }) {
         <text textAnchor="middle" dominantBaseline="central" fill="#b5810f" fontSize="16" fontWeight="bold">+</text>
       )}
       {type !== 'branch' && (
-        <text y={radius + 15} textAnchor="middle" fill={theme?.TEXT_PRIMARY || '#6a7080'} fontSize="10" fontFamily="Inter, sans-serif" fontWeight="500">
+        <text y={radius + 15} textAnchor="middle" fill={theme?.TEXT_PRIMARY || '#6a7080'} fontSize="10" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontWeight="500">
           {label?.length > 14 ? label.slice(0, 12) + '…' : label}
         </text>
       )}
@@ -158,7 +158,7 @@ function SFGEdge({ edge, nodes, theme }) {
               fill={labelBg} stroke={labelBorder} strokeWidth={1} opacity={0.95} />
             <text textAnchor="middle" dominantBaseline="central"
               fill={isNegative ? '#b8372f' : edgeColor}
-              fontSize="11" fontFamily="'Fira Code', monospace" fontWeight="600">
+              fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontWeight="600">
               {displayLabel}
             </text>
           </g>
@@ -202,7 +202,7 @@ function SFGEdge({ edge, nodes, theme }) {
             fill={labelBg} stroke={labelBorder} strokeWidth={1} opacity={0.95} />
           <text textAnchor="middle" dominantBaseline="central"
             fill={isNegative ? '#b8372f' : edgeColor}
-            fontSize="11" fontFamily="'Fira Code', monospace" fontWeight="600">
+            fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontWeight="600">
             {displayLabel}
           </text>
         </g>
@@ -837,7 +837,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 .sfs-sep { width: 1px; height: 18px; background: ${T.BORDER}; flex-shrink: 0; }
 .sfs-lbl { font-size: 11px; color: ${T.PLOT_TEXT}; font-weight: 600; white-space: nowrap; }
 .sfs-lbl-dim { font-weight: 400; color: ${T.TEXT_MUTED}; }
-.sfs-val { font-size: 11px; color: var(--accent-color); font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; min-width: 32px; text-align: right; }
+.sfs-val { font-size: 11px; color: var(--accent-color); font-family: var(--font-data); font-size-adjust: 0.46; min-width: 32px; text-align: right; }
 
 /* Buttons */
 .sfs-btn {
@@ -949,7 +949,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 .sfs-chip:hover { border-color: #b8372f; }
 .sfs-chip-dot { width: 7px; height: 7px; border-radius: 50%; }
 .sfs-chip-name { font-size: 10px; font-weight: 500; color: ${T.TEXT_PRIMARY}; }
-.sfs-chip-tf { font-size: 9px; font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; color: ${T.TEXT_MUTED}; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfs-chip-tf { font-size: 9px; font-family: var(--font-data); font-size-adjust: 0.46; color: ${T.TEXT_MUTED}; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sfs-chip-x { font-size: 11px; color: ${T.TEXT_MUTED}; margin-left: 2px; }
 
 /* --- Plots section --- */
@@ -991,7 +991,7 @@ function SignalFlowScopeViewer({ metadata, plots, currentParams, onParamChange, 
 }
 .sfs-plot-dot { width: 7px; height: 7px; border-radius: 50%; }
 .sfs-plot-title { font-size: 11px; font-weight: 600; color: ${T.TEXT_PRIMARY}; }
-.sfs-plot-stats { font-size: 9px; font-family: '"JetBrains Mono", ui-monospace, monospace', monospace; color: ${T.TEXT_MUTED}; margin-left: auto; }
+.sfs-plot-stats { font-size: 9px; font-family: var(--font-data); font-size-adjust: 0.46; color: ${T.TEXT_MUTED}; margin-left: auto; }
 .sfs-plot-body { height: 170px; }
 .sfs-plot-body-tall { height: 240px; }
 .sfs-plots-empty {

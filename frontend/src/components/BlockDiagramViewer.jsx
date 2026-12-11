@@ -1555,21 +1555,21 @@ function SFGNode({ node }) {
       {label && !isBranch && (
         <text x={0} y={1} textAnchor="middle" dominantBaseline="central"
           fill={labelColor} fontSize={isIO ? 11 : 12} fontWeight={600}
-          fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {label}
         </text>
       )}
       {label && isBranch && (
         <text x={0} y={-r - 6} textAnchor="middle" dominantBaseline="auto"
           fill={labelColor} fontSize={10} fontWeight={500}
-          fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {label}
         </text>
       )}
       {/* "Input" / "Output" label below I/O nodes */}
       {isIO && (
         <text x={0} y={r + 16} textAnchor="middle" fill={strokeColor}
-          fontSize={12} fontWeight={700} fontFamily="'Inter', sans-serif"
+          fontSize={12} fontWeight={700} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
           style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {type === 'source' ? 'Input' : 'Output'}
         </text>
@@ -1733,7 +1733,7 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
             rx={8} fill="rgba(14, 22, 38, 0.95)" stroke="rgba(244, 240, 227,0.1)" strokeWidth={1} />
           <text x={labelX} y={labelY + 1} textAnchor="middle" dominantBaseline="central"
             fill={labelTextColor} fontSize={13} fontWeight={700}
-            fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+            fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
             {plainLabel}
           </text>
         </g>
@@ -1767,7 +1767,7 @@ function CustomTfBlock({ block, isSelected, onMouseDown, onPortMouseDown, onPort
     latexHtml = katex.renderToString(latexStr, { throwOnError: false, displayMode: false });
   } catch {
     const escaped = expression.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    latexHtml = `<span style="font-family:monospace;font-size:11px">${escaped}</span>`;
+    latexHtml = `<span style="font-family:var(--font-data);font-size:13px">${escaped}</span>`;
   }
 
   const isDefault = expression === '1';
@@ -3368,7 +3368,7 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
                   <SFGNode key={`sfg-n-${node.id}`} node={node} />
                 ))}
                 {(!sfgGraph || sfgGraph.nodes.length === 0) && (
-                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #6a7080)" fontSize="16" fontFamily="Inter, sans-serif">
+                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #6a7080)" fontSize="16" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
                     No diagram to convert — add blocks in Diagram view
                   </text>
                 )}

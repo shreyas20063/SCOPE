@@ -52,18 +52,20 @@
 }
 
 .sr-card-label {
-  text-transform: uppercase;
-  font-size: 0.65rem;
+  text-transform: none;
+  font-size: 0.845rem;
   font-weight: 600;
   color: var(--text-muted, var(--ink-3));
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .sr-card-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.2;
+  font-size-adjust: 0.46;
 }
 
 .sr-card-note {

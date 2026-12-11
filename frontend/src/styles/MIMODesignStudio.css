@@ -61,12 +61,13 @@
    ========================================================================== */
 
 .mimo-section-title {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 10px;
+  font-style: italic;
 }
 
 /* ==========================================================================
@@ -103,20 +104,23 @@
 }
 
 .mimo-metric-label {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-family: var(--font-data);
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 2px;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 .mimo-metric-value {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 /* ==========================================================================
@@ -168,12 +172,13 @@
 }
 
 .mimo-matrix-card h4 {
-  font-size: 12px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   margin: 0 0 10px 0;
+  font-style: italic;
 }
 
 .mimo-matrix-card .katex {
@@ -193,10 +198,10 @@
   align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .mimo-rank-full {
@@ -223,10 +228,11 @@
   border: 1px solid rgba(220, 106, 42, 0.25);
   background: rgba(220, 106, 42, 0.06);
   color: var(--primary-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.3px;
+  font-size-adjust: 0.46;
 }
 
 /* ==========================================================================
@@ -309,10 +315,10 @@
   align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .mimo-stability-badge.stable {
@@ -345,12 +351,13 @@
 }
 
 .mimo-eigenvalue-list span {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 12px;
   padding: 4px 10px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
+  font-size-adjust: 0.46;
 }
 
 .mimo-eigenvalue-list span.stable {

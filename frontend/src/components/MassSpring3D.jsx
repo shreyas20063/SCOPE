@@ -616,7 +616,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
     mCanvas.height = 128;
     const mCtx = mCanvas.getContext('2d');
     mCtx.fillStyle = '#f4f0e3';
-    mCtx.font = 'bold 80px Inter, -apple-system, sans-serif';
+    mCtx.font = 'bold 88px "EB Garamond", Georgia, serif';
     mCtx.textAlign = 'center';
     mCtx.textBaseline = 'middle';
     mCtx.fillText('m', 64, 64);
@@ -696,7 +696,7 @@ function MassSpring3D({ visualization2D, systemInfo }) {
       c.height = 96;
       const cx = c.getContext('2d');
       cx.fillStyle = color;
-      cx.font = 'bold 60px "Fira Code", monospace';
+      cx.font = 'bold 72px "EB Garamond", Georgia, serif';
       cx.textAlign = 'center';
       cx.textBaseline = 'middle';
       cx.fillText(text, 48, 48);

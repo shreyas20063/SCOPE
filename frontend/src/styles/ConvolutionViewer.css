@@ -54,8 +54,9 @@
 .conv-info-value {
   font-size: 14px;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--ink-2);
+  font-size-adjust: 0.46;
 }
 
 .conv-info-value.x {
@@ -162,8 +163,9 @@
 .conv-formula {
   color: var(--ink-2);
   font-size: 15px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-weight: 500;
+  font-size-adjust: 0.46;
 }
 
 .conv-credit {

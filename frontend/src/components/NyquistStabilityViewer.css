@@ -15,8 +15,9 @@
   gap: 12px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
+  font-size-adjust: 0.46;
 }
 
 .nsc-criterion-banner.stable {
@@ -99,10 +100,11 @@
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.82rem;
   color: var(--text-secondary);
   text-align: center;
+  font-size-adjust: 0.46;
 }
 
 /* TF expression */
@@ -111,10 +113,11 @@
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   color: var(--text-primary);
   text-align: center;
+  font-size-adjust: 0.46;
 }
 
 /* Animation controls */
@@ -165,11 +168,12 @@
 }
 
 .nsc-freq-readout {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8rem;
   color: var(--text-secondary);
   min-width: 100px;
   text-align: right;
+  font-size-adjust: 0.46;
 }
 
 /* Plot grid: D-contour left, Nyquist right */

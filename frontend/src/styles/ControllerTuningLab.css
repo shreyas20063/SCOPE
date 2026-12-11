@@ -41,7 +41,8 @@
 .ctl-signal-label {
   fill: var(--text-secondary);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ctl-sum-label {
@@ -85,20 +86,23 @@
 }
 
 .ctl-metric-label {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-family: var(--font-data);
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 2px;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 .ctl-metric-value {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .ctl-stability-badge {
@@ -115,9 +119,10 @@
   border: 1px solid rgba(220, 106, 42, 0.2);
   border-radius: var(--radius-md);
   color: var(--primary-color);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 12px;
   line-height: 1.4;
+  font-size-adjust: 0.46;
 }
 
 /* ===== PLOT STACK ===== */
@@ -141,12 +146,13 @@
 }
 
 .ctl-section-label {
-  font-size: 11px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 0 4px;
+  font-style: italic;
 }
 
 /* 2-column grid for paired plots */
@@ -277,8 +283,9 @@
 .ctl-comparison-metrics-table table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
+  font-size-adjust: 0.46;
 }
 
 .ctl-comparison-metrics-table th,
@@ -462,7 +469,8 @@
   justify-content: space-between;
   font-size: 11px;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ctl-training-complete {

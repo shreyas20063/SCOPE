@@ -95,7 +95,8 @@ h1, h2, h3, h4 {
 }
 
 button, input, select, textarea {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 a {
@@ -146,11 +147,13 @@ a {
 }
 
 .wordmark__sub {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 .logo:hover .wordmark { color: var(--accent-2); }
@@ -162,14 +165,15 @@ a {
 }
 
 .nav-links a.nav-text-link {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-2);
   padding: 4px 0;
   border-bottom: 1.5px solid transparent;
   transition: color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .nav-links a.nav-text-link:hover {
@@ -194,11 +198,12 @@ a {
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 11px;
   letter-spacing: 0.1em;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .toolbar-button:hover {
@@ -520,8 +525,9 @@ a {
   background: var(--background-secondary);
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--primary-color);
+  font-size-adjust: 0.46;
 }
 
 /* Loading & Error States */
@@ -1091,10 +1097,11 @@ a {
   background: var(--background-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--primary-color);
+  font-size-adjust: 0.46;
 }
 
 .shortcut-desc {
@@ -1199,12 +1206,13 @@ a {
   border: 1px solid var(--ink);
   border-radius: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .share-button:hover {
@@ -1234,11 +1242,13 @@ a {
   justify-content: center;
   align-items: baseline;
   gap: 6px 12px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 .footer-wordmark {

@@ -67,7 +67,26 @@
   /* Type system */
   --font-display: "Fraunces", "EB Garamond", Georgia, serif;
   --font-body:    "EB Garamond", "Newsreader", Georgia, serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+  /* Numbers, readouts and labels: the body serif (lining, tabular figures
+     by default), never a monospace. Rules using it also set
+     font-size-adjust so Garamond's small x-height stays legible. */
+  --font-data:    "EB Garamond", "Newsreader", Georgia, serif;
+  --font-mono:    var(--font-data);   /* legacy alias */
 }
 
 ::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* No monospace anywhere: browser defaults for code-ish elements follow
+   the data face too. */
+kbd, code, samp, pre {
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
+}
+
+/* Plotly draws its chrome in FONT_DATA (EB Garamond). Scale it to the
+   x-height the old monospace had, on the figures and on Plotly's hidden
+   measuring node, so labels and the margins computed from them agree. */
+.js-plotly-plot .main-svg text,
+#js-plotly-tester text {
+  font-size-adjust: 0.46;
+}

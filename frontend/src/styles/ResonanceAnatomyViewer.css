@@ -34,18 +34,20 @@
 }
 
 .ra-expression {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 1rem;
     color: var(--text-primary);
     letter-spacing: 0.02em;
+    font-size-adjust: 0.46;
 }
 
 .ra-param-values {
     display: flex;
     gap: 12px;
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.85rem;
     color: var(--text-secondary);
+    font-size-adjust: 0.46;
 }
 
 /* -- Info cards row -- */
@@ -79,17 +81,19 @@
 
 .ra-card-label {
     color: var(--text-muted);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.91rem;
+    text-transform: none;
+    letter-spacing: normal;
     font-weight: 600;
+    font-style: italic;
 }
 
 .ra-card-value {
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.9rem;
     color: var(--text-primary);
     font-weight: 500;
+    font-size-adjust: 0.46;
 }
 
 .ra-card-note {
@@ -108,9 +112,10 @@
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    font-family: var(--font-mono);
+    font-family: var(--font-data);
     font-size: 0.9rem;
     flex-wrap: wrap;
+    font-size-adjust: 0.46;
 }
 
 .ra-frequency-bar--overdamped {

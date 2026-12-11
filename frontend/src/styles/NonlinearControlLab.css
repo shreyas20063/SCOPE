@@ -53,7 +53,8 @@
   border: 1px solid rgba(220, 106, 42, 0.15);
   border-radius: var(--radius-md);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ncl-eq-label {
@@ -133,9 +134,10 @@
   right: 10px;
   font-size: 11px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   pointer-events: none;
   z-index: 2;
+  font-size-adjust: 0.46;
 }
 
 .ncl-canvas-hint {
@@ -201,10 +203,11 @@
   padding: 4px 10px;
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   background: rgba(106, 112, 128, 0.1);
   color: var(--text-secondary);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .ncl-metric-badge.stable {
@@ -295,11 +298,12 @@
 }
 
 .ncl-derivation-label {
-  font-size: 12px;
+  font-size: 15.5px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
   font-weight: 500;
+  font-style: italic;
 }
 
 .ncl-derivation-math {
@@ -339,7 +343,8 @@
   padding: 2px 8px;
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ncl-eigenvalue-chip.negative {

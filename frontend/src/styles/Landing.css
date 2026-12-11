@@ -12,13 +12,15 @@
   padding: 72px 56px 44px;
 }
 .tb-hero__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.32em;
+  font-family: var(--font-data);
+  font-size: 14.5px;
+  letter-spacing: normal;
   color: var(--accent);
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 700;
   margin-bottom: 18px;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .tb-hero__grid {
   display: grid;
@@ -81,10 +83,12 @@
 .tb-hero__byline .rule { height: 1px; background: var(--ink-2); flex: 0 0 50px; }
 .tb-hero__byline .rule--flex { flex: 1; opacity: 0.35; }
 .tb-hero__byline .label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 /* ─── CONTENTS ─── */
@@ -110,11 +114,13 @@
   margin: 0;
 }
 .tb-contents__meta {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-data);
+  font-size: 13.5px;
+  letter-spacing: normal;
   color: var(--ink-3);
-  text-transform: uppercase;
+  text-transform: none;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 /* Toolbar: search · part filter · view */
@@ -137,11 +143,13 @@
 }
 .tb-search:focus-within { border-bottom-color: var(--accent); }
 .tb-search__label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .tb-search input {
   flex: 1;
@@ -159,12 +167,13 @@
 .tb-search__clear {
   border: none;
   background: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
   cursor: pointer;
+  font-size-adjust: 0.46;
 }
 .tb-search__clear:hover { color: var(--accent); }
 
@@ -178,13 +187,14 @@
   background: none;
   padding: 4px 0;
   border-bottom: 1.5px solid transparent;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
   cursor: pointer;
   transition: color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 .tb-parts__btn:hover, .tb-views__btn:hover { color: var(--ink); }
 .tb-parts__btn.active, .tb-views__btn.active {
@@ -216,13 +226,15 @@
   margin-bottom: 2px;
 }
 .tb-part__num {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-family: var(--font-data);
+  font-size: 14.5px;
+  letter-spacing: normal;
   color: var(--accent);
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 700;
   white-space: nowrap;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .tb-part__title {
   font-family: var(--font-display);
@@ -235,12 +247,14 @@
 .tb-part__title .stop { color: var(--ink-3); font-weight: 400; }
 .tb-part__count {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
   color: var(--ink-3);
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .tb-part__sub {
   font-family: var(--font-body);
@@ -269,9 +283,10 @@
 .tb-row__num {
   width: 46px;
   flex: 0 0 auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 10.5px;
   color: var(--ink-3);
+  font-size-adjust: 0.46;
 }
 .tb-row__name { flex: 0 1 auto; }
 .tb-row__leader {
@@ -283,11 +298,13 @@
 }
 .tb-row__cat {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 /* Cards view */
@@ -311,11 +328,13 @@
 .tb-card__eyebrow {
   display: flex;
   gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 .tb-card__num { color: var(--accent); font-weight: 700; }
 .tb-card__title {
@@ -342,12 +361,13 @@
 .tb-card__open {
   margin-top: auto;
   padding-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--ink-3);
   transition: color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 /* Index view */
@@ -369,11 +389,12 @@
 }
 .tb-index-entry:hover { color: var(--accent); }
 .tb-index-entry__num {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-style: normal;
   font-size: 9.5px;
   color: var(--ink-3);
   flex: 0 0 auto;
+  font-size-adjust: 0.46;
 }
 
 /* Loading / empty */

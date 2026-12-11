@@ -228,7 +228,7 @@ function drawGrid(ctx, transform, cw, ch, isDark) {
 
   ctx.lineWidth = 0.5;
   ctx.strokeStyle = gridColor;
-  ctx.font = '10px "Fira Code", monospace';
+  ctx.font = '12px "EB Garamond", Georgia, serif';
   ctx.fillStyle = tickColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -537,7 +537,7 @@ function drawAxisLabels(ctx, transform, cw, ch, isDark) {
   if (transform.xMin <= 0 && transform.xMax >= 0 && transform.yMin <= 0 && transform.yMax >= 0) {
     const [ox, oy] = transform.toCanvas(0, 0);
     ctx.fillStyle = isDark ? 'rgba(106, 112, 128, 0.4)' : 'rgba(106, 112, 128, 0.5)';
-    ctx.font = '10px "Fira Code", monospace';
+    ctx.font = '12px "EB Garamond", Georgia, serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText('0', ox + 4, oy + 3);

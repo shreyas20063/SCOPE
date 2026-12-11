@@ -164,11 +164,12 @@
 
 .info-title {
   margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: 1.137rem;
   font-weight: 600;
   color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .info-grid {
@@ -184,17 +185,19 @@
 }
 
 .info-label {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .info-value {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* Audio Controls Panel */
@@ -207,11 +210,12 @@
 
 .audio-title {
   margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  font-size: 1.137rem;
   font-weight: 600;
   color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .audio-buttons-row {

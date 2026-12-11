@@ -77,11 +77,11 @@ function CTBlockDiagram({ poleP, convergence, currentTerms, revision }) {
         {/* Integrator block [A] */}
         <rect x="118" y="34" width="54" height="32" className="integrator-rect" />
         <text x="145" y="48" textAnchor="middle"
-          style={{ fontSize: '14px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: 'var(--primary-color)', fontWeight: 700 }}>
+          style={{ fontSize: '14px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: 'var(--primary-color)', fontWeight: 700 }}>
           {'𝒜'}
         </text>
         <text x="145" y="60" textAnchor="middle"
-          style={{ fontSize: '8px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: 'var(--text-muted)' }}>
+          style={{ fontSize: '8px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: 'var(--text-muted)' }}>
           {'∫ dt'}
         </text>
 
@@ -100,13 +100,13 @@ function CTBlockDiagram({ poleP, convergence, currentTerms, revision }) {
         {/* Gain block (triangle pointing left) */}
         <polygon points="145,83 110,95 145,107" className="gain-triangle" />
         <text x="130" y="99" textAnchor="middle"
-          style={{ fontSize: '11px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: statusColor, fontWeight: 600 }}>
+          style={{ fontSize: '11px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: statusColor, fontWeight: 600 }}>
           {'×p'}
         </text>
 
         {/* p value annotation */}
         <text x="127" y="120" textAnchor="middle"
-          style={{ fontSize: '9px', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fill: statusColor, opacity: 0.8 }}>
+          style={{ fontSize: '9px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: statusColor, opacity: 0.8 }}>
           {'=' + pDisplay}
         </text>
 
@@ -157,11 +157,11 @@ function SPlaneInset({ poleP }) {
 
           {/* Axis labels */}
           <text x={svgW - padX + 2} y={midY + 3}
-            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
             {'σ'}
           </text>
           <text x={midX + 3} y="10"
-            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
             {'jω'}
           </text>
 
@@ -182,7 +182,7 @@ function SPlaneInset({ poleP }) {
 
           {/* Pole value label */}
           <text x={poleX} y={midY - 10} textAnchor="middle"
-            style={{ fontSize: '8px', fill: poleColor, fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontWeight: 600 }}>
+            style={{ fontSize: '8px', fill: poleColor, fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fontWeight: 600 }}>
             {poleP.toFixed(1)}
           </text>
         </svg>

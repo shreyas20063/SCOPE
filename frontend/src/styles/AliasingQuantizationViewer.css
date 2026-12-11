@@ -45,13 +45,14 @@
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-data);
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   transition: color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .aq-tab-button:hover {
@@ -155,7 +156,8 @@
   background: rgba(47, 124, 138, 0.15);
   color: var(--c-petrol);
   border: 1px solid rgba(47, 124, 138, 0.3);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* ========================================
@@ -266,7 +268,8 @@
 .aq-nyquist-value {
   font-size: 14px;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .aq-nyquist-item.original .aq-nyquist-value {
@@ -297,7 +300,8 @@
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .aq-mse-badge.standard {

@@ -126,7 +126,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           y={tooClose ? BAR_Y - 16 : BAR_Y - 16}
           textAnchor={fmaxLabel.anchor}
           fontSize="9.5" fill="#b5810f" fontWeight="600"
-          fontFamily="'Fira Code', monospace"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fmax={fmax} Hz
         </text>
@@ -141,7 +141,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           y={tooClose ? BAR_Y + BAR_H + 16 : BAR_Y + BAR_H + 16}
           textAnchor={nyquistLabel.anchor}
           fontSize="9.5" fill={statusColor} fontWeight="600"
-          fontFamily="'Fira Code', monospace"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fs/2={nyquist} Hz
         </text>
@@ -156,7 +156,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           x={fsX} y={BAR_Y + BAR_H + 16}
           textAnchor="middle"
           fontSize="8.5" fill="#6d4a9c"
-          fontFamily="'Fira Code', monospace"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fs={fs}
         </text>
@@ -166,7 +166,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           x={GAUGE_W / 2} y={12}
           textAnchor="middle"
           fontSize="10.5" fill={statusColor} fontWeight="600"
-          fontFamily="Inter, sans-serif"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           {statusText}
         </text>

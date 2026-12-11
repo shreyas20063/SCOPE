@@ -572,7 +572,7 @@ function InvertedPendulum3D({ animation, isStable }) {
           {currentTime.toFixed(2)} / {animation?.t?.[animation.num_frames - 1]?.toFixed(1) ?? '?'} s
         </span>
         <span className={`ip3d-stability-badge ${isStable ? 'stable' : 'unstable'}`}>
-          {isStable ? 'STABLE' : 'UNSTABLE'}
+          {isStable ? 'Stable' : 'Unstable'}
         </span>
       </div>
     </div>

@@ -65,7 +65,7 @@ function RobotPanel({ caseInfo, position, targetDistance, initialDistance, stabi
         <line x1={targetX} y1={30} x2={targetX} y2={groundY}
           stroke="#1d3f6e" strokeWidth="1.5" strokeDasharray="3,3" opacity="0.6" />
         <text x={targetX} y={25} textAnchor="middle"
-          style={{ fontSize: '8px', fill: '#1d3f6e', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+          style={{ fontSize: '8px', fill: '#1d3f6e', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
           target
         </text>
 
@@ -116,7 +116,7 @@ function RobotPanel({ caseInfo, position, targetDistance, initialDistance, stabi
 
         {/* Position readout */}
         <text x={svgWidth / 2} y={svgHeight - 5} textAnchor="middle"
-          style={{ fontSize: '9px', fill: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>
+          style={{ fontSize: '9px', fill: 'var(--text-secondary)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
           {isActive ? `d = ${position.toFixed(2)} m` : '—'}
         </text>
       </svg>
@@ -146,7 +146,7 @@ function InfoPanel({ metadata }) {
         <span style={{
           color: kt === -1 ? 'var(--accent-color)' : 'var(--text-primary)',
           fontWeight: 600,
-          fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+          fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
         }}>
           {ktDisplay}
         </span>

@@ -1,7 +1,7 @@
 /**
  * Textbook theme for every Plotly figure (applied by components/ThemedPlot.jsx).
  *
- * Paper background, ink axes, hairline dotted grid, JetBrains Mono chrome,
+ * Paper background, ink axes, hairline dotted grid, EB Garamond chrome,
  * Fraunces italic titles, the printed-ink colourway for traces. Colours that
  * plots set themselves (frontend or backend) are mapped onto the palette by
  * role rather than replaced, so a plot's own colour semantics survive.

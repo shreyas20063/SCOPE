@@ -1383,7 +1383,7 @@ function BlockDiagramTFPanel({ metadata }) {
             borderRadius: '8px',
             background: 'rgba(77, 127, 179, 0.06)',
             border: '1px solid rgba(77, 127, 179, 0.12)',
-            fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+            fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
             fontSize: '0.85rem',
             color: 'var(--text-primary)',
             marginBottom: '0.4rem',
@@ -1395,7 +1395,7 @@ function BlockDiagramTFPanel({ metadata }) {
             <div style={{
               padding: '0.35rem 0.6rem',
               fontSize: '0.78rem',
-              fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+              fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
               color: 'var(--text-muted)',
               marginBottom: '0.4rem',
             }}>
@@ -1419,7 +1419,7 @@ function BlockDiagramTFPanel({ metadata }) {
             {tf.poles && tf.poles.length > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ color: 'var(--text-muted)' }}>Poles</span>
-                <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '0.75rem', textAlign: 'right' }}>
+                <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fontSize: '0.75rem', textAlign: 'right' }}>
                   {tf.poles.map((p, i) => (
                     <span key={i} style={{ display: 'block' }}>
                       {p.imag !== 0 ? `${p.real.toFixed(3)} \u00B1 ${Math.abs(p.imag).toFixed(3)}j` : p.real.toFixed(3)}
@@ -1431,11 +1431,11 @@ function BlockDiagramTFPanel({ metadata }) {
             <div style={{ height: '1px', background: 'rgba(106, 112, 128,0.1)', margin: '0.15rem 0' }} />
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Connections</span>
-              <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>{connections.length}</span>
+              <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>{connections.length}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)' }}>Paths / Loops</span>
-              <span style={{ color: 'var(--text-secondary)', fontFamily: "'JetBrains Mono', ui-monospace, monospace" }}>{tf.num_forward_paths} / {tf.num_loops}</span>
+              <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>{tf.num_forward_paths} / {tf.num_loops}</span>
             </div>
           </div>
         </div>

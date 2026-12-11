@@ -33,7 +33,9 @@ export const SIENNA = '#8b4a26';
 
 export const FONT_DISPLAY = 'Fraunces, "EB Garamond", Georgia, serif';
 export const FONT_BODY = '"EB Garamond", Georgia, serif';
-export const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
+/** Numbers and labels: the body serif (lining, tabular figures by default). */
+export const FONT_DATA = '"EB Garamond", Georgia, serif';
+export const FONT_MONO = FONT_DATA;   // legacy name
 
 /** Default trace order: ink first, then the accents, then the data hues. */
 export const COLORWAY = [INK, ACCENT, NAVY, FOREST, BRICK, PLUM, OCHRE, STEEL, BERRY, PETROL];

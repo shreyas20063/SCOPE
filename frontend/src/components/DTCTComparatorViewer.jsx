@@ -202,7 +202,7 @@ function UnitCircleMap({ poleValue, status, theme }) {
               <line x1={tx} y1={CY - 4} x2={tx} y2={CY + 4}
                 stroke={axisColor} strokeWidth="1" />
               <text x={tx} y={CY + 16} textAnchor="middle"
-                fontSize="9" fill={textColor} fontFamily="'Fira Code', monospace">
+                fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
                 {v}
               </text>
             </g>
@@ -212,9 +212,9 @@ function UnitCircleMap({ poleValue, status, theme }) {
         {/* Axis labels. "Re" sits just past the axis end, on the axis line,
             so the pole label above the axis (up to p = ±2) never collides with it */}
         <text x={MAP_W - 16} y={CY + 3.5} textAnchor="start"
-          fontSize="10" fill={textColor} fontFamily="Inter, sans-serif">Re</text>
+          fontSize="10" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Re</text>
         <text x={CX + 8} y="18"
-          fontSize="10" fill={textColor} fontFamily="Inter, sans-serif">Im</text>
+          fontSize="10" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Im</text>
 
         {/* Boundary markers at ±1 (on the unit circle) */}
         <circle cx={toX(1)} cy={CY} r="3"
@@ -225,11 +225,11 @@ function UnitCircleMap({ poleValue, status, theme }) {
         {/* Region labels: STABLE inside the circle (below the axis), UNSTABLE
             in the upper-right corner, well outside |p| = 1 */}
         <text x={CX} y={CY + 0.8 * SCALE} textAnchor="middle"
-          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif"
-          opacity="0.9">STABLE</text>
+          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
+          opacity="0.9">Stable</text>
         <text x={CX + 1.45 * SCALE} y={CY - 1.4 * SCALE} textAnchor="middle"
-          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif"
-          opacity="0.8">UNSTABLE</text>
+          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
+          opacity="0.8">Unstable</text>
 
         {/* Pole marker glow */}
         <circle cx={poleX} cy={CY} r="12"
@@ -242,7 +242,7 @@ function UnitCircleMap({ poleValue, status, theme }) {
         {/* Pole label */}
         <text x={poleX} y={CY - 16} textAnchor="middle"
           fontSize="10" fill={poleColor} fontWeight="600"
-          fontFamily="'Fira Code', monospace">
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
           p={poleValue}
         </text>
       </svg>
@@ -292,7 +292,7 @@ function SPlaneMap({ poleValue, status, theme }) {
               <line x1={tx} y1={CY - 4} x2={tx} y2={CY + 4}
                 stroke={axisColor} strokeWidth="1" />
               <text x={tx} y={CY + 16} textAnchor="middle"
-                fontSize="9" fill={textColor} fontFamily="'Fira Code', monospace">
+                fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
                 {v}
               </text>
             </g>
@@ -302,17 +302,17 @@ function SPlaneMap({ poleValue, status, theme }) {
         {/* Axis labels. "Re" sits just past the axis end, on the axis line,
             so the pole label above the axis (up to p = ±2) never collides with it */}
         <text x={MAP_W - 16} y={CY + 3.5} textAnchor="start"
-          fontSize="10" fill={textColor} fontFamily="Inter, sans-serif">Re</text>
+          fontSize="10" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Re</text>
         <text x={CX + 8} y="18"
-          fontSize="10" fill={textColor} fontFamily="Inter, sans-serif">Im</text>
+          fontSize="10" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Im</text>
 
         {/* Region labels */}
         <text x={CX / 2 + 10} y={38} textAnchor="middle"
-          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="Inter, sans-serif"
-          opacity="0.8">STABLE</text>
+          fontSize="8" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
+          opacity="0.8">Stable</text>
         <text x={CX + (MAP_W - CX) / 2 - 10} y={38} textAnchor="middle"
-          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="Inter, sans-serif"
-          opacity="0.8">UNSTABLE</text>
+          fontSize="8" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
+          opacity="0.8">Unstable</text>
 
         {/* Pole marker glow */}
         <circle cx={poleX} cy={CY} r="12"
@@ -325,7 +325,7 @@ function SPlaneMap({ poleValue, status, theme }) {
         {/* Pole label */}
         <text x={poleX} y={CY - 16} textAnchor="middle"
           fontSize="10" fill={poleColor} fontWeight="600"
-          fontFamily="'Fira Code', monospace">
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
           p={poleValue}
         </text>
       </svg>

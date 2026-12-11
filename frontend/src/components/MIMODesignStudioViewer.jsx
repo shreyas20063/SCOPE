@@ -416,12 +416,12 @@ function PropertiesTab({ metadata }) {
         <div className="mimo-controller-info" style={{ marginTop: 16 }}>
           {stateNames.length > 0 && (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                 States:
               </span>
               {stateNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
                   fontSize: 12,
                   color: 'var(--text-secondary)',
                   padding: '2px 8px',
@@ -436,12 +436,12 @@ function PropertiesTab({ metadata }) {
           )}
           {inputNames.length > 0 && (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                 Inputs:
               </span>
               {inputNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
                   fontSize: 12,
                   color: 'var(--secondary-color)',
                   padding: '2px 8px',
@@ -456,12 +456,12 @@ function PropertiesTab({ metadata }) {
           )}
           {outputNames.length > 0 && (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                 Outputs:
               </span>
               {outputNames.map((name, i) => (
                 <span key={i} style={{
-                  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+                  fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
                   fontSize: 12,
                   color: 'var(--success-color)',
                   padding: '2px 8px',

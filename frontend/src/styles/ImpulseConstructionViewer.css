@@ -23,9 +23,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.95rem;
   color: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .ic-equation-label {
@@ -65,10 +66,11 @@
   border-radius: var(--radius-full);
   font-size: 0.78rem;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   background: rgba(47, 122, 75, 0.15);
   color: var(--c-forest);
   border: 1px solid rgba(47, 122, 75, 0.3);
+  font-size-adjust: 0.46;
 }
 
 .ic-pole-badge {
@@ -78,10 +80,11 @@
   border-radius: var(--radius-full);
   font-size: 0.78rem;
   font-weight: 600;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   background: rgba(90, 58, 138, 0.15);
   color: var(--c-plum-deep);
   border: 1px solid rgba(90, 58, 138, 0.3);
+  font-size-adjust: 0.46;
 }
 
 /* Contrast Explanation */

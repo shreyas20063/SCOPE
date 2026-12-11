@@ -1007,7 +1007,7 @@ function FurutaPendulum3D({ visualization3D, isStable, onFrameChange }) {
       <div className="furuta-3d-container" ref={containerRef}>
         <div className="furuta-3d-overlay">
           <span className={`status-badge ${isStable ? 'stable' : 'unstable'}`}>
-            {isStable ? '● STABLE' : '○ UNSTABLE'}
+            {isStable ? '● Stable' : '○ Unstable'}
           </span>
         </div>
         <div className="camera-hint">

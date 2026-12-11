@@ -170,7 +170,7 @@ const AliasingTab = memo(function AliasingTab({ metadata, plots }) {
         <div className="aq-status-item">
           <span className="aq-status-label">Anti-Aliasing:</span>
           <span className={`aq-status-value ${aaEnabled ? 'on' : 'off'}`}>
-            {aaEnabled ? 'ON' : 'OFF'}
+            {aaEnabled ? 'On' : 'Off'}
           </span>
         </div>
         {bandwidth > 0 && (

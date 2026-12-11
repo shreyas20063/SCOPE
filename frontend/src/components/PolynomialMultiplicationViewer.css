@@ -38,12 +38,13 @@
 }
 
 .poly-info-label {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
   color: var(--text-secondary, var(--ink-3));
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
   white-space: nowrap;
+  font-style: italic;
 }
 
 .poly-info-value {
@@ -52,8 +53,9 @@
 }
 
 .poly-info-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8125rem;
+  font-size-adjust: 0.46;
 }
 
 /* ── Animation Controls ──────────────────────────────────── */
@@ -107,8 +109,9 @@
 .poly-anim-counter {
   margin-left: auto;
   font-size: 0.8125rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--text-secondary, var(--ink-3));
+  font-size-adjust: 0.46;
 }
 
 /* ── Multiplication Table ────────────────────────────────── */
@@ -123,8 +126,9 @@
 .poly-mul-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8125rem;
+  font-size-adjust: 0.46;
 }
 
 .poly-table-corner {
@@ -218,11 +222,12 @@
 }
 
 .poly-diag-legend-title {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
   color: var(--text-secondary, var(--ink-3));
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .poly-diag-chips {
@@ -238,11 +243,12 @@
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-sm, 6px);
   font-size: 0.75rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--text-primary, var(--paper-2));
   background: color-mix(in srgb, var(--chip-color) 15%, transparent);
   border: 1px solid color-mix(in srgb, var(--chip-color) 30%, transparent);
   transition: all var(--transition-fast, 150ms) ease;
+  font-size-adjust: 0.46;
 }
 
 .poly-diag-chip--active {

@@ -42,11 +42,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--accent);
+  font-size-adjust: 0.46;
 }
 
 .updating-dot {
@@ -80,15 +81,17 @@
 
 /* Group title = eyebrow */
 .control-group-title {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-family: var(--font-data);
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--accent);
   margin: 0 0 14px 0;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule-2);
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 /* Individual control group */
@@ -118,12 +121,13 @@
 }
 
 .control-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .control-unit {
@@ -210,9 +214,10 @@
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 10px;
   color: var(--ink-3);
+  font-size-adjust: 0.46;
 }
 
 /* Number input */
@@ -227,10 +232,11 @@
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .number-input:focus {
@@ -351,13 +357,14 @@
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-data);
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .control-button:hover {
@@ -426,13 +433,14 @@
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-data);
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .btn-reset:hover {
@@ -476,9 +484,10 @@
   background: rgba(14, 22, 38, 0.5);
   color: var(--text-primary, var(--paper-2));
   font-size: 0.875rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+  font-size-adjust: 0.46;
 }
 
 .expression-input:focus {
@@ -609,12 +618,13 @@
 .formula-display {
   font-size: 0.85rem;
   color: var(--text-primary, var(--paper-2));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   text-align: center;
   padding: 0.5rem;
   background: rgba(14, 22, 38, 0.5);
   border-radius: var(--radius-md, 8px);
   border: 1px solid rgba(220, 106, 42, 0.2);
+  font-size-adjust: 0.46;
 }
 
 .formula-display strong {

@@ -103,8 +103,9 @@
   color: var(--warning-color);
   font-weight: 700;
   font-size: 14px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   letter-spacing: 0.5px;
+  font-size-adjust: 0.46;
 }
 
 .sse-info-item {
@@ -114,8 +115,9 @@
   padding: 4px 10px;
   border-radius: var(--radius-md);
   background: rgba(106, 112, 128, 0.06);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
+  font-size-adjust: 0.46;
 }
 
 .sse-info-label {
@@ -136,10 +138,10 @@
   align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-size: 12px;
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .sse-stability-badge.stable {
@@ -170,11 +172,12 @@
 }
 
 .sse-section-title {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .sse-error-table {
@@ -187,12 +190,13 @@
   padding: 10px 16px;
   text-align: left;
   font-weight: 600;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 15.5px;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--text-muted);
   background: rgba(106, 112, 128, 0.04);
   border-bottom: 1px solid var(--border-color);
+  font-style: italic;
 }
 
 .sse-error-table tbody td {
@@ -221,14 +225,16 @@
 }
 
 .sse-fallback-formula {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 12px;
   color: var(--text-muted);
+  font-size-adjust: 0.46;
 }
 
 .sse-error-constant {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
+  font-size-adjust: 0.46;
 }
 
 .sse-constant-value {
@@ -236,9 +242,10 @@
 }
 
 .sse-error-ess {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-weight: 700;
   font-size: 15px;
+  font-size-adjust: 0.46;
 }
 
 .sse-ess-value.zero {
@@ -396,11 +403,12 @@
 }
 
 .sse-fvt-fallback {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 13px;
   color: var(--text-secondary);
   white-space: pre-wrap;
   padding: 8px 0;
+  font-size-adjust: 0.46;
 }
 
 .sse-fvt-empty {

@@ -38,9 +38,9 @@
 }
 
 .sr-badge-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.91rem;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--text-muted, var(--ink-3));
   font-weight: 600;
 }
@@ -48,7 +48,8 @@
 .sr-badge-value {
   font-size: 0.82rem;
   color: var(--text-primary, var(--paper-2));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-badge-pill {
@@ -190,7 +191,8 @@
 }
 
 .sr-card-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-body {
@@ -211,7 +213,7 @@
 
 /* Equation display */
 .sr-card-equation {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--accent-color, var(--c-steel));
   padding: 0.35rem 0.5rem;
@@ -221,6 +223,7 @@
   width: 100%;
   overflow-x: auto;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 /* Fraction display */
@@ -228,9 +231,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.82rem;
   color: var(--text-primary, var(--paper-2));
+  font-size-adjust: 0.46;
 }
 
 .sr-fraction-label {
@@ -285,14 +289,16 @@
 .sr-card-sample-n {
   font-size: 0.6rem;
   color: var(--text-muted, var(--ink-3));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-sample-val {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-primary, var(--paper-2));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-ellipsis {
@@ -306,12 +312,13 @@
   margin-top: 0.4rem;
   font-size: 0.72rem;
   color: var(--text-secondary, var(--ink-3));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   padding: 0.2rem 0.4rem;
   background: rgba(168, 69, 111, 0.05);
   border-radius: var(--radius-sm, 6px);
   overflow-x: auto;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 /* Block diagram in card */
@@ -383,13 +390,14 @@
 }
 
 .sr-conversion-step--math {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   color: var(--accent-color, var(--c-steel));
   padding-left: 1.5rem;
   font-size: 0.76rem;
   background: rgba(77, 127, 179, 0.04);
   border-radius: var(--radius-sm, 6px);
   padding: 0.2rem 0.5rem 0.2rem 1.5rem;
+  font-size-adjust: 0.46;
 }
 
 .sr-conversion-step-num {

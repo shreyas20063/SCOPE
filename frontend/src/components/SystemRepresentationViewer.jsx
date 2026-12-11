@@ -77,13 +77,13 @@ function SystemInfoBadge({ metadata }) {
 
   let stabilityLabel, stabilityColor;
   if (is_stable) {
-    stabilityLabel = 'STABLE';
+    stabilityLabel = 'Stable';
     stabilityColor = '#2f7a4b';
   } else if (is_marginally_stable) {
-    stabilityLabel = 'MARGINALLY STABLE';
+    stabilityLabel = 'Marginally stable';
     stabilityColor = '#a06f0c';
   } else {
-    stabilityLabel = 'UNSTABLE';
+    stabilityLabel = 'Unstable';
     stabilityColor = '#b8372f';
   }
 
@@ -274,7 +274,7 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
               fontSize="11"
               fontWeight="700"
               fill={isHidden ? mutedColor : (isDark ? color.text : color.main)}
-              fontFamily="'Fira Code', monospace"
+              fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
             >
               {isHidden ? '?' : NODE_LABELS[nodeId]}
             </text>
@@ -285,7 +285,7 @@ function ConceptMapSVG({ metadata, activeEdge, onEdgeClick, animKey, challengeHi
                 textAnchor="middle"
                 fontSize="8"
                 fill={mutedColor}
-                fontFamily="'Fira Code', monospace"
+                fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
               >
                 {getSummary(nodeId)}
               </text>
@@ -360,7 +360,7 @@ function BlockDiagramSVG({ blockDiagram, isDark }) {
       </defs>
 
       {/* Input */}
-      <text x="5" y="34" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">x[n]</text>
+      <text x="5" y="34" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">x[n]</text>
       <line x1="38" y1="30" x2="56" y2="30" stroke={lineColor} strokeWidth="1.5" markerEnd="url(#sr-bd-arrow)" />
 
       {/* Top adder (if feedback) */}
@@ -391,7 +391,7 @@ function BlockDiagramSVG({ blockDiagram, isDark }) {
             <circle cx={outAdderX} cy="30" r="10" fill={blockFill} stroke={lineColor} strokeWidth="1.5" />
             <text x={outAdderX} y="34" textAnchor="middle" fill={textColor} fontSize="12" fontWeight="bold">+</text>
             <line x1={outAdderX + 10} y1="30" x2={outAdderX + 30} y2="30" stroke={lineColor} strokeWidth="1.5" markerEnd="url(#sr-bd-arrow)" />
-            <text x={outAdderX + 34} y="34" fill={textColor} fontSize="11" fontFamily="'Fira Code', monospace">y[n]</text>
+            <text x={outAdderX + 34} y="34" fill={textColor} fontSize="11" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">y[n]</text>
           </>
         );
       })()}
@@ -410,7 +410,7 @@ function BlockDiagramSVG({ blockDiagram, isDark }) {
             {/* Delay block */}
             <line x1={wX} y1={yTop} x2={wX} y2={yDel - 10} stroke={lineColor} strokeWidth="1.5" />
             <rect x={wX - 18} y={yDel - 10} width="36" height="20" rx="3" fill={blockFill} stroke={blockStroke} strokeWidth="1" />
-            <text x={wX} y={yDel + 4} textAnchor="middle" fill={textColor} fontSize="9" fontFamily="'Fira Code', monospace">z⁻¹</text>
+            <text x={wX} y={yDel + 4} textAnchor="middle" fill={textColor} fontSize="9" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">z⁻¹</text>
             {/* Tap point below delay */}
             <line x1={wX} y1={yDel + 10} x2={wX} y2={yDel + 20} stroke={lineColor} strokeWidth="1" />
             <circle cx={wX} cy={yDel + 20} r="2.5" fill={lineColor} />

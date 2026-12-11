@@ -94,7 +94,7 @@ function SystemInfoBadge({ systemInfo, hideResidues }) {
           background: is_stable ? 'rgba(47, 122, 75,0.12)' : 'rgba(184, 55, 47,0.12)',
           color: is_stable ? '#2f7a4b' : '#b8372f',
         }}>
-          {is_stable ? 'STABLE' : 'UNSTABLE'}
+          {is_stable ? 'Stable' : 'Unstable'}
         </span>
       </div>
       {residues && residues.length > 0 && (
@@ -601,13 +601,13 @@ export default function InverseZTransformViewer({
         }
         .izt-badge-label {
           font-size: 0.7rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
           color: var(--text-muted, #6a7080);
           font-weight: 600;
         }
         .izt-badge-value {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.82rem;
           color: var(--text-primary, #ebe5d2);
         }
@@ -684,7 +684,7 @@ export default function InverseZTransformViewer({
           color: var(--text-primary, #ebe5d2);
         }
         .izt-step-equation {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.82rem;
           color: var(--accent-color, #4d7fb3);
           padding: 0.35rem 0.6rem;
@@ -802,7 +802,7 @@ export default function InverseZTransformViewer({
           margin-bottom: 0.15rem;
         }
         .izt-detail-step-eq {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--accent-color, #4d7fb3);
           overflow-x: auto;
@@ -823,7 +823,7 @@ export default function InverseZTransformViewer({
           gap: 0.2rem;
         }
         .izt-algebra-line {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.7rem;
           color: var(--text-secondary, #6a7080);
           padding: 0.15rem 0.4rem;
@@ -848,7 +848,7 @@ export default function InverseZTransformViewer({
           padding: 0.3rem 0.5rem;
           border-radius: var(--radius-sm, 6px);
           font-size: 0.7rem;
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
         }
         .izt-pair-row.causal {
           background: rgba(47, 122, 75, 0.08);
@@ -902,12 +902,12 @@ export default function InverseZTransformViewer({
           padding: 0.15rem 0.4rem;
         }
         .izt-long-div-eq {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--text-primary, #ebe5d2);
         }
         .izt-ps-term {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--text-primary, #ebe5d2);
           padding: 0.1rem 0.4rem;
@@ -940,7 +940,7 @@ export default function InverseZTransformViewer({
           border-bottom: none;
         }
         .izt-roc-pole {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
           color: var(--text-primary, #ebe5d2);
         }
@@ -1011,7 +1011,7 @@ export default function InverseZTransformViewer({
           background: rgba(184, 55, 47, 0.05);
         }
         .izt-quiz-pole {
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.78rem;
           color: var(--text-primary, #ebe5d2);
           display: block;
@@ -1036,7 +1036,7 @@ export default function InverseZTransformViewer({
           border: 1px solid var(--border-color, #0e1626);
           background: var(--background-secondary, #0e1626);
           color: var(--text-primary, #ebe5d2);
-          font-family: '"JetBrains Mono", ui-monospace, monospace', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.78rem;
         }
         .izt-quiz-input:focus {

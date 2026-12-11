@@ -378,7 +378,7 @@ const TextPanel = memo(function TextPanel({ plot }) {
               color: content.currentStatus.is_stable ? FOREST : BRICK,
               marginBottom: '8px',
             }}>
-              {content.currentStatus.is_stable ? '✓ STABLE' : '✗ UNSTABLE'}
+              {content.currentStatus.is_stable ? '✓ Stable' : '✗ Unstable'}
             </div>
             <div style={{ fontFamily: FONT_MONO, fontSize: '12px', color: INK_3 }}>
               <div>T/τ: {content.currentStatus.t_tau_ratio?.toFixed(3)}</div>

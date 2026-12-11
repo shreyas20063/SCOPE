@@ -180,7 +180,7 @@ function PlotCard({ plot, isDark, revision }) {
   );
 }
 
-const STATUS_LABEL = { stable: 'STABLE', marginal: 'MARGINALLY STABLE', unstable: 'UNSTABLE' };
+const STATUS_LABEL = { stable: 'Stable', marginal: 'Marginally stable', unstable: 'Unstable' };
 
 function PoleCards({ info }) {
   const isExact = info.method === 'exact_zoh';

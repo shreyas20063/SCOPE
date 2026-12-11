@@ -254,7 +254,8 @@
 }
 
 .text-panel-content .status-display {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* Scrollbar styling for text panel */

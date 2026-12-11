@@ -4,8 +4,7 @@
    ============================================================ */
 
 :root {
-  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  --font-primary: var(--font-body);
 }
 
 .ss-viewer {
@@ -99,7 +98,8 @@
   background: color-mix(in srgb, var(--primary-color, var(--accent)) 10%, transparent);
   color: var(--primary-color, var(--accent));
   border-color: color-mix(in srgb, var(--primary-color, var(--accent)) 25%, transparent);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ss-badge-type {
@@ -154,9 +154,10 @@
   padding: 2px 10px;
   border-radius: var(--radius-full, 9999px);
   font-size: 0.75rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-weight: 500;
   border: 1px solid transparent;
+  font-size-adjust: 0.46;
 }
 
 .ss-eig-chip.stable {
@@ -193,7 +194,8 @@
   background: color-mix(in srgb, var(--text-secondary, var(--ink-3)) 10%, transparent);
   color: var(--text-secondary, var(--ink-3));
   border: 1px solid color-mix(in srgb, var(--text-secondary, var(--ink-3)) 20%, transparent);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ss-eq-chip.selected {
@@ -329,12 +331,13 @@
 
 .ss-plot-card-title {
   padding: 8px 14px 4px;
-  font-size: 0.78rem;
+  font-size: 1.014rem;
   font-weight: 600;
   color: var(--text-secondary, var(--ink-3));
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
   border-bottom: 1px solid var(--border-color, var(--ink));
+  font-style: italic;
 }
 
 .ss-plot-card .js-plotly-plot,
@@ -367,11 +370,12 @@
 }
 
 .ss-prop-title {
-  font-size: 0.72rem;
+  font-size: 0.936rem;
   font-weight: 700;
   color: var(--text-muted, var(--ink-3));
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .ss-prop-value {
@@ -387,7 +391,8 @@
 .ss-prop-detail {
   font-size: 0.8rem;
   color: var(--text-secondary, var(--ink-3));
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ss-prop-explain {
@@ -412,9 +417,10 @@
   border-bottom: 1px solid var(--border-color, var(--ink));
   color: var(--text-muted, var(--ink-3));
   font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.975rem;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .ss-pole-table td {
@@ -424,8 +430,9 @@
 }
 
 .ss-pole-table td.mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8rem;
+  font-size-adjust: 0.46;
 }
 
 .ss-pole-table td.good { color: var(--success-color, var(--c-forest)); }

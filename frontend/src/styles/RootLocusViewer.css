@@ -42,11 +42,12 @@
 }
 
 .rl-tf-input-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .rl-tf-input {
@@ -56,10 +57,11 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   outline: none;
   transition: border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .rl-tf-input:focus {
@@ -330,12 +332,13 @@
 }
 
 .rl-anim-k-display {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8rem;
   color: var(--text-secondary);
   white-space: nowrap;
   min-width: 96px;
   text-align: right;
+  font-size-adjust: 0.46;
 }
 
 .rl-anim-k-display strong {
@@ -369,10 +372,11 @@
 }
 
 .rl-metric-chip-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-primary);
+  font-size-adjust: 0.46;
 }
 
 .rl-metric-chip-unit {
@@ -470,8 +474,9 @@
 .rl-routh-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.8rem;
+  font-size-adjust: 0.46;
 }
 
 .rl-routh-table td {
@@ -527,12 +532,13 @@
 }
 
 .rl-section-heading {
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 12px;
+  font-style: italic;
 }
 
 .rl-stability-bar-container {
@@ -578,7 +584,8 @@
   font-size: 0.7rem;
   color: var(--text-muted);
   margin-top: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .rl-stability-ranges-text {
@@ -589,9 +596,10 @@
 
 .rl-stability-range-item {
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   padding: 4px 8px;
   border-radius: var(--radius-sm);
+  font-size-adjust: 0.46;
 }
 
 .rl-stability-range-item.stable {
@@ -613,8 +621,9 @@
 .rl-crossing-item {
   font-size: 0.75rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   padding: 2px 0;
+  font-size-adjust: 0.46;
 }
 
 /* ==========================================================================
@@ -675,12 +684,13 @@
 }
 
 .rl-cl-poles-heading {
-  font-size: 0.72rem;
+  font-size: 0.936rem;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 8px;
+  font-style: italic;
 }
 
 .rl-cl-poles-list {
@@ -694,9 +704,10 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: var(--radius-full);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.75rem;
   font-weight: 500;
+  font-size-adjust: 0.46;
 }
 
 .rl-cl-pole-chip.stable {
@@ -730,19 +741,21 @@
 }
 
 .rl-special-heading {
-  font-size: 0.72rem;
+  font-size: 0.936rem;
   font-weight: 600;
   color: var(--primary-color);
   margin-bottom: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .rl-special-item {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.75rem;
   color: var(--text-secondary);
   padding: 2px 0;
+  font-size-adjust: 0.46;
 }
 
 /* ==========================================================================

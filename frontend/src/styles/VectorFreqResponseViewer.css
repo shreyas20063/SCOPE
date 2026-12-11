@@ -42,7 +42,8 @@
   font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .vfr-tf-input {
@@ -52,10 +53,11 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.9rem;
   outline: none;
   transition: border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .vfr-tf-input:focus {
@@ -135,7 +137,8 @@
   font-weight: 500;
   color: var(--secondary-color);
   white-space: nowrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 /* ======================================================================
@@ -296,8 +299,9 @@
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   cursor: pointer;
+  font-size-adjust: 0.46;
 }
 
 .vfr-speed-select:focus-visible {
@@ -331,10 +335,11 @@
 }
 
 .vfr-info-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--text-primary);
   font-weight: 500;
+  font-size-adjust: 0.46;
 }
 
 .vfr-info-divider {
@@ -351,12 +356,13 @@
 }
 
 .vfr-individual-title {
-  font-size: 0.8rem;
+  font-size: 1.04rem;
   color: var(--text-muted);
   font-weight: 500;
   margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: normal;
+  font-style: italic;
 }
 
 .vfr-individual-grid {
@@ -396,7 +402,8 @@
 .vfr-individual-card-header span {
   font-size: 0.8rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .vfr-individual-values {
@@ -411,8 +418,9 @@
 
 .vfr-individual-values strong {
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-weight: 500;
+  font-size-adjust: 0.46;
 }
 
 /* ======================================================================

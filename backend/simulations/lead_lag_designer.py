@@ -723,7 +723,7 @@ class LeadLagDesignerSimulator(BaseSimulator):
                 traces.append({
                     "x": t_out.tolist(), "y": y.tolist(),
                     "type": "scatter", "mode": "lines",
-                    "name": "UNSTABLE",
+                    "name": "Unstable",
                     "line": {"color": "#ef4444", "width": 2},
                 })
             except Exception:
@@ -731,7 +731,7 @@ class LeadLagDesignerSimulator(BaseSimulator):
                     "x": [0, 5], "y": [0, 0], "type": "scatter", "mode": "lines",
                     "name": "Unstable", "line": {"color": "#ef4444"},
                 })
-            title = "Step Response \u2014 UNSTABLE"
+            title = "Step Response \u2014 unstable"
 
         return {
             "id": "step_response",
