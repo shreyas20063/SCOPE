@@ -7,6 +7,8 @@ Supports preset transfer functions and custom numerator/denominator entry.
 """
 
 import numpy as np
+
+from core.freq_margins import analysis_response, dc_gain, margins
 from typing import Any, Dict, List, Optional, Tuple
 from .base_simulator import BaseSimulator
 
@@ -24,15 +26,11 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
     # Colors matching codebase conventions
     RESPONSE_COLOR = "#22d3ee"       # Cyan - main response curve
-    RESPONSE_COLOR_DIM = "rgba(34, 211, 238, 0.4)"  # Dimmed for negative freq
     POLE_COLOR = "#f87171"           # Red - poles
     ZERO_COLOR = "#3b82f6"           # Blue - zeros
-    REFERENCE_COLOR = "#f472b6"      # Pink - reference lines
     STABLE_COLOR = "#34d399"         # Emerald green
     CRITICAL_POINT_COLOR = "#ef4444" # Red - (-1, 0) point
-    UNIT_CIRCLE_COLOR = "#10b981"    # Green - unit circle
     CROSSOVER_COLOR = "#fbbf24"      # Amber - crossover markers
-    IMAGINARY_AXIS_COLOR = "#a855f7" # Purple - jω axis
 
     PARAMETER_SCHEMA = {
         "preset": {
@@ -44,7 +42,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
                 {"value": "two_real_poles", "label": "Two Poles: K/((s+a)(s+b))"},
                 {"value": "integrator_pole", "label": "Integrator: K/(s(s+a))"},
                 {"value": "marginally_stable", "label": "Marginally Stable: K/(s(s+1)(s+2))"},
-                {"value": "high_gm_low_pm", "label": "High GM, Low PM: K(s+0.5)/((s+1)(s+5)(s+10))"},
+                {"value": "high_gm_low_pm", "label": "High GM, Low PM: K/(s(5s+1)(0.05s+1))"},
                 {"value": "custom", "label": "Custom Coefficients"},
             ],
             "default": "second_order",
@@ -116,6 +114,9 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         self._H: Optional[np.ndarray] = None
         self._magnitude_db: Optional[np.ndarray] = None
         self._phase_deg: Optional[np.ndarray] = None
+        self._nyq_clip_mask: Optional[np.ndarray] = None
+        self._nyq_real_clipped: Optional[np.ndarray] = None
+        self._nyq_imag_clipped: Optional[np.ndarray] = None
         self._num_coeffs: Optional[np.ndarray] = None
         self._den_coeffs: Optional[np.ndarray] = None
         self._poles: Optional[np.ndarray] = None
@@ -198,17 +199,22 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             return np.array([K]), np.array([1.0, a, 0.0])
 
         elif preset == "marginally_stable":
-            # K / (s(s+1)(s+2)) — marginally stable at K=6
-            a = float(self.parameters["pole_a"])
-            b = float(self.parameters["pole_b"])
-            den = np.convolve([1.0, 0.0], np.convolve([1.0, a], [1.0, b]))
+            # K / (s(s+1)(s+2)) — marginally stable at K=6, exactly as labeled.
+            # Fixed poles: the catalog shows no pole sliders here, but the code read
+            # the invisible pole_a/pole_b defaults (2, 5), silently building
+            # K/(s(s+2)(s+5)) — marginal at K=70, not the labeled K=6 (BUG-099).
+            den = np.convolve([1.0, 0.0], np.convolve([1.0, 1.0], [1.0, 2.0]))
             return np.array([K]), den
 
         elif preset == "high_gm_low_pm":
-            # K(s+0.5) / ((s+1)(s+5)(s+10)) — large gain margin, tight phase margin
-            zz = float(self.parameters["zero_z"])
-            num = np.array([K, K * zz])
-            den = np.convolve([1.0, 1.0], np.convolve([1.0, 5.0], [1.0, 10.0]))
+            # K / (s(5s+1)(0.05s+1)), Bode (time-constant) form, K = K_v.
+            # Phase crossover at 1/sqrt(T1*T2) = 2 rad/s, marginal at
+            # K = (T1+T2)/(T1*T2) = 20.2; at K = 1: GM 26.1 dB but PM 24 deg
+            # (50 % overshoot), so a large GM alone does not mean a good loop.
+            # Constants fixed, not read from hidden sliders (BUG-099). The old
+            # K(s+0.5)/((s+1)(s+5)(s+10)) never reached 0 dB (BUG-313).
+            num = np.array([K])
+            den = np.convolve([1.0, 0.0], np.convolve([5.0, 1.0], [0.05, 1.0]))
             return num, den
 
         elif preset == "custom":
@@ -222,6 +228,14 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
         # Fallback
         return np.array([K]), np.array([1.0, 1.0])
+
+    @staticmethod
+    def _cplx_to_xy(arr: np.ndarray) -> Tuple[List[float], List[float]]:
+        """Split a complex array into ([Re...], [Im...]) float lists."""
+        return (
+            [float(np.real(v)) for v in arr],
+            [float(np.imag(v)) for v in arr],
+        )
 
     @staticmethod
     def _parse_coefficients(s: str, fallback: List[float]) -> List[float]:
@@ -241,29 +255,26 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
         if preset == "first_order":
             a = float(self.parameters["pole_a"])
-            return f"H(s) = {K:.2g} / (s + {a:.2g})"
+            return f"H(s) = {K:.6g} / (s + {a:.6g})"
         elif preset == "second_order":
             w0 = float(self.parameters["omega_0"])
             z = float(self.parameters["zeta"])
-            return f"H(s) = {K * w0**2:.2g} / (s² + {2*z*w0:.2g}s + {w0**2:.2g})"
+            return f"H(s) = {K * w0**2:.6g} / (s² + {2*z*w0:.6g}s + {w0**2:.6g})"
         elif preset == "lead_lag":
             zz = float(self.parameters["zero_z"])
             p = float(self.parameters["pole_p"])
-            return f"H(s) = {K:.2g}(s + {zz:.2g}) / (s + {p:.2g})"
+            return f"H(s) = {K:.6g}(s + {zz:.6g}) / (s + {p:.6g})"
         elif preset == "two_real_poles":
             a = float(self.parameters["pole_a"])
             b = float(self.parameters["pole_b"])
-            return f"H(s) = {K:.2g} / ((s + {a:.2g})(s + {b:.2g}))"
+            return f"H(s) = {K:.6g} / ((s + {a:.6g})(s + {b:.6g}))"
         elif preset == "integrator_pole":
             a = float(self.parameters["pole_a"])
-            return f"H(s) = {K:.2g} / (s(s + {a:.2g}))"
+            return f"H(s) = {K:.6g} / (s(s + {a:.6g}))"
         elif preset == "marginally_stable":
-            a = float(self.parameters["pole_a"])
-            b = float(self.parameters["pole_b"])
-            return f"H(s) = {K:.2g} / (s(s + {a:.2g})(s + {b:.2g}))"
+            return f"H(s) = {K:.6g} / (s(s + 1)(s + 2))"
         elif preset == "high_gm_low_pm":
-            zz = float(self.parameters["zero_z"])
-            return f"H(s) = {K:.2g}(s + {zz:.2g}) / ((s + 1)(s + 5)(s + 10))"
+            return f"H(s) = {K:.6g} / (s(5s + 1)(0.05s + 1))"
         elif preset == "custom":
             num_str = self._poly_to_str(self._num_coeffs)
             den_str = self._poly_to_str(self._den_coeffs)
@@ -272,20 +283,20 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
     @staticmethod
     def _poly_to_str(coeffs: np.ndarray) -> str:
-        """Convert polynomial coefficients [a_n, ..., a_1, a_0] to string."""
+        """[a_n, …, a_0] → "s³ + 0.2s² − 3" (signs folded into the joins,
+        unit coefficients implicit; was "s^2 + -s", BUG-276)."""
+        sup = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
         n = len(coeffs) - 1
-        terms = []
+        out = ""
         for i, c in enumerate(coeffs):
             power = n - i
             if abs(c) < 1e-12:
                 continue
-            coeff_str = f"{c:.3g}" if (abs(c) != 1.0 or power == 0) else ("" if c > 0 else "-")
-            if power == 0:
-                coeff_str = f"{c:.3g}"
-            var_str = f"s^{power}" if power > 1 else ("s" if power == 1 else "")
-            term = f"{coeff_str}{var_str}"
-            terms.append(term)
-        return " + ".join(terms) if terms else "0"
+            var = ("s" + str(power).translate(sup)) if power > 1 else ("s" if power == 1 else "")
+            mag = "" if (power > 0 and abs(abs(c) - 1.0) < 1e-12) else f"{abs(c):.6g}"
+            sign = ("−" if c < 0 else "") if not out else (" − " if c < 0 else " + ")
+            out += f"{sign}{mag}{var}"
+        return out or "0"
 
     # =========================================================================
     # Frequency response computation
@@ -297,90 +308,58 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         self._poles = np.roots(self._den_coeffs) if len(self._den_coeffs) > 1 else np.array([])
 
     def _compute_frequency_response(self) -> None:
-        """Evaluate H(jω) across the frequency range."""
+        """Evaluate H(jω) on the display window and on the analysis grid.
+
+        Margins and closed-loop metrics are read on an analysis grid spanning
+        every pole/zero by three decades (BUG-278), with the phase anchored to
+        its low-frequency asymptote (BUG-273) — core/freq_margins.py.
+        """
         freq_min = float(self.parameters["freq_min_exp"])
         freq_max = float(self.parameters["freq_max_exp"])
         self._omega = np.logspace(freq_min, freq_max, self.FREQ_POINTS)
+        (self._omega_an, self._H_an, self._mag_db_an, self._phase_an,
+         idx) = analysis_response(self._num_coeffs, self._den_coeffs, self._omega)
+        # Display window: the same samples, phase on the same branch.
+        self._H = self._H_an[idx]
+        self._magnitude_db = self._mag_db_an[idx]
+        self._phase_deg = self._phase_an[idx]
 
-        s = 1j * self._omega
-        num_val = np.polyval(self._num_coeffs, s)
-        den_val = np.polyval(self._den_coeffs, s)
-
-        # Avoid division by zero
-        den_val = np.where(np.abs(den_val) < 1e-30, 1e-30, den_val)
-        self._H = num_val / den_val
-
-        magnitude = np.abs(self._H)
-        magnitude = np.clip(magnitude, 1e-30, None)  # Avoid log(0)
-        self._magnitude_db = 20.0 * np.log10(magnitude)
-        self._phase_deg = np.unwrap(np.angle(self._H)) * 180.0 / np.pi
+        # Nyquist display clipping: mask extreme |H| once, reused by plot + state.
+        self._nyq_clip_mask = np.abs(self._H) < self.NYQUIST_MAG_CLIP
+        self._nyq_real_clipped = np.where(self._nyq_clip_mask, np.real(self._H), np.nan)
+        self._nyq_imag_clipped = np.where(self._nyq_clip_mask, np.imag(self._H), np.nan)
 
     def _compute_stability_margins(self) -> None:
         """Compute gain margin, phase margin, and stability status."""
-        mag_db = self._magnitude_db
-        phase = self._phase_deg
-        omega = self._omega
+        # All crossovers, nearest instability, on the analysis grid
+        # (BUG-274/278) — core/freq_margins.py.
+        m = margins(self._omega_an, self._mag_db_an, self._phase_an,
+                    dc_gain(self._num_coeffs, self._den_coeffs))
+        gain_margin_db = m["gain_margin_db"]
+        phase_margin_deg = m["phase_margin_deg"]
+        gain_crossover_freq = m["gain_crossover_freq"]
+        phase_crossover_freq = m["phase_crossover_freq"]
 
-        # Find gain crossover frequency (where |H| crosses 0 dB)
-        gain_crossover_freq = None
-        phase_at_gc = None
-        gc_indices = np.where(np.diff(np.sign(mag_db)))[0]
-        if len(gc_indices) > 0:
-            idx = gc_indices[0]
-            # Linear interpolation
-            frac = -mag_db[idx] / (mag_db[idx + 1] - mag_db[idx]) if mag_db[idx + 1] != mag_db[idx] else 0
-            gain_crossover_freq = omega[idx] * (omega[idx + 1] / omega[idx]) ** frac
-            phase_at_gc = phase[idx] + frac * (phase[idx + 1] - phase[idx])
-
-        # Find phase crossover frequency (where phase crosses -180°)
-        phase_crossover_freq = None
-        mag_at_pc = None
-        phase_shifted = phase + 180.0
-        pc_indices = np.where(np.diff(np.sign(phase_shifted)))[0]
-        if len(pc_indices) > 0:
-            idx = pc_indices[0]
-            frac = -phase_shifted[idx] / (phase_shifted[idx + 1] - phase_shifted[idx]) if phase_shifted[idx + 1] != phase_shifted[idx] else 0
-            phase_crossover_freq = omega[idx] * (omega[idx + 1] / omega[idx]) ** frac
-            mag_at_pc = mag_db[idx] + frac * (mag_db[idx + 1] - mag_db[idx])
-
-        # Compute margins
-        gain_margin_db = None
-        phase_margin_deg = None
-
-        if mag_at_pc is not None:
-            gain_margin_db = float(-mag_at_pc)
-
-        if phase_at_gc is not None:
-            phase_margin_deg = float(180.0 + phase_at_gc)
-
-        # Determine stability
-        if gain_margin_db is not None and phase_margin_deg is not None:
-            if gain_margin_db > 1.0 and phase_margin_deg > 1.0:
-                status = "Stable"
-                is_stable = True
-            elif abs(gain_margin_db) < 1.0 or abs(phase_margin_deg) < 1.0:
-                status = "Marginally Stable"
-                is_stable = False
-            else:
-                status = "Unstable"
-                is_stable = False
-        elif gain_margin_db is None and phase_margin_deg is None:
-            # No crossovers — check if all poles are in LHP
-            if len(self._poles) > 0 and np.all(np.real(self._poles) < 0):
-                status = "Stable"
-                is_stable = True
-            else:
-                status = "Unstable"
-                is_stable = False
+        # Closed-loop stability from the closed-loop poles (roots of D + N).
+        # Margins alone cannot decide it: they assume an open-loop-stable,
+        # once-crossing loop, so 2(s+1)/(s(s−1)) (GM −6 dB, CL poles −0.5±j1.3)
+        # read "Unstable" and K=6.5 on K/(s(s+1)(s+2)) read "Marginally
+        # Stable" while unstable (BUG-275). The margins stay as robustness
+        # measures; the verdict is the Nyquist criterion's answer, computed
+        # directly.
+        n = max(len(self._num_coeffs), len(self._den_coeffs))
+        char_poly = np.trim_zeros(
+            np.pad(self._den_coeffs, (n - len(self._den_coeffs), 0))
+            + np.pad(self._num_coeffs, (n - len(self._num_coeffs), 0)), "f")
+        cl_poles = np.roots(char_poly) if len(char_poly) > 1 else np.array([])
+        max_re = float(np.max(cl_poles.real)) if len(cl_poles) else -np.inf
+        tol = 1e-7 * max(1.0, float(np.max(np.abs(cl_poles)))) if len(cl_poles) else 0.0
+        if max_re < -tol:
+            status, is_stable = "Stable", True
+        elif max_re <= tol:
+            status, is_stable = "Marginally Stable", False
         else:
-            # One margin exists, one doesn't — partial info
-            if gain_margin_db is not None:
-                is_stable = gain_margin_db > 0
-            elif phase_margin_deg is not None:
-                is_stable = phase_margin_deg > 0
-            else:
-                is_stable = False
-            status = "Stable" if is_stable else "Unstable"
+            status, is_stable = "Unstable", False
 
         self._stability_info = {
             "gain_margin_db": round(gain_margin_db, 2) if gain_margin_db is not None else None,
@@ -419,7 +398,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         elif len(char_poly) == 0:
             return
 
-        T = self._H / (1.0 + self._H)
+        T = self._H_an / (1.0 + self._H_an)
         T_mag = np.abs(T)
 
         # |T(0)| from the polynomials directly (robust for Type ≥ 1 plants
@@ -435,8 +414,8 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         mr = float(T_mag[peak_idx])
         self._stability_info["cl_resonance_peak_db"] = round(float(20.0 * np.log10(max(mr, 1e-30))), 2)
         # ωr only exists when there is an actual interior peak above |T(0)|.
-        if mr > t0 * 1.001 and 0 < peak_idx < len(self._omega) - 1:
-            self._stability_info["cl_resonance_freq"] = round(float(self._omega[peak_idx]), 4)
+        if mr > t0 * 1.001 and 0 < peak_idx < len(self._omega_an) - 1:
+            self._stability_info["cl_resonance_freq"] = round(float(self._omega_an[peak_idx]), 4)
 
         # Bandwidth: first crossing of |T| below |T(0)|/√2 (log-interpolated).
         thresh = t0 / np.sqrt(2.0)
@@ -445,7 +424,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             i = below[0]
             m0, m1 = T_mag[i - 1], T_mag[i]
             frac = (m0 - thresh) / (m0 - m1) if m0 != m1 else 0.0
-            w_bw = self._omega[i - 1] * (self._omega[i] / self._omega[i - 1]) ** frac
+            w_bw = self._omega_an[i - 1] * (self._omega_an[i] / self._omega_an[i - 1]) ** frac
             self._stability_info["cl_bandwidth"] = round(float(w_bw), 4)
 
     # =========================================================================
@@ -475,22 +454,16 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         omega_sub = self._omega[::step]
         mag_sub = self._magnitude_db[::step]
         phase_sub = self._phase_deg[::step]
-        real_sub = np.real(self._H[::step])
-        imag_sub = np.imag(self._H[::step])
 
-        # Clip nyquist values for frontend display
-        nyq_mag = np.abs(self._H[::step])
-        clip_mask = nyq_mag < self.NYQUIST_MAG_CLIP
-        real_clipped = np.where(clip_mask, real_sub, np.nan)
-        imag_clipped = np.where(clip_mask, imag_sub, np.nan)
+        # Clipped Nyquist coords computed in _compute; subsample (where() commutes with slicing).
+        real_clipped = self._nyq_real_clipped[::step]
+        imag_clipped = self._nyq_imag_clipped[::step]
 
-        # Format poles/zeros for JSON
-        poles_list = []
-        for p in self._poles:
-            poles_list.append([float(np.real(p)), float(np.imag(p))])
-        zeros_list = []
-        for z in self._zeros:
-            zeros_list.append([float(np.real(z)), float(np.imag(z))])
+        # Format poles/zeros for JSON as [[re, im], ...] pairs
+        pole_re, pole_im = self._cplx_to_xy(self._poles)
+        zero_re, zero_im = self._cplx_to_xy(self._zeros)
+        poles_list = [[re, im] for re, im in zip(pole_re, pole_im)]
+        zeros_list = [[re, im] for re, im in zip(zero_re, zero_im)]
 
         base_state["metadata"] = {
             "simulation_type": "nyquist_bode_comparison",
@@ -562,7 +535,8 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             })
 
         # Phase crossover: show |H| at phase crossover freq
-        if si.get("phase_crossover_freq") is not None and si.get("gain_margin_db") is not None:
+        # (a crossover at ω = 0 — L(0) < 0 — has no place on a log axis)
+        if si.get("phase_crossover_freq") and si.get("gain_margin_db") is not None:
             pc_freq = si["phase_crossover_freq"]
             mag_at_pc = -si["gain_margin_db"]  # GM = -mag_at_pc in dB
             traces.append({
@@ -617,11 +591,14 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         ]
 
         # Phase crossover marker
-        if si.get("phase_crossover_freq") is not None:
+        if si.get("phase_crossover_freq"):
             pc_freq = si["phase_crossover_freq"]
+            # the crossing may be of −540° etc. (BUG-274): mark it where it is
+            ph = float(np.interp(np.log10(pc_freq), np.log10(self._omega_an), self._phase_an))
+            pc_level = 180.0 + 360.0 * round((ph - 180.0) / 360.0)
             traces.append({
                 "x": [pc_freq],
-                "y": [-180],
+                "y": [pc_level],
                 "type": "scatter",
                 "mode": "markers",
                 "name": f"Phase Crossover (ω={pc_freq:.2g})",
@@ -631,10 +608,13 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
         # Gain crossover: show phase margin
         if si.get("gain_crossover_freq") is not None and si.get("phase_margin_deg") is not None:
             gc_freq = si["gain_crossover_freq"]
-            phase_at_gc = -180 + si["phase_margin_deg"]
+            # PM is wrapped into (−180°, 180°], so measure it from the odd
+            # multiple of 180° the curve actually sits near at ω_gc
+            phase_at_gc = float(np.interp(np.log10(gc_freq), np.log10(self._omega_an), self._phase_an))
+            pm_level = phase_at_gc - si["phase_margin_deg"]
             traces.append({
                 "x": [gc_freq, gc_freq],
-                "y": [-180, phase_at_gc],
+                "y": [pm_level, phase_at_gc],
                 "type": "scatter",
                 "mode": "lines+markers",
                 "name": f"PM = {si['phase_margin_deg']:.1f}°",
@@ -686,16 +666,14 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
     def _create_nyquist_plot(self) -> Dict[str, Any]:
         """Nyquist plot: Im(H(jω)) vs Re(H(jω)) with both freq branches."""
-        H = self._H
-        real_part = np.real(H)
-        imag_part = np.imag(H)
-        mag = np.abs(H)
+        real_part = np.real(self._H)
+        imag_part = np.imag(self._H)
 
-        # Clip extreme values for display
-        clip_mask = mag < self.NYQUIST_MAG_CLIP
-        real_clipped = np.where(clip_mask, real_part, np.nan).tolist()
-        imag_clipped = np.where(clip_mask, imag_part, np.nan).tolist()
-        imag_neg = np.where(clip_mask, -imag_part, np.nan).tolist()  # Negative freq branch
+        # Clipped display coords computed once in _compute.
+        clip_mask = self._nyq_clip_mask
+        real_clipped = self._nyq_real_clipped.tolist()
+        imag_clipped = self._nyq_imag_clipped.tolist()
+        imag_neg = (-self._nyq_imag_clipped).tolist()  # Negative freq branch
 
         traces = [
             # Positive frequency branch (solid)
@@ -715,7 +693,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
                 "type": "scatter",
                 "mode": "lines",
                 "name": "H(jω), ω < 0",
-                "line": {"color": self.RESPONSE_COLOR_DIM, "width": 2, "dash": "dash"},
+                "line": {"color": "rgba(34, 211, 238, 0.4)", "width": 2, "dash": "dash"},  # dimmed cyan
                 "hovertemplate": "Re = %{x:.3g}<br>Im = %{y:.3g}<extra>ω < 0</extra>",
             },
             # Critical point (-1, 0)
@@ -741,7 +719,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             "type": "scatter",
             "mode": "lines",
             "name": "Unit Circle",
-            "line": {"color": self.UNIT_CIRCLE_COLOR, "width": 1, "dash": "dot"},
+            "line": {"color": "#10b981", "width": 1, "dash": "dot"},  # green
             "opacity": 0.5,
             "hoverinfo": "skip",
         })
@@ -860,7 +838,7 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
             "y": [ylim[0], ylim[1]],
             "type": "scatter",
             "mode": "lines",
-            "line": {"color": self.IMAGINARY_AXIS_COLOR, "width": 2, "dash": "solid"},
+            "line": {"color": "#a855f7", "width": 2, "dash": "solid"},  # purple - jω axis
             "name": "jω axis",
             "showlegend": True,
             "hoverinfo": "name",
@@ -868,9 +846,10 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
         # Plot zeros
         if len(self._zeros) > 0:
+            zero_x, zero_y = self._cplx_to_xy(self._zeros)
             traces.append({
-                "x": [float(np.real(z)) for z in self._zeros],
-                "y": [float(np.imag(z)) for z in self._zeros],
+                "x": zero_x,
+                "y": zero_y,
                 "type": "scatter",
                 "mode": "markers",
                 "name": "Zeros",
@@ -885,9 +864,10 @@ class NyquistBodeComparisonSimulator(BaseSimulator):
 
         # Plot poles
         if len(self._poles) > 0:
+            pole_x, pole_y = self._cplx_to_xy(self._poles)
             traces.append({
-                "x": [float(np.real(p)) for p in self._poles],
-                "y": [float(np.imag(p)) for p in self._poles],
+                "x": pole_x,
+                "y": pole_y,
                 "type": "scatter",
                 "mode": "markers",
                 "name": "Poles",

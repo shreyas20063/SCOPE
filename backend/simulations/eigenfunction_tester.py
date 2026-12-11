@@ -186,7 +186,6 @@ class EigenfunctionTesterSimulator(BaseSimulator):
 
     def update_parameter(self, name: str, value: Any) -> Dict[str, Any]:
         if name in self.parameters:
-            old_val = self.parameters.get(name)
             self.parameters[name] = self._validate_param(name, value)
             new_val = self.parameters[name]
 
@@ -218,29 +217,24 @@ class EigenfunctionTesterSimulator(BaseSimulator):
             return self.reset()
         return self.get_state()
 
-    def get_plots(self) -> List[Dict[str, Any]]:
-        signal_data = self._compute_signal()
+    def _build_plots(self, signal_data: Dict[str, Any]) -> List[Dict[str, Any]]:
         plots = [self._create_time_domain_plot(signal_data)]
-
         if bool(self.parameters.get("show_ratio", True)):
             plots.append(self._create_ratio_plot(signal_data))
-
         if bool(self.parameters.get("show_splane", True)):
             plots.append(self._create_splane_plot(signal_data))
-
         return plots
+
+    def get_plots(self) -> List[Dict[str, Any]]:
+        return self._build_plots(self._compute_signal())
 
     def get_state(self) -> Dict[str, Any]:
         signal_data = self._compute_signal()
-
-        plots = [self._create_time_domain_plot(signal_data)]
-        if bool(self.parameters.get("show_ratio", True)):
-            plots.append(self._create_ratio_plot(signal_data))
-        if bool(self.parameters.get("show_splane", True)):
-            plots.append(self._create_splane_plot(signal_data))
+        plots = self._build_plots(signal_data)
 
         test_signal = str(self.parameters["test_signal"])
-        is_eigen = test_signal in self.EIGENFUNCTION_SIGNALS
+        is_eigen = bool(signal_data.get("is_eigenfunction", False))
+        outside_roc = bool(signal_data.get("outside_roc", False))
         s_val = signal_data.get("s_value")
         eigenvalue = signal_data.get("eigenvalue")
         at_pole = signal_data.get("at_pole", False)
@@ -269,6 +263,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                 "correct": self._quiz_correct,
                 "user_answer": self._quiz_user_answer,
                 "expected": "yes" if self._quiz_answer else "no",
+                "signal_is_exponential": self._quiz_signal in self.EIGENFUNCTION_SIGNALS,
+                "roc_sigma": self._roc_sigma() if len(self._poles) else None,
                 "quiz_system_label": quiz_system_label,
                 "quiz_signal_label": quiz_signal_info.get("label", ""),
                 "quiz_signal_latex": quiz_signal_info.get("latex", ""),
@@ -298,6 +294,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                 "test_signal_latex": self._get_signal_info(test_signal).get("latex", ""),
                 "is_eigenfunction": is_eigen and not at_pole,
                 "at_pole": at_pole,
+                "outside_roc": outside_roc,
+                "roc_sigma": self._roc_sigma() if len(self._poles) else None,
                 "s_value": s_meta,
                 "eigenvalue": ev_meta,
                 "signal_palette": self.SIGNAL_PALETTE,
@@ -341,6 +339,24 @@ class EigenfunctionTesterSimulator(BaseSimulator):
             return complex(float("inf"), 0), True
         return num_val / den_val, False
 
+    # ── Eigenfunction condition ──────────────────────────────────────
+    #
+    # e^{st} (for all t) is an eigenfunction of the causal system h(t) only
+    # when ∫h(τ)e^{−sτ}dτ converges, i.e. s lies in the ROC Re(s) > max Re(p).
+    # The sim used to declare every exponential an eigenfunction with
+    # λ = H(s) — e.g. e^{−t} through 1/(s − 1), whose output diverges
+    # (BUG-253).
+
+    def _roc_sigma(self) -> float:
+        return float(np.max(np.real(self._poles))) if len(self._poles) else float("-inf")
+
+    def _is_eigenfunction(self, signal_key: str) -> bool:
+        s = self._get_s_for_signal(signal_key)
+        if s is None:
+            return False
+        _, at_pole = self._evaluate_H(s)
+        return (not at_pole) and s.real > self._roc_sigma() + 1e-9
+
     # ── Signal computation ────────────────────────────────────────────
 
     def _get_s_for_signal(self, signal_key: str) -> Optional[complex]:
@@ -373,6 +389,19 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         else:
             return self._compute_non_eigenfunction_signal(test_signal, t)
 
+    def _clip_and_ratio(
+        self, x: np.ndarray, y: np.ndarray
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Clip x/y to the display range and return (x, y, ratio=y/x) with the
+        ratio masked to NaN where |x| is too small and clipped for display."""
+        x = np.clip(x, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
+        y = np.clip(y, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
+        ratio = np.full_like(x, np.nan)
+        safe = np.abs(x) > self.RATIO_THRESHOLD
+        ratio[safe] = y[safe] / x[safe]
+        ratio = np.clip(ratio, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
+        return x, y, ratio
+
     def _compute_eigenfunction_signal(self, signal_key: str, t: np.ndarray) -> Dict[str, Any]:
         s = self._get_s_for_signal(signal_key)
         H_s, at_pole = self._evaluate_H(s)
@@ -392,19 +421,23 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                 "signal_key": signal_key, "is_complex_signal": abs(s.imag) > 1e-10,
             }
 
+        if s.real <= self._roc_sigma() + 1e-9:
+            # Outside (or on the edge of) the ROC: y(t) diverges; H(s) is only
+            # the analytic continuation of the transfer function here.
+            return {
+                "t": t, "x_real": np.clip(x_real, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE),
+                "y_real": np.full_like(t, np.nan), "ratio": np.full_like(t, np.nan),
+                "eigenvalue": None, "at_pole": False, "outside_roc": True,
+                "is_eigenfunction": False, "s_value": s,
+                "signal_key": signal_key, "is_complex_signal": abs(s.imag) > 1e-10,
+            }
+
         # y(t) = H(s) * e^{st}
         y_complex = H_s * x_complex
         y_real = np.real(y_complex)
 
-        # Clip for display
-        x_real = np.clip(x_real, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
-        y_real = np.clip(y_real, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
-
-        # Ratio of real parts (for display)
-        ratio = np.full_like(t, np.nan)
-        safe = np.abs(x_real) > self.RATIO_THRESHOLD
-        ratio[safe] = y_real[safe] / x_real[safe]
-        ratio = np.clip(ratio, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
+        # Clip x/y for display and take the display ratio y/x
+        x_real, y_real, ratio = self._clip_and_ratio(x_real, y_real)
 
         return {
             "t": t, "x_real": x_real, "y_real": y_real,
@@ -433,15 +466,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         except Exception:
             y_t = np.zeros_like(t)
 
-        # Clip for display
-        x_t = np.clip(x_t, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
-        y_t = np.clip(y_t, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
-
-        # Ratio y(t)/x(t) where |x(t)| is safe
-        ratio = np.full_like(t, np.nan)
-        safe = np.abs(x_t) > self.RATIO_THRESHOLD
-        ratio[safe] = y_t[safe] / x_t[safe]
-        ratio = np.clip(ratio, -self.MAX_DISPLAY_VALUE, self.MAX_DISPLAY_VALUE)
+        # Clip x/y for display and take the display ratio y/x
+        x_t, y_t, ratio = self._clip_and_ratio(x_t, y_t)
 
         return {
             "t": t, "x_real": x_t, "y_real": y_t,
@@ -539,10 +565,8 @@ class EigenfunctionTesterSimulator(BaseSimulator):
         layout = self._get_base_layout("t (seconds)", "Amplitude", "time_domain")
 
         title = "Input x(t) vs Output y(t)"
-        if data["is_eigenfunction"]:
-            ev = data["eigenvalue"]
-            if ev is not None:
-                title += f"  \u2014  y(t) = H(s)\u00b7x(t)"
+        if data["is_eigenfunction"] and data["eigenvalue"] is not None:
+            title += "  \u2014  y(t) = H(s)\u00b7x(t)"
 
         return {"id": "time_domain", "title": title, "data": traces, "layout": layout}
 
@@ -695,43 +719,17 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                     "hoverinfo": "name",
                 })
 
-        preset = str(self.parameters.get("system_preset", ""))
-        signal = str(self.parameters.get("test_signal", ""))
-        sr_param = self.parameters.get("custom_s_real", 0)
-        si_param = self.parameters.get("custom_s_imag", 0)
-
-        layout = {
-            "xaxis": {
-                "title": {"text": "\u03c3 (Real)", "font": {"color": "#f1f5f9", "size": 13}},
-                "gridcolor": "rgba(148,163,184,0.1)",
-                "zerolinecolor": "rgba(148,163,184,0.3)",
-                "color": "#94a3b8",
-                "range": [-axis_range, axis_range],
-                "constrain": "domain",
-            },
-            "yaxis": {
-                "title": {"text": "j\u03c9 (Imaginary)", "font": {"color": "#f1f5f9", "size": 13}},
-                "gridcolor": "rgba(148,163,184,0.1)",
-                "zerolinecolor": "rgba(148,163,184,0.3)",
-                "color": "#94a3b8",
-                "scaleanchor": "x",
-                "scaleratio": 1,
-                "constrain": "domain",
-            },
-            "paper_bgcolor": "rgba(0,0,0,0)",
-            "plot_bgcolor": "rgba(0,0,0,0)",
-            "font": {"family": "Inter, sans-serif", "size": 12, "color": "#f1f5f9"},
-            "margin": {"t": 45, "r": 25, "b": 55, "l": 60},
-            "showlegend": True,
-            "legend": {
-                "font": {"color": "#94a3b8", "size": 10},
-                "bgcolor": "rgba(0,0,0,0)",
-                "x": 0.02, "y": 0.98,
-                "xanchor": "left", "yanchor": "top",
-            },
-            "datarevision": f"s_plane-{signal}-{sr_param}-{si_param}-{time.time()}",
-            "uirevision": f"s_plane-{preset}-{self._revision}",
-        }
+        # Reuse the shared styling, then override for the equal-scaled s-plane
+        layout = self._get_base_layout("\u03c3 (Real)", "j\u03c9 (Imaginary)", "s_plane")
+        layout["xaxis"]["range"] = [-axis_range, axis_range]
+        layout["xaxis"]["constrain"] = "domain"
+        layout["yaxis"].pop("autorange", None)
+        layout["yaxis"]["scaleanchor"] = "x"
+        layout["yaxis"]["scaleratio"] = 1
+        layout["yaxis"]["constrain"] = "domain"
+        layout["legend"]["font"]["size"] = 10
+        layout["legend"]["x"] = 0.02
+        layout["legend"]["xanchor"] = "left"
 
         title = "S-Plane: Poles, Zeros"
         if s_val is not None:
@@ -752,22 +750,17 @@ class EigenfunctionTesterSimulator(BaseSimulator):
                         "sin_t", "unit_step", "t_squared"]
         self._quiz_signal = random.choice(quiz_signals)
 
-        self._quiz_answer = self._quiz_signal in self.EIGENFUNCTION_SIGNALS
         self._quiz_generated = True
         self._quiz_answered = False
         self._quiz_correct = None
         self._quiz_user_answer = None
 
-        # Load the quiz system so plots reflect it
-        p = self.PRESETS[self._quiz_system]
-        self._num = np.array(p["num"], dtype=float)
-        self._den = np.array(p["den"], dtype=float)
-        self._poles = np.roots(self._den) if len(self._den) > 1 else np.array([], dtype=complex)
-        self._zeros = np.roots(self._num) if len(self._num) > 1 else np.array([], dtype=complex)
-
-        # Update params to show the quiz signal
+        # Update params to show the quiz signal, then load the quiz system so plots reflect it
         self.parameters["test_signal"] = self._quiz_signal
         self.parameters["system_preset"] = self._quiz_system
+        self._load_system()
+        # same condition as the explore verdict (s in the ROC, not a pole)
+        self._quiz_answer = self._is_eigenfunction(self._quiz_signal)
 
     def _reset_quiz(self) -> None:
         self._quiz_system = None

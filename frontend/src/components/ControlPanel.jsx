@@ -32,6 +32,20 @@ const displayTransforms = {
 const TOUCH_SLOP_PX = 6;
 
 /**
+ * Decimals needed to show a slider's value at its own step size, never fewer
+ * than two. A fixed toFixed(2) showed β = 0.0041 (step 1e-4) as "0.00" and
+ * LQG noise 0.005 (step 1e-3) as "0.01" (BUG-177).
+ */
+function valueDecimals(step) {
+  if (typeof step !== 'number' || !Number.isFinite(step) || step <= 0) return 2;
+  const text = String(step);
+  const decimals = text.includes('e-')
+    ? Number(text.split('e-')[1]) + ((text.split('e-')[0].split('.')[1] || '').length)
+    : (text.split('.')[1] || '').length;
+  return Math.min(6, Math.max(2, decimals));
+}
+
+/**
  * Slider Control - Simple controlled slider with local state
  */
 function SliderControl({ param, value, onChange, disabled }) {
@@ -135,7 +149,8 @@ function SliderControl({ param, value, onChange, disabled }) {
     return localValue;
   }, [localValue, param.display_transform]);
 
-  const sliderTitle = `${param.label || param.name}: ${param.min} – ${param.max}${param.unit ? ` ${param.unit}` : ''}`;
+  const sliderTitle = `${param.label || param.name}: ${param.min} – ${param.max}${param.unit ? ` ${param.unit}` : ''}`
+    + (param.description ? `\n${param.description}` : '');
 
   return (
     <div className="control-group" title={sliderTitle}>
@@ -144,7 +159,9 @@ function SliderControl({ param, value, onChange, disabled }) {
           {param.label || param.name}
         </label>
         <span className="control-value">
-          {typeof displayValue === 'number' ? displayValue.toFixed(2) : displayValue}
+          {typeof displayValue === 'number'
+            ? displayValue.toFixed(param.display_transform ? 2 : valueDecimals(param.step))
+            : displayValue}
           {param.unit && <span className="control-unit"> {param.unit}</span>}
         </span>
       </div>
@@ -361,13 +378,18 @@ function ExpressionControl({ param, value, onChange, disabled, mode }) {
     }
   };
 
-  // Get hints based on mode
+  // Signal-function hints only for signal expressions (x(t), h[n], ...). They
+  // were shown under every expression field: coefficient lists, the R-operator
+  // polynomial and N(s)/D(s) all listed u(t), rect(t), ... (BUG-209).
   const hints = useMemo(() => {
+    if (param.hint) return param.hint;
+    const isSignal = /\(t\)|\[n\]/.test(param.label || '');
+    if (!isSignal) return null;
     if (mode === 'discrete') {
       return 'Format: [1, 2, 1] or 0.5**n * u(n)';
     }
     return 'Functions: u(t), rect(t), tri(t), exp(t), sin(t)';
-  }, [mode]);
+  }, [mode, param.hint, param.label]);
 
   return (
     <div className={`control-group ${error ? 'has-error' : ''}`}>
@@ -388,7 +410,7 @@ function ExpressionControl({ param, value, onChange, disabled, mode }) {
         autoComplete="off"
       />
       {error && <div className="expression-error">{error}</div>}
-      <div className="expression-hints">{hints}</div>
+      {hints && <div className="expression-hints">{hints}</div>}
     </div>
   );
 }

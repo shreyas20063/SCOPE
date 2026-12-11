@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useMemo, useCallback, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/SignalOperationsViewer.css';
 
 function useTheme() {
@@ -94,12 +94,12 @@ const MetricsPanel = memo(function MetricsPanel({ metrics }) {
     <div className="sig-ops-metrics">
       <div className="sig-ops-metrics-title">Signal Properties</div>
       <div className="sig-ops-metrics-grid">
-        <MetricCard label="Original Energy" value={metrics.original?.energy} color="#3b82f6" />
-        <MetricCard label="Transformed Energy" value={metrics.transformed?.energy} color="#ef4444" />
-        <MetricCard label="Energy Ratio" value={metrics.energy_ratio} unit="x" color="#10b981" />
-        <MetricCard label="Original Peak" value={metrics.original?.peak_amplitude} color="#3b82f6" />
-        <MetricCard label="Transformed Peak" value={metrics.transformed?.peak_amplitude} color="#ef4444" />
-        <MetricCard label="Transformed DC" value={metrics.transformed?.dc_component} color="#f59e0b" />
+        <MetricCard label="Original Energy" value={metrics.original?.energy} color="#1d3f6e" />
+        <MetricCard label="Transformed Energy" value={metrics.transformed?.energy} color="#b8372f" />
+        <MetricCard label="Energy Ratio" value={metrics.energy_ratio} unit="x" color="#2f7a4b" />
+        <MetricCard label="Original Peak" value={metrics.original?.peak_amplitude} color="#1d3f6e" />
+        <MetricCard label="Transformed Peak" value={metrics.transformed?.peak_amplitude} color="#b8372f" />
+        <MetricCard label="Transformed DC" value={metrics.transformed?.dc_component} color="#a06f0c" />
       </div>
     </div>
   );
@@ -148,26 +148,26 @@ const plotConfig = {
 function themedAxis(backendAxis, isDark) {
   return {
     ...backendAxis,
-    gridcolor: isDark ? 'rgba(71,85,105,0.4)' : 'rgba(100,116,139,0.2)',
+    gridcolor: isDark ? 'rgba(58, 66, 82,0.4)' : 'rgba(106, 112, 128,0.2)',
     gridwidth: 1,
-    zerolinecolor: isDark ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.5)',
+    zerolinecolor: isDark ? 'rgba(106, 112, 128,0.5)' : 'rgba(106, 112, 128,0.5)',
     zerolinewidth: 1.5,
-    tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
+    tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
     showline: true,
-    linecolor: isDark ? '#475569' : '#cbd5e1',
+    linecolor: isDark ? '#3a4252' : '#c8ccd6',
     linewidth: 1,
     title: {
       text: backendAxis.title?.text || backendAxis.title || '',
-      font: { color: isDark ? '#94a3b8' : '#334155', size: 12 },
+      font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
     },
   };
 }
 
 function themedLegend(isDark) {
   return {
-    font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 11 },
-    bgcolor: isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.85)',
-    bordercolor: isDark ? '#334155' : '#e2e8f0',
+    font: { color: isDark ? '#dde0e7' : '#0e1626', size: 11 },
+    bgcolor: isDark ? 'rgba(14, 22, 38,0.85)' : 'rgba(244, 240, 227,0.85)',
+    bordercolor: isDark ? '#3a4252' : '#dde0e7',
     borderwidth: 1,
     orientation: 'h',
     yanchor: 'bottom',
@@ -210,11 +210,11 @@ function DualSignalPlot({ topPlot, bottomPlot, theme }) {
     const botY = botLayout.yaxis || {};
 
     const mergedLayout = {
-      paper_bgcolor: isDark ? '#0f172a' : 'rgba(255,255,255,0.98)',
-      plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+      paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+      plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
       font: {
-        color: isDark ? '#e2e8f0' : '#1e293b',
-        family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        color: isDark ? '#dde0e7' : '#0e1626',
+        family: '"EB Garamond", Georgia, serif',
         size: 12,
       },
       // Row 1: top half
@@ -250,9 +250,9 @@ function DualSignalPlot({ topPlot, bottomPlot, theme }) {
       autosize: true,
       showlegend: false,
       hoverlabel: {
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
-        bordercolor: isDark ? '#475569' : '#e2e8f0',
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 12 },
+        bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        bordercolor: isDark ? '#3a4252' : '#dde0e7',
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 12 },
       },
       // Subplot title annotations — inside each subplot using paper coords
       annotations: [
@@ -262,7 +262,7 @@ function DualSignalPlot({ topPlot, bottomPlot, theme }) {
           x: 0.01, y: 0.98,
           xanchor: 'left', yanchor: 'top',
           showarrow: false,
-          font: { color: isDark ? '#94a3b8' : '#475569', size: 12 },
+          font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
         },
         {
           text: `<b>${bottomPlot?.title || 'Transformed'}</b>`,
@@ -270,7 +270,7 @@ function DualSignalPlot({ topPlot, bottomPlot, theme }) {
           x: 0.01, y: 0.43,
           xanchor: 'left', yanchor: 'top',
           showarrow: false,
-          font: { color: isDark ? '#94a3b8' : '#475569', size: 12 },
+          font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
         },
       ],
       datarevision: `dual-${topPlot?.title}-${bottomPlot?.title}-${JSON.stringify(
@@ -306,11 +306,11 @@ function SingleSignalPlot({ plot, theme, height = 380 }) {
     const backendY = plot?.layout?.yaxis || {};
 
     return {
-      paper_bgcolor: isDark ? '#0f172a' : 'rgba(255,255,255,0.98)',
-      plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+      paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+      plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
       font: {
-        color: isDark ? '#e2e8f0' : '#1e293b',
-        family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        color: isDark ? '#dde0e7' : '#0e1626',
+        family: '"EB Garamond", Georgia, serif',
         size: 12,
       },
       xaxis: themedAxis(backendX, isDark),
@@ -324,9 +324,9 @@ function SingleSignalPlot({ plot, theme, height = 380 }) {
       showlegend: true,
       legend: themedLegend(isDark),
       hoverlabel: {
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
-        bordercolor: isDark ? '#475569' : '#e2e8f0',
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 12 },
+        bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        bordercolor: isDark ? '#3a4252' : '#dde0e7',
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 12 },
       },
       datarevision: `${plot.id}-${plot.title}-${JSON.stringify(plot.data?.map(t => t.y?.slice(0, 3)))}`,
       uirevision: plot.id,
@@ -376,7 +376,7 @@ function SignalOperationsViewer({ metadata, plots, currentParams, onParamChange,
     const originalTraces = (originalPlot.data || []).map(trace => ({
       ...trace,
       name: trace.name || 'f(t)',
-      line: { ...trace.line, color: '#3b82f6', width: 2.5 },
+      line: { ...trace.line, color: '#1d3f6e', width: 2.5 },
       opacity: 1,
     }));
     const transformedTraces = (transformedPlot.data || []).filter(

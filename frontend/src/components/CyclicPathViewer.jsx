@@ -39,7 +39,7 @@ function ArrowDefs() {
         <polygon points="0 0, 10 3.5, 0 7" fill="var(--text-secondary)" />
       </marker>
       {/* Colored arrow markers for cycle highlighting */}
-      {['#ef4444', '#10b981', '#8b5cf6', '#f59e0b'].map((color, i) => (
+      {['#b8372f', '#2f7a4b', '#6d4a9c', '#b5810f'].map((color, i) => (
         <marker
           key={`arrow-cycle-${i}`}
           id={`arrow-cycle-${i}`}
@@ -132,7 +132,7 @@ function BlockEdge({ edge, cycleColorIndex }) {
       points={points}
       className={`cpv-edge ${isCycle ? 'cpv-edge-cycle' : ''}`}
       style={isCycle ? {
-        stroke: ['#ef4444', '#10b981', '#8b5cf6', '#f59e0b'][cycleColorIndex] || '#ef4444',
+        stroke: ['#b8372f', '#2f7a4b', '#6d4a9c', '#b5810f'][cycleColorIndex] || '#b8372f',
       } : undefined}
       markerEnd={`url(#${markerId})`}
     />

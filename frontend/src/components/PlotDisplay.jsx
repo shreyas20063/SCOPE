@@ -3,11 +3,14 @@
  *
  * Renders Plotly charts from plot data provided by the backend.
  * Supports multiple plots, responsive sizing, and interactivity.
- * Includes theme-aware styling for dark/light modes.
+ * Styled by the textbook theme (src/theme/plotTheme.js via ThemedPlot).
  */
 
 import React, { useMemo, memo, useEffect, useState, useRef, useCallback } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
+import {
+  PAPER, INK, INK_2, INK_3, RULE, OCHRE, FOREST, BRICK, COLORWAY, FONT_DISPLAY, FONT_MONO,
+} from '../theme/palette';
 import '../styles/PlotDisplay.css';
 
 /* Title fitting: the modebar is always visible in the card's top-right corner,
@@ -17,10 +20,11 @@ const TITLE_GAP = 12;               // px kept clear of the card edge and the mo
 const TITLE_LINE_SPACING = 1.3;     // Plotly's line height for multi-line text
 const MODEBAR_ROW_HEIGHT = 30;      // the modebar occupies the top ~30px
 const MODEBAR_WIDTH_ESTIMATE = 190; // 2D cartesian modebar; replaced by the measured width
-const TITLE_FONT_FAMILY = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+// Titles render in the display face, italic 600 (src/theme/plotTheme.js)
+const TITLE_FONT = `italic 600 {size}px ${FONT_DISPLAY}`;
 const TITLE_SEPARATOR = /(\s+[|—–·]\s+)/;
-// Canvas measurement may run before the Inter web font has loaded (fallback
-// fonts are a little narrower), so leave some slack
+// Canvas measurement may run before the web font has loaded (fallback
+// fonts differ in width), so leave some slack
 const TITLE_MEASURE_SLACK = 1.05;
 
 let measureContext = null;
@@ -39,7 +43,7 @@ function measureTitleLine(line, size) {
     measureContext = document.createElement('canvas').getContext('2d');
   }
   if (!measureContext) return text.length * size * 0.6;
-  measureContext.font = `${size}px ${TITLE_FONT_FAMILY}`;
+  measureContext.font = TITLE_FONT.replace('{size}', size);
   return measureContext.measureText(text).width * TITLE_MEASURE_SLACK;
 }
 
@@ -204,6 +208,19 @@ function clonePlain(value) {
 /**
  * Backend axis has an explicit [min, max] range
  */
+/**
+ * Axis title from a backend layout, which may give a string or a Plotly
+ * {text, font} object (an object used to be wrapped again and rendered as
+ * nothing). A colour the backend chose (e.g. a dual-axis plot matching an
+ * axis to its trace) is kept.
+ */
+function axisTitle(title) {
+  if (title && typeof title === 'object') {
+    return { ...title, text: title.text || '', font: { color: INK_2, ...title.font } };
+  }
+  return { text: title || '', font: { color: INK_2 } };
+}
+
 function hasExplicitRange(axis) {
   return Array.isArray(axis?.range) && axis.range.length === 2;
 }
@@ -245,90 +262,41 @@ function syncResetRanges(gd, targets) {
 }
 
 /**
- * Get current theme
+ * Default layout for backend figures. Colours and fonts are finalised by
+ * ThemedPlot (src/theme/plotTheme.js); this sets geometry and the axis frame.
  */
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    return document.documentElement.getAttribute('data-theme') || 'dark';
-  });
+const DEFAULT_AXIS = {
+  gridwidth: 1,
+  zerolinewidth: 1.5,
+  tickfont: { color: INK_3, size: 11 },
+  titlefont: { color: INK_2, size: 12 },
+  autorange: false,
+  showline: true,
+  linecolor: INK_3,
+  linewidth: 1,
+};
 
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      const newTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      setTheme(newTheme);
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
-}
-
-/**
- * Theme-aware Plotly layout
- */
-function getDefaultLayout(theme) {
-  const isDark = theme === 'dark';
-
-  return {
-    paper_bgcolor: isDark ? '#0f172a' : '#f3f6fb',
-    plot_bgcolor: isDark ? '#1e293b' : '#eaf0f8',
-    font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      size: 12,
-    },
-    xaxis: {
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
-      titlefont: { color: isDark ? '#cbd5e1' : '#334155', size: 12 },
-      autorange: false,
-      showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
-      linewidth: 1,
-    },
-    yaxis: {
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
-      gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
-      zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
-      titlefont: { color: isDark ? '#cbd5e1' : '#334155', size: 12 },
-      autorange: false,
-      showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
-      linewidth: 1,
-    },
-    margin: { t: 40, r: 25, b: 50, l: 55 },
-    height: 300,  /* Explicit height to constrain Plotly chart */
-    autosize: true,
-    showlegend: true,
-    legend: {
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 11 },
-      bgcolor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
-      borderwidth: 1,
-      orientation: 'h',
-      yanchor: 'top',
-      y: -0.12,
-      xanchor: 'center',
-      x: 0.5,
-    },
-    hoverlabel: {
-      bgcolor: isDark ? '#1e293b' : '#ffffff',
-      bordercolor: isDark ? '#475569' : '#e2e8f0',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 12 },
-    },
-  };
-}
+const DEFAULT_LAYOUT = {
+  paper_bgcolor: PAPER,
+  plot_bgcolor: PAPER,
+  font: { color: INK_2, family: FONT_MONO, size: 11 },
+  xaxis: DEFAULT_AXIS,
+  yaxis: DEFAULT_AXIS,
+  margin: { t: 40, r: 25, b: 50, l: 55 },
+  height: 300,  /* Explicit height to constrain Plotly chart */
+  autosize: true,
+  showlegend: true,
+  legend: {
+    font: { color: INK_2, size: 10.5 },
+    bordercolor: RULE,
+    borderwidth: 0,
+    orientation: 'h',
+    yanchor: 'top',
+    y: -0.12,
+    xanchor: 'center',
+    x: 0.5,
+  },
+};
 
 /**
  * Plotly config options
@@ -355,8 +323,6 @@ const plotConfig = {
  * Text Panel component for displaying theory/learning content
  */
 const TextPanel = memo(function TextPanel({ plot }) {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
   const content = plot.content || {};
 
   return (
@@ -366,21 +332,15 @@ const TextPanel = memo(function TextPanel({ plot }) {
       </div>
       <div
         className="text-panel-content"
-        style={{
-          backgroundColor: isDark
-            ? 'rgba(30, 41, 59, 0.8)'
-            : (content.backgroundColor || 'rgba(255, 255, 255, 0.95)'),
-          borderColor: content.borderColor || (isDark ? '#475569' : '#e2e8f0'),
-        }}
+        style={{ backgroundColor: PAPER, borderColor: RULE }}
       >
         {/* Guided scenario message if present */}
         {content.guidedMessage && (
           <div className="guided-message" style={{
-            backgroundColor: isDark ? 'rgba(251, 191, 36, 0.2)' : 'rgba(251, 191, 36, 0.3)',
-            borderLeft: '4px solid #f59e0b',
+            backgroundColor: 'rgba(207, 158, 58, 0.14)',
+            borderLeft: `3px solid ${OCHRE}`,
             padding: '12px',
             marginBottom: '16px',
-            borderRadius: '4px',
           }}>
             <strong>Guided Mode:</strong> {content.guidedMessage}
           </div>
@@ -392,10 +352,10 @@ const TextPanel = memo(function TextPanel({ plot }) {
             className="explanation-text"
             dangerouslySetInnerHTML={{ __html: content.explanation }}
             style={{
-              fontFamily: 'monospace',
+              fontFamily: FONT_MONO,
               fontSize: '13px',
               lineHeight: '1.6',
-              color: isDark ? '#e2e8f0' : '#1e293b',
+              color: INK,
             }}
           />
         )}
@@ -406,20 +366,21 @@ const TextPanel = memo(function TextPanel({ plot }) {
             marginTop: '16px',
             padding: '12px',
             backgroundColor: content.currentStatus.is_stable
-              ? (isDark ? 'rgba(39, 174, 96, 0.2)' : 'rgba(39, 174, 96, 0.1)')
-              : (isDark ? 'rgba(231, 76, 60, 0.2)' : 'rgba(231, 76, 60, 0.1)'),
-            borderRadius: '6px',
-            border: `1px solid ${content.currentStatus.is_stable ? '#27ae60' : '#e74c3c'}`,
+              ? 'rgba(47, 122, 75, 0.08)'
+              : 'rgba(184, 55, 47, 0.08)',
+            border: `1px solid ${content.currentStatus.is_stable ? FOREST : BRICK}`,
           }}>
             <div style={{
-              fontSize: '14px',
-              fontWeight: 'bold',
-              color: content.currentStatus.is_stable ? '#27ae60' : '#e74c3c',
+              fontFamily: FONT_MONO,
+              fontSize: '12px',
+              letterSpacing: '0.12em',
+              fontWeight: 700,
+              color: content.currentStatus.is_stable ? FOREST : BRICK,
               marginBottom: '8px',
             }}>
-              {content.currentStatus.is_stable ? '✓ STABLE' : '✗ UNSTABLE'}
+              {content.currentStatus.is_stable ? '✓ Stable' : '✗ Unstable'}
             </div>
-            <div style={{ fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' }}>
+            <div style={{ fontFamily: FONT_MONO, fontSize: '12px', color: INK_3 }}>
               <div>T/τ: {content.currentStatus.t_tau_ratio?.toFixed(3)}</div>
               <div>|z|: {content.currentStatus.z_magnitude?.toFixed(3)}</div>
               <div>RMS Error: {content.currentStatus.rms_error?.toFixed(4)}</div>
@@ -437,8 +398,7 @@ const TextPanel = memo(function TextPanel({ plot }) {
  * Note: Not using React.memo to ensure dynamic title/label updates work correctly
  */
 function PlotCard({ plot, index }) {
-  const theme = useTheme();
-  const defaultLayout = useMemo(() => getDefaultLayout(theme), [theme]);
+  const defaultLayout = DEFAULT_LAYOUT;
   const wrapperRef = useRef(null);
   const resetTargetsRef = useRef({});
   const revisionRef = useRef({ data: undefined, signature: undefined, count: 0 });
@@ -575,7 +535,6 @@ function PlotCard({ plot, index }) {
   // (zoom ranges, legend-hidden traces) into the layout/traces it is given,
   // and a repeat call with those same objects reads them back as new input,
   // dropping the user's zoom / hidden traces on the next update.
-  const isDark = theme === 'dark';
   const { layout, data, resetTargets } = useMemo(() => {
     // Own copy of the backend layout so those GUI writes never reach plot state
     const plotLayout = clonePlain(plot.layout || {});
@@ -589,7 +548,7 @@ function PlotCard({ plot, index }) {
       // card width so it is never clipped or hidden under the modebar
       title: {
         text: titleFit.text,
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: titleFit.size },
+        font: { color: INK, size: titleFit.size },
         x: titleFit.x,
         xanchor: 'center',
         // Plotly centers multi-line titles on their anchor whatever the
@@ -615,10 +574,7 @@ function PlotCard({ plot, index }) {
           ? plotLayout.xaxis.autorange
           : !hasExplicitRange(plotLayout.xaxis),
         fixedrange: false,
-        title: {
-          text: plotLayout.xaxis?.title || '',
-          font: { color: isDark ? '#94a3b8' : '#334155' },
-        },
+        title: axisTitle(plotLayout.xaxis?.title),
       },
       yaxis: {
         ...defaultLayout.yaxis,
@@ -627,21 +583,15 @@ function PlotCard({ plot, index }) {
           ? plotLayout.yaxis.autorange
           : !hasExplicitRange(plotLayout.yaxis),
         fixedrange: false,
-        title: {
-          text: plotLayout.yaxis?.title || '',
-          font: { color: isDark ? '#94a3b8' : '#334155' },
-        },
+        title: axisTitle(plotLayout.yaxis?.title),
       },
-      // Merge legend with theme-aware defaults
       legend: {
         ...defaultLayout.legend,
         ...plotLayout.legend,
         font: {
           ...defaultLayout.legend?.font,
           ...plotLayout.legend?.font,
-          color: isDark ? '#e2e8f0' : '#1e293b',
         },
-        bgcolor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
       },
       // Explicitly pass shapes and annotations from backend
       shapes: plotLayout.shapes || [],
@@ -662,7 +612,7 @@ function PlotCard({ plot, index }) {
     };
     // cardWidth: re-run Plotly.react (which re-measures its container) when
     // the card is resized or shown again after being display:none
-  }, [plot, styledData, defaultLayout, isDark, titleFit, revision, plotId, cardWidth]);
+  }, [plot, styledData, defaultLayout, titleFit, revision, plotId, cardWidth]);
   resetTargetsRef.current = resetTargets;
 
   // Handle text panels (like Theory Panel)
@@ -705,19 +655,7 @@ function handlePlotError(err) {
  * Modern vibrant palette optimized for dark mode
  */
 function getDefaultColor(index) {
-  const colors = [
-    '#60a5fa', // sky blue
-    '#34d399', // emerald
-    '#fbbf24', // amber
-    '#f87171', // coral
-    '#a78bfa', // violet
-    '#2dd4bf', // teal
-    '#fb923c', // orange
-    '#f472b6', // pink
-    '#38bdf8', // light blue
-    '#4ade80', // green
-  ];
-  return colors[index % colors.length];
+  return COLORWAY[index % COLORWAY.length];
 }
 
 /**

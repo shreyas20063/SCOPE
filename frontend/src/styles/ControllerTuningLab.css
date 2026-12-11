@@ -22,7 +22,7 @@
 }
 
 .ctl-tf-block {
-  fill: rgba(20, 184, 166, 0.08);
+  fill: rgba(220, 106, 42, 0.08);
   stroke: var(--primary-color);
   stroke-width: 1.5;
 }
@@ -41,11 +41,12 @@
 .ctl-signal-label {
   fill: var(--text-secondary);
   font-size: 12px;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ctl-sum-label {
-  fill: var(--accent-color, #00d9ff);
+  fill: var(--accent-color, var(--c-steel));
   font-size: 16px;
   font-weight: 600;
 }
@@ -73,7 +74,7 @@
   flex: 1 1 0;
   min-width: 68px;
   padding: 6px 8px;
-  background: rgba(20, 184, 166, 0.04);
+  background: rgba(220, 106, 42, 0.04);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   transition: border-color var(--transition-fast), background var(--transition-fast);
@@ -81,24 +82,27 @@
 
 .ctl-metric-badge:hover {
   border-color: var(--border-hover);
-  background: rgba(20, 184, 166, 0.07);
+  background: rgba(220, 106, 42, 0.07);
 }
 
 .ctl-metric-label {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-muted);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-family: var(--font-data);
+  text-transform: none;
+  letter-spacing: normal;
   margin-bottom: 2px;
+  font-style: italic;
+  font-size-adjust: 0.46;
 }
 
 .ctl-metric-value {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .ctl-stability-badge {
@@ -111,13 +115,14 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  background: rgba(20, 184, 166, 0.06);
-  border: 1px solid rgba(20, 184, 166, 0.2);
+  background: rgba(220, 106, 42, 0.06);
+  border: 1px solid rgba(220, 106, 42, 0.2);
   border-radius: var(--radius-md);
   color: var(--primary-color);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
   font-size: 12px;
   line-height: 1.4;
+  font-size-adjust: 0.46;
 }
 
 /* ===== PLOT STACK ===== */
@@ -141,12 +146,13 @@
 }
 
 .ctl-section-label {
-  font-size: 11px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
+  text-transform: none;
+  letter-spacing: normal;
   padding: 0 4px;
+  font-style: italic;
 }
 
 /* 2-column grid for paired plots */
@@ -187,7 +193,7 @@
 /* ===== COMPARE BUTTON ===== */
 .ctl-compare-btn {
   background: var(--primary-color);
-  color: white;
+  color: var(--paper);
   border: none;
   padding: 10px 24px;
   border-radius: var(--radius-md);
@@ -277,8 +283,9 @@
 .ctl-comparison-metrics-table table {
   width: 100%;
   border-collapse: collapse;
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
   font-size: 13px;
+  font-size-adjust: 0.46;
 }
 
 .ctl-comparison-metrics-table th,
@@ -368,8 +375,8 @@
 
 /* ===== STATE-FEEDBACK DIAGRAM ===== */
 .ctl-sf-block {
-  fill: rgba(124, 58, 237, 0.1);
-  stroke: var(--accent-purple, #7c3aed);
+  fill: rgba(90, 58, 138, 0.1);
+  stroke: var(--accent-purple, var(--c-plum-deep));
 }
 
 /* ===== STATE-SPACE DISPLAY ===== */
@@ -462,7 +469,8 @@
   justify-content: space-between;
   font-size: 11px;
   color: var(--text-secondary);
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .ctl-training-complete {
@@ -477,19 +485,19 @@
 
 /* ===== LIGHT MODE OVERRIDES ===== */
 [data-theme="light"] .ctl-tf-block {
-  fill: rgba(20, 184, 166, 0.06);
+  fill: rgba(220, 106, 42, 0.06);
 }
 
 [data-theme="light"] .ctl-metric-badge {
-  background: rgba(20, 184, 166, 0.03);
+  background: rgba(220, 106, 42, 0.03);
 }
 
 [data-theme="light"] .ctl-training-panel {
-  background: rgba(20, 184, 166, 0.02);
+  background: rgba(220, 106, 42, 0.02);
 }
 
 [data-theme="light"] .ctl-plot-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(244, 240, 227, 0.95);
 }
 
 [data-theme="light"] .ctl-section-label {

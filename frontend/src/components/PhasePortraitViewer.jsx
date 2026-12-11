@@ -9,13 +9,16 @@
  * - Time series plot for latest trajectory
  */
 
-import React, { useState, useMemo, useCallback, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import React, { useState, useMemo, useCallback, useEffect, useRef, memo } from 'react';
+import Plot from './ThemedPlot';
 import '../styles/PhasePortrait.css';
 
 // ============================================================================
 // Theme hook
 // ============================================================================
+
+// 2-decimal coordinate without "-0.00" (root-finder residue such as -1.6e-41, BUG-297)
+const fmt2 = (v) => { const r = Number(v).toFixed(2); return r === '-0.00' ? '0.00' : r; };
 
 function useIsDark() {
   const [isDark, setIsDark] = useState(
@@ -45,13 +48,13 @@ const EQ_LABELS = {
 };
 
 const EQ_COLORS = {
-  stable_node: '#10b981',
-  unstable_node: '#ef4444',
-  saddle: '#f59e0b',
-  stable_spiral: '#06b6d4',
-  unstable_spiral: '#f97316',
-  center: '#8b5cf6',
-  degenerate: '#64748b',
+  stable_node: '#2f7a4b',
+  unstable_node: '#b8372f',
+  saddle: '#b5810f',
+  stable_spiral: '#2f7c8a',
+  unstable_spiral: '#8b4a26',
+  center: '#6d4a9c',
+  degenerate: '#6a7080',
 };
 
 function formatComplex(ev) {
@@ -93,10 +96,10 @@ const EquilibriumPanel = memo(function EquilibriumPanel({ equilibria, selectedId
           >
             <span
               className="pp-eq-dot"
-              style={{ backgroundColor: EQ_COLORS[eq.type] || '#64748b' }}
+              style={{ backgroundColor: EQ_COLORS[eq.type] || '#6a7080' }}
             />
             <span className="pp-eq-coords">
-              ({eq.x1.toFixed(2)}, {eq.x2.toFixed(2)})
+              ({fmt2(eq.x1)}, {fmt2(eq.x2)})
             </span>
             <span className="pp-eq-type-badge" style={{ color: EQ_COLORS[eq.type] }}>
               {EQ_LABELS[eq.type] || eq.type}
@@ -170,9 +173,9 @@ const TrajectoryList = memo(function TrajectoryList({ trajectories, onRemove, on
   }
 
   const COLORS = [
-    '#3b82f6', '#ef4444', '#10b981', '#f59e0b',
-    '#8b5cf6', '#ec4899', '#06b6d4', '#f97316',
-    '#84cc16', '#6366f1',
+    '#1d3f6e', '#b8372f', '#2f7a4b', '#b5810f',
+    '#6d4a9c', '#a8456f', '#2f7c8a', '#8b4a26',
+    '#7a8b2a', '#4b4f9a',
   ];
 
   return (
@@ -191,7 +194,7 @@ const TrajectoryList = memo(function TrajectoryList({ trajectories, onRemove, on
               style={{ backgroundColor: COLORS[i % COLORS.length] }}
             />
             <span className="pp-traj-ic">
-              IC: ({t.x0.toFixed(2)}, {t.y0.toFixed(2)})
+              IC: ({fmt2(t.x0)}, {fmt2(t.y0)})
             </span>
             <button
               className="pp-traj-remove"
@@ -251,19 +254,36 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
   }, [eqKey]);
 
   // --- Click handler for adding trajectories ---
-  const handlePlotClick = useCallback((event) => {
-    if (!event?.points?.[0]) return;
-    const pt = event.points[0];
-    // Skip clicks on existing trajectory/equilibrium traces — only use empty-area clicks
-    // Trace indices 0..N are vector field arrows, equilibria markers, and trajectory lines.
-    // Use the plotly event's xaxis/yaxis coordinates for background clicks.
-    const x1 = pt.x;
-    const x2 = pt.y;
-    if (typeof x1 !== 'number' || typeof x2 !== 'number') return;
+  // Plotly's plotly_click only fires on a hoverable point, but the vector
+  // field is hoverinfo:'skip' and marker clicks were ignored, so clicking the
+  // portrait never added a trajectory (BUG-299). Use the native click on the
+  // plot area and map pixels to data through the axis ranges — the initial
+  // condition lands exactly where the user clicked.
+  const phaseRef = useRef(null);
+  const downRef = useRef(null);
+  const handleMouseDown = useCallback((e) => {
+    downRef.current = { x: e.clientX, y: e.clientY };
+  }, []);
+  const handlePlotAreaClick = useCallback((e) => {
+    const down = downRef.current;
+    downRef.current = null;
+    // a box-zoom / pan drag also ends in a click: ignore anything that moved
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+    if (e.target.closest?.('.modebar, .legend')) return;
+    const gd = phaseRef.current?.querySelector('.js-plotly-plot');
+    const area = gd?.querySelector('.nsewdrag');
+    const xa = gd?._fullLayout?.xaxis;
+    const ya = gd?._fullLayout?.yaxis;
+    if (!area || !xa || !ya) return;
+    // clicking an equilibrium marker selects nothing here (as before)
+    if ((gd._hoverdata || []).some(p => String(p.data?.mode || '').startsWith('markers'))) return;
+    const r = area.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    const fy = (e.clientY - r.top) / r.height;
+    if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return;
+    const x1 = xa.range[0] + fx * (xa.range[1] - xa.range[0]);
+    const x2 = ya.range[1] - fy * (ya.range[1] - ya.range[0]);
     if (!isFinite(x1) || !isFinite(x2)) return;
-    // Filter: ignore clicks on scatter markers (equilibria, IC dots) to prevent
-    // accidentally adding trajectories on top of existing points
-    if (pt.data?.mode === 'markers' || pt.data?.mode === 'markers+text') return;
     if (onButtonClick) {
       onButtonClick('add_trajectory', { x1, x2 });
     }
@@ -289,9 +309,9 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-        font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
         datarevision: `phase_portrait-${plot.title}-${Date.now()}`,
         uirevision: 'phase_portrait',
       },
@@ -305,9 +325,9 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-        font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+        font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
         datarevision: `time_series-${plot.title}-${Date.now()}`,
         uirevision: 'time_series',
       },
@@ -320,7 +340,8 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
 
       <div className="pp-main-layout">
         {/* Left: Phase portrait */}
-        <div className="pp-phase-container">
+        <div className="pp-phase-container" ref={phaseRef}
+             onMouseDown={handleMouseDown} onClick={handlePlotAreaClick}>
           {phasePlot && (
             <Plot
               data={phasePlot.data || []}
@@ -331,7 +352,6 @@ function PhasePortraitViewer({ metadata, plots, onButtonClick, isUpdating }) {
                 modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
                 displaylogo: false,
               }}
-              onClick={handlePlotClick}
               style={{ width: '100%', height: '100%' }}
               useResizeHandler
             />

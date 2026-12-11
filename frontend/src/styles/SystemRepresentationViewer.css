@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   font-size: 0.85rem;
 }
 
@@ -27,8 +27,8 @@
   align-items: center;
   padding: 0.6rem 0.85rem;
   border-radius: var(--radius-lg, 12px);
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
 }
 
 .sr-badge-row {
@@ -38,17 +38,18 @@
 }
 
 .sr-badge-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted, #64748b);
+  font-size: 0.91rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text-muted, var(--ink-3));
   font-weight: 600;
 }
 
 .sr-badge-value {
   font-size: 0.82rem;
-  color: var(--text-primary, #f1f5f9);
-  font-family: 'Fira Code', monospace;
+  color: var(--text-primary, var(--paper-2));
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-badge-pill {
@@ -63,15 +64,15 @@
 
 .sr-concept-map {
   border-radius: var(--radius-lg, 12px);
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
   padding: 0.5rem;
   overflow: hidden;
 }
 
 .sr-concept-map-label {
   font-size: 0.7rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   text-align: center;
   padding-bottom: 0.25rem;
 }
@@ -111,7 +112,7 @@
 }
 
 .sr-edge-path.sr-edge-active {
-  filter: drop-shadow(0 0 4px rgba(0, 217, 255, 0.5));
+  filter: drop-shadow(0 0 4px rgba(77, 127, 179, 0.5));
 }
 
 .sr-edge-label {
@@ -121,11 +122,11 @@
 
 .sr-edge-group:hover .sr-edge-path {
   stroke-width: 2.5;
-  stroke: var(--accent-color, #00d9ff);
+  stroke: var(--accent-color, var(--c-steel));
 }
 
 .sr-edge-group:hover .sr-edge-label {
-  fill: var(--accent-color, #00d9ff);
+  fill: var(--accent-color, var(--c-steel));
 }
 
 @keyframes srNodeAppear {
@@ -155,16 +156,16 @@
 
 .sr-card {
   border-radius: var(--radius-lg, 12px);
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
-  border-top: 3px solid var(--card-accent, #3b82f6);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
+  border-top: 3px solid var(--card-accent, var(--accent-2));
   overflow: hidden;
   transition: border-color var(--transition-fast, 150ms), box-shadow var(--transition-fast, 150ms);
 }
 
 .sr-card:hover {
-  border-color: var(--card-accent, #3b82f6);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--card-accent) 20%, transparent);
+  border-color: var(--card-accent, var(--accent-2));
+  box-shadow: none;
 }
 
 .sr-card--hidden {
@@ -178,8 +179,8 @@
   padding: 0.5rem 0.75rem;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
-  border-bottom: 1px solid var(--border-color, #1e293b);
+  color: var(--text-primary, var(--paper-2));
+  border-bottom: 1px solid var(--border-color, var(--ink));
 }
 
 .sr-card-dot {
@@ -190,7 +191,8 @@
 }
 
 .sr-card-title {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-body {
@@ -203,7 +205,7 @@
 
 .sr-card-hidden {
   font-size: 2rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   font-weight: 700;
   text-align: center;
   padding: 1rem;
@@ -211,16 +213,17 @@
 
 /* Equation display */
 .sr-card-equation {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
   font-size: 0.85rem;
-  color: var(--accent-color, #00d9ff);
+  color: var(--accent-color, var(--c-steel));
   padding: 0.35rem 0.5rem;
-  background: rgba(0, 217, 255, 0.06);
+  background: rgba(77, 127, 179, 0.06);
   border-radius: var(--radius-sm, 6px);
-  border-left: 3px solid var(--accent-color, #00d9ff);
+  border-left: 3px solid var(--accent-color, var(--c-steel));
   width: 100%;
   overflow-x: auto;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 /* Fraction display */
@@ -228,13 +231,14 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   font-size: 0.82rem;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
+  font-size-adjust: 0.46;
 }
 
 .sr-fraction-label {
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   font-size: 0.78rem;
   white-space: nowrap;
 }
@@ -250,14 +254,14 @@
 .sr-fraction-den {
   padding: 0.15rem 0.4rem;
   white-space: nowrap;
-  color: var(--accent-color, #00d9ff);
+  color: var(--accent-color, var(--c-steel));
   font-size: 0.8rem;
 }
 
 .sr-fraction-line {
   width: 100%;
   height: 1.5px;
-  background: var(--text-muted, #64748b);
+  background: var(--text-muted, var(--ink-3));
   min-width: 40px;
 }
 
@@ -278,26 +282,28 @@
   align-items: center;
   padding: 0.2rem 0.35rem;
   border-radius: var(--radius-sm, 6px);
-  background: rgba(236, 72, 153, 0.08);
+  background: rgba(168, 69, 111, 0.08);
   min-width: 42px;
 }
 
 .sr-card-sample-n {
   font-size: 0.6rem;
-  color: var(--text-muted, #64748b);
-  font-family: 'Fira Code', monospace;
+  color: var(--text-muted, var(--ink-3));
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-sample-val {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-primary, #f1f5f9);
-  font-family: 'Fira Code', monospace;
+  color: var(--text-primary, var(--paper-2));
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .sr-card-ellipsis {
   font-size: 1rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   padding: 0 0.25rem;
   align-self: flex-end;
 }
@@ -305,13 +311,14 @@
 .sr-card-closed-form {
   margin-top: 0.4rem;
   font-size: 0.72rem;
-  color: var(--text-secondary, #94a3b8);
-  font-family: 'Fira Code', monospace;
+  color: var(--text-secondary, var(--ink-3));
+  font-family: var(--font-data);
   padding: 0.2rem 0.4rem;
-  background: rgba(236, 72, 153, 0.05);
+  background: rgba(168, 69, 111, 0.05);
   border-radius: var(--radius-sm, 6px);
   overflow-x: auto;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 /* Block diagram in card */
@@ -325,9 +332,9 @@
 
 .sr-conversion-panel {
   border-radius: var(--radius-lg, 12px);
-  background: var(--surface-color, #131b2e);
-  border: 1px solid rgba(0, 217, 255, 0.3);
-  box-shadow: 0 0 20px rgba(0, 217, 255, 0.08);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid rgba(77, 127, 179, 0.3);
+  box-shadow: none;
   overflow: hidden;
   animation: srSlideIn 0.25s ease;
 }
@@ -337,24 +344,24 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid var(--border-color, #1e293b);
+  border-bottom: 1px solid var(--border-color, var(--ink));
 }
 
 .sr-conversion-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--accent-color, #00d9ff);
+  color: var(--accent-color, var(--c-steel));
 }
 
 .sr-conversion-subtitle {
   font-size: 0.7rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
 }
 
 .sr-conversion-close {
   background: none;
   border: none;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
   font-size: 1.2rem;
   cursor: pointer;
   padding: 0 0.3rem;
@@ -363,7 +370,7 @@
 }
 
 .sr-conversion-close:hover {
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary, var(--paper-2));
 }
 
 .sr-conversion-steps {
@@ -378,18 +385,19 @@
   align-items: flex-start;
   gap: 0.5rem;
   font-size: 0.78rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   line-height: 1.45;
 }
 
 .sr-conversion-step--math {
-  font-family: 'Fira Code', monospace;
-  color: var(--accent-color, #00d9ff);
+  font-family: var(--font-data);
+  color: var(--accent-color, var(--c-steel));
   padding-left: 1.5rem;
   font-size: 0.76rem;
-  background: rgba(0, 217, 255, 0.04);
+  background: rgba(77, 127, 179, 0.04);
   border-radius: var(--radius-sm, 6px);
   padding: 0.2rem 0.5rem 0.2rem 1.5rem;
+  font-size-adjust: 0.46;
 }
 
 .sr-conversion-step-num {
@@ -397,8 +405,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(0, 217, 255, 0.12);
-  color: var(--accent-color, #00d9ff);
+  background: rgba(77, 127, 179, 0.12);
+  color: var(--accent-color, var(--c-steel));
   font-size: 0.65rem;
   font-weight: 700;
   display: flex;
@@ -421,8 +429,8 @@
 
 .sr-challenge-panel {
   border-radius: var(--radius-lg, 12px);
-  background: rgba(245, 158, 11, 0.06);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: rgba(181, 129, 15, 0.06);
+  border: 1px solid rgba(181, 129, 15, 0.25);
   padding: 0.75rem 1rem;
 }
 
@@ -440,12 +448,12 @@
 .sr-challenge-title {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: var(--c-ochre-deep);
 }
 
 .sr-challenge-prompt {
   font-size: 0.8rem;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   line-height: 1.5;
   margin-bottom: 0.6rem;
 }
@@ -472,24 +480,24 @@
 }
 
 .sr-btn-primary {
-  background: var(--primary-color, #14b8a6);
-  color: white;
-  border-color: var(--primary-color, #14b8a6);
+  background: var(--primary-color, var(--accent));
+  color: var(--paper);
+  border-color: var(--primary-color, var(--accent));
 }
 
 .sr-btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover, #0d9488);
+  background: var(--primary-hover, var(--accent-deep));
 }
 
 .sr-btn-secondary {
   background: transparent;
-  color: var(--text-secondary, #94a3b8);
-  border-color: var(--border-color, #1e293b);
+  color: var(--text-secondary, var(--ink-3));
+  border-color: var(--border-color, var(--ink));
 }
 
 .sr-btn-secondary:hover:not(:disabled) {
-  border-color: var(--border-hover, #334155);
-  color: var(--text-primary, #f1f5f9);
+  border-color: var(--border-hover, var(--ink-2));
+  color: var(--text-primary, var(--paper-2));
 }
 
 /* ── Plots Row ──────────────────────────────────────────────────────────── */
@@ -503,8 +511,8 @@
 .sr-stem-plot {
   width: 100%;
   border-radius: var(--radius-lg, 12px);
-  background: var(--surface-color, #131b2e);
-  border: 1px solid var(--border-color, #1e293b);
+  background: var(--surface-color, var(--ink));
+  border: 1px solid var(--border-color, var(--ink));
   overflow: hidden;
 }
 
@@ -546,33 +554,33 @@
 [data-theme="light"] .sr-card,
 [data-theme="light"] .sr-conversion-panel,
 [data-theme="light"] .sr-stem-plot {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: #e2e8f0;
+  background: rgba(244, 240, 227, 0.95);
+  border-color: var(--rule-2);
 }
 
 [data-theme="light"] .sr-card-equation {
-  background: rgba(0, 130, 200, 0.06);
-  color: #0369a1;
-  border-left-color: #0369a1;
+  background: rgba(61, 111, 159, 0.06);
+  color: var(--c-steel-deeper);
+  border-left-color: var(--c-steel-deeper);
 }
 
 [data-theme="light"] .sr-conversion-step--math {
-  color: #0369a1;
-  background: rgba(0, 130, 200, 0.04);
+  color: var(--c-steel-deeper);
+  background: rgba(61, 111, 159, 0.04);
 }
 
 [data-theme="light"] .sr-card-sample {
-  background: rgba(236, 72, 153, 0.06);
+  background: rgba(168, 69, 111, 0.06);
 }
 
 [data-theme="light"] .sr-fraction-num,
 [data-theme="light"] .sr-fraction-den {
-  color: #0369a1;
+  color: var(--c-steel-deeper);
 }
 
 [data-theme="light"] .sr-challenge-panel {
-  background: rgba(245, 158, 11, 0.04);
-  border-color: rgba(245, 158, 11, 0.2);
+  background: rgba(181, 129, 15, 0.04);
+  border-color: rgba(181, 129, 15, 0.2);
 }
 
 [data-theme="light"] .sr-conversion-panel {
@@ -581,13 +589,13 @@
 }
 
 [data-theme="light"] .sr-edge-path.sr-edge-active {
-  filter: drop-shadow(0 0 3px rgba(37, 99, 235, 0.4));
+  filter: drop-shadow(0 0 3px rgba(29, 63, 110, 0.4));
 }
 
 [data-theme="light"] .sr-tab.active {
-  background: rgba(37, 99, 235, 0.08);
+  background: rgba(29, 63, 110, 0.08);
 }
 
 [data-theme="light"] .sr-tab:hover:not(.active) {
-  background: rgba(100, 116, 139, 0.06);
+  background: rgba(106, 112, 128, 0.06);
 }

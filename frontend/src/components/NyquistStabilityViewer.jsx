@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './NyquistStabilityViewer.css';
 
 const FRAME_INTERVAL_BASE = 40; // ~25fps
@@ -37,7 +37,7 @@ function CriterionBanner({ criterion, stabilityInfo }) {
         <span>=</span>
         <span>Z</span>
         <span className="nsc-equation-value">{Z}</span>
-        <span>\u2212</span>
+        <span>−</span>
         <span>P</span>
         <span className="nsc-equation-value">{P}</span>
       </div>
@@ -159,8 +159,8 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [im],
           type: 'scatter',
           mode: 'markers',
-          marker: { color: '#fbbf24', size: 14, symbol: 'circle',
-                    line: { color: '#fff', width: 2 } },
+          marker: { color: '#cf9e3a', size: 14, symbol: 'circle',
+                    line: { color: '#f4f0e3', width: 2 } },
           name: 'Current point',
           showlegend: false,
           hoverinfo: 'skip',
@@ -184,7 +184,7 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [0, im],
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#fbbf24', width: 1.5, dash: 'dash' },
+          line: { color: '#cf9e3a', width: 1.5, dash: 'dash' },
           showlegend: false,
           hoverinfo: 'skip',
         });
@@ -194,8 +194,8 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
           y: [im],
           type: 'scatter',
           mode: 'markers',
-          marker: { color: '#fbbf24', size: 14, symbol: 'circle',
-                    line: { color: '#fff', width: 2 } },
+          marker: { color: '#cf9e3a', size: 14, symbol: 'circle',
+                    line: { color: '#f4f0e3', width: 2 } },
           showlegend: false,
           hoverinfo: 'skip',
         });
@@ -242,8 +242,13 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
   }, [clPolePlot]);
 
   // Frequency readout
+  // sign folded into the operator ("0.000 + -51.174j" before, BUG-288)
+  const fmtS = (re, im) => {
+    const r = Math.abs(re) < 5e-4 ? 0 : re;
+    return `${r < 0 ? '\u2212' : ''}${Math.abs(r).toFixed(3)} ${im < 0 ? '\u2212' : '+'} ${Math.abs(im).toFixed(3)}j`;
+  };
   const freqReadout = activeIndex != null && activeIndex < numPoints
-    ? `s = ${dContourSReal[activeIndex]?.toFixed(3)} + ${dContourSImag[activeIndex]?.toFixed(3)}j`
+    ? `s = ${fmtS(dContourSReal[activeIndex], dContourSImag[activeIndex])}`
     : '';
 
   const criterion = metadata?.stability_criterion;
@@ -267,11 +272,11 @@ function NyquistStabilityViewer({ metadata, plots, currentParams, onParamChange 
       {/* Animation Controls */}
       {numPoints > 0 && (
         <div className="nsc-animation-controls">
-          <button className="nsc-transport-btn" onClick={stepBack} title="Step back">\u23ea</button>
+          <button className="nsc-transport-btn" onClick={stepBack} title="Step back">⏪</button>
           <button className={`nsc-transport-btn ${isPlaying ? 'active' : ''}`} onClick={togglePlay} title={isPlaying ? 'Pause' : 'Play'}>
             {isPlaying ? '\u23f8' : '\u25b6'}
           </button>
-          <button className="nsc-transport-btn" onClick={stepForward} title="Step forward">\u23e9</button>
+          <button className="nsc-transport-btn" onClick={stepForward} title="Step forward">⏩</button>
           <input
             type="range"
             className="nsc-scrubber"

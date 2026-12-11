@@ -16,7 +16,7 @@
  */
 
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import PlotDisplay from './PlotDisplay';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -74,9 +74,9 @@ function TransferFunctionBanner({ metadata, onImport, onParseExpression }) {
   const inputRef = useRef(null);
 
   const stabilityStyles = {
-    stable: { bg: 'rgba(16, 185, 129, 0.15)', color: '#10b981', label: 'Stable' },
-    marginally_stable: { bg: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', label: 'Marginal' },
-    unstable: { bg: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', label: 'Unstable' },
+    stable: { bg: 'rgba(47, 122, 75, 0.15)', color: '#2f7a4b', label: 'Stable' },
+    marginally_stable: { bg: 'rgba(160, 111, 12, 0.12)', color: '#a06f0c', label: 'Marginal' },  // #b5810f was 2.6:1 (BUG-271)
+    unstable: { bg: 'rgba(184, 55, 47, 0.15)', color: '#b8372f', label: 'Unstable' },
   };
   const stab = stabilityStyles[stability] || stabilityStyles.stable;
 
@@ -172,14 +172,14 @@ function MetricsStrip({ metrics, currentK }) {
   };
 
   const cards = [
-    { label: 'K', value: fmt(currentK, 2), color: '#f59e0b' },
-    { label: 'ζ', value: fmt(metrics?.damping_ratio), color: '#3b82f6' },
-    { label: 'ωₙ', value: fmt(metrics?.natural_freq), unit: 'rad/s', color: '#10b981' },
-    { label: 'OS%', value: fmt(metrics?.percent_overshoot, 1), color: '#ef4444' },
-    { label: 'tₛ', value: fmt(metrics?.settling_time, 2), unit: 's', color: '#8b5cf6' },
-    { label: 'tᵣ', value: fmt(metrics?.rise_time, 2), unit: 's', color: '#06b6d4' },
-    { label: 'GM', value: fmt(metrics?.gain_margin_db, 1), unit: 'dB', color: '#14b8a6' },
-    { label: 'PM', value: fmt(metrics?.phase_margin_deg, 1), unit: '°', color: '#ec4899' },
+    { label: 'K', value: fmt(currentK, 2), color: '#b5810f' },
+    { label: 'ζ', value: fmt(metrics?.damping_ratio), color: '#1d3f6e' },
+    { label: 'ωₙ', value: fmt(metrics?.natural_freq), unit: 'rad/s', color: '#2f7a4b' },
+    { label: 'OS%', value: fmt(metrics?.percent_overshoot, 1), color: '#b8372f' },
+    { label: 'tₛ', value: fmt(metrics?.settling_time, 2), unit: 's', color: '#6d4a9c' },
+    { label: 'tᵣ', value: fmt(metrics?.rise_time, 2), unit: 's', color: '#2f7c8a' },
+    { label: 'GM', value: fmt(metrics?.gain_margin_db, 1), unit: 'dB', color: '#dc6a2a' },
+    { label: 'PM', value: fmt(metrics?.phase_margin_deg, 1), unit: '°', color: '#a8456f' },
   ];
 
   return (
@@ -265,8 +265,10 @@ function RouthTablePanel({ routhTable }) {
     <div className="rl-routh-panel">
       <button className="rl-section-toggle" onClick={() => setIsOpen(!isOpen)}>
         <span>{isOpen ? '▾' : '▸'} Routh-Hurwitz Table</span>
-        <span className={`rl-routh-result ${stable ? 'stable' : 'unstable'}`}>
-          {stable ? 'Stable' : `${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''}`}
+        <span className={`rl-routh-result ${stable ? (routhTable.marginal ? 'marginal' : 'stable') : 'unstable'}`}>
+          {stable
+            ? (routhTable.marginal ? 'Marginal' : 'Stable')
+            : (sign_changes > 0 ? `${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''}` : 'Unstable (repeated jω roots)')}
         </span>
       </button>
       {isOpen && (
@@ -314,7 +316,10 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
   if (!stabilityRanges || !stabilityRanges.ranges || stabilityRanges.ranges.length === 0) return null;
 
   const { ranges, crossings } = stabilityRanges;
-  const maxK = kMax || (ranges.length > 0 ? ranges[ranges.length - 1].end : 100);
+  const maxK = kMax || 100;
+  // end === null means the range is unbounded (backend analyses all K > 0,
+  // not just up to K max — BUG-270); the bar shows the [0, K max] window
+  const fmtEnd = (r) => (r.end == null ? '∞' : r.end.toFixed(1));
 
   return (
     <div className="rl-stability-ranges">
@@ -322,13 +327,16 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
       <div className="rl-stability-bar-container">
         <div className="rl-stability-bar">
           {ranges.map((r, i) => {
-            const width = ((r.end - r.start) / maxK) * 100;
+            const lo = Math.min(r.start, maxK);
+            const hi = Math.min(r.end == null ? maxK : r.end, maxK);
+            const width = ((hi - lo) / maxK) * 100;
+            if (width <= 0) return null;
             return (
               <div
                 key={i}
                 className={`rl-stability-segment ${r.stable ? 'stable' : 'unstable'}`}
                 style={{ width: `${width}%` }}
-                title={`K ∈ [${r.start.toFixed(1)}, ${r.end.toFixed(1)}] — ${r.stable ? 'Stable' : 'Unstable'}`}
+                title={`K ∈ [${r.start.toFixed(1)}, ${fmtEnd(r)}] — ${r.stable ? 'Stable' : 'Unstable'}`}
               />
             );
           })}
@@ -347,7 +355,7 @@ function StabilityRangesBar({ stabilityRanges, currentK, kMax }) {
       <div className="rl-stability-ranges-text">
         {ranges.map((r, i) => (
           <div key={i} className={`rl-stability-range-item ${r.stable ? 'stable' : 'unstable'}`}>
-            {r.stable ? '●' : '●'} K ∈ [{r.start.toFixed(1)}, {r.end >= kMax * 0.99 ? '∞' : r.end.toFixed(1)}]
+            {r.stable ? '●' : '●'} K ∈ [{r.start.toFixed(1)}, {fmtEnd(r)}]
             — {r.stable ? 'Stable' : 'Unstable'}
           </div>
         ))}
@@ -658,25 +666,32 @@ export default function RootLocusViewer({
   // Import from Block Diagram Builder
   // ====================================================================
   const handleImport = useCallback(() => {
+    const toast = (msg, ms = 3500) => { setToastMessage(msg); setTimeout(() => setToastMessage(null), ms); };
     try {
-      const stored = localStorage.getItem('blockDiagram_export');
+      // Block Diagram Builder's "Export to Signal Scope" writes 'sfs_diagram';
+      // this used to read 'blockDiagram_export', which nothing writes, so the
+      // import always said "No diagram found" (BUG-272).
+      const stored = localStorage.getItem('sfs_diagram') || localStorage.getItem('blockDiagram_export');
       if (!stored) {
-        setToastMessage('No diagram found. Export from Block Diagram Builder first.');
-        setTimeout(() => setToastMessage(null), 3000);
+        toast('No diagram found. Use "Export to Signal Scope" in Block Diagram Builder first.');
         return;
       }
       const data = JSON.parse(stored);
-      let num = data.numerator || data.overall_tf?.numerator;
-      let den = data.denominator || data.overall_tf?.denominator;
-      if (!num || !den) {
-        setToastMessage('No transfer function found in exported diagram.');
-        setTimeout(() => setToastMessage(null), 3000);
+      if (data.system_type === 'dt') {
+        toast('The exported diagram is discrete-time (H(z)); this root locus works on H(s).', 4500);
         return;
       }
-      if (onButtonClick) {
+      const expr = data.transfer_function?.expression;
+      const num = data.numerator || data.overall_tf?.numerator;
+      const den = data.denominator || data.overall_tf?.denominator;
+      if (expr && onButtonClick) {
+        onButtonClick('parse_expression', { expression: expr });
+        toast(`Imported H(s) = ${expr}`, 2500);
+      } else if (num && den && onButtonClick) {
         onButtonClick('import_tf', { numerator: num, denominator: den });
-        setToastMessage('Transfer function imported!');
-        setTimeout(() => setToastMessage(null), 2000);
+        toast('Transfer function imported!', 2000);
+      } else {
+        toast('The saved diagram has no transfer function — re-export it from Block Diagram Builder.');
       }
     } catch (e) {
       setToastMessage('Import failed: ' + e.message);
@@ -714,27 +729,27 @@ export default function RootLocusViewer({
     };
 
     if (!isDark) {
-      layout.paper_bgcolor = 'rgba(255,255,255,0.98)';
-      layout.plot_bgcolor  = '#f8fafc';
-      layout.font = { ...layout.font, color: '#1e293b' };
+      layout.paper_bgcolor = 'rgba(244, 240, 227,0.98)';
+      layout.plot_bgcolor  = '#f4f0e3';
+      layout.font = { ...layout.font, color: '#0e1626' };
       if (layout.xaxis) {
         layout.xaxis = {
           ...layout.xaxis,
-          gridcolor:     'rgba(100,116,139,0.2)',
-          zerolinecolor: 'rgba(100,116,139,0.5)',
+          gridcolor:     'rgba(106, 112, 128,0.2)',
+          zerolinecolor: 'rgba(106, 112, 128,0.5)',
         };
       }
       if (layout.yaxis) {
         layout.yaxis = {
           ...layout.yaxis,
-          gridcolor:     'rgba(100,116,139,0.2)',
-          zerolinecolor: 'rgba(100,116,139,0.5)',
+          gridcolor:     'rgba(106, 112, 128,0.2)',
+          zerolinecolor: 'rgba(106, 112, 128,0.5)',
         };
       }
       if (layout.shapes) {
         layout.shapes = layout.shapes.map(s =>
           s.fillcolor?.includes('239, 68, 68')
-            ? { ...s, fillcolor: 'rgba(239,68,68,0.03)' }
+            ? { ...s, fillcolor: 'rgba(184, 55, 47,0.03)' }
             : s,
         );
       }
@@ -779,8 +794,8 @@ export default function RootLocusViewer({
         type: 'scatter', mode: 'markers',
         marker: {
           symbol: 'circle', size: 12,
-          color: '#00d9ff',
-          line: { width: 2, color: '#ffffff' },
+          color: '#4d7fb3',
+          line: { width: 2, color: '#f4f0e3' },
         },
         showlegend: false,
         hovertemplate: 'σ = %{x:.3f}<br>jω = %{y:.3f}<extra>CL Pole</extra>',

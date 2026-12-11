@@ -6,7 +6,8 @@
  */
 
 import React, { useMemo, lazy, Suspense } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import '../styles/BallBeam3D.css';
 
 const BallBeam3D = lazy(() => import('./BallBeam3D'));
@@ -45,8 +46,8 @@ function BallBeam3DViewer({ metadata, plots }) {
       ...plot,
       layout: {
         ...plot.layout,
-        paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-        plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
+        paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+        plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
       },
     }));
   }, [plots, isDark]);
@@ -55,14 +56,16 @@ function BallBeam3DViewer({ metadata, plots }) {
     <div className="bb3d-viewer">
       {/* 3D Viewport */}
       <div className="bb3d-viewport-section">
-        <Suspense fallback={<div className="bb3d-loading">Loading 3D...</div>}>
-          {animation && (
-            <BallBeam3D
-              animation={animation}
-              isStable={isStable}
-            />
-          )}
-        </Suspense>
+        <Scene3DBoundary>
+          <Suspense fallback={<div className="bb3d-loading">Loading 3D...</div>}>
+            {animation && (
+              <BallBeam3D
+                animation={animation}
+                isStable={isStable}
+              />
+            )}
+          </Suspense>
+        </Scene3DBoundary>
       </div>
 
       {/* Metrics Strip */}

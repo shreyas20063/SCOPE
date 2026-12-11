@@ -8,7 +8,8 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
+import Scene3DBoundary from './Scene3DBoundary';
 import './MassSpringViewer.css';
 
 const MassSpring3D = lazy(() => import('./MassSpring3D'));
@@ -50,18 +51,18 @@ const TRAIL_LENGTH = 25;
 function drawWall(ctx, w, wallY, wallH, isDark) {
   const grad = ctx.createLinearGradient(0, wallY, 0, wallY + wallH);
   if (isDark) {
-    grad.addColorStop(0, '#1e293b');
-    grad.addColorStop(1, '#334155');
+    grad.addColorStop(0, '#0e1626');
+    grad.addColorStop(1, '#3a4252');
   } else {
-    grad.addColorStop(0, '#d1d5db');
-    grad.addColorStop(1, '#9ca3af');
+    grad.addColorStop(0, '#c8ccd6');
+    grad.addColorStop(1, '#6a7080');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, wallY, w, wallH);
 
   // Hatching
   ctx.save();
-  ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.25)' : 'rgba(75,85,99,0.3)';
+  ctx.strokeStyle = isDark ? 'rgba(106, 112, 128,0.25)' : 'rgba(58, 66, 82,0.3)';
   ctx.lineWidth = 1;
   for (let x = 0; x < w + wallH; x += 8) {
     ctx.beginPath();
@@ -72,7 +73,7 @@ function drawWall(ctx, w, wallY, wallH, isDark) {
   ctx.restore();
 
   // Bottom edge
-  ctx.strokeStyle = isDark ? '#475569' : '#6b7280';
+  ctx.strokeStyle = isDark ? '#3a4252' : '#6a7080';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, wallY + wallH);
@@ -141,8 +142,8 @@ function drawDamperUnit(ctx, x, y1, y2, color, isDark) {
   // Cylinder body with fill
   ctx.lineWidth = 2;
   ctx.fillStyle = isDark
-    ? 'rgba(245, 158, 11, 0.06)'
-    : 'rgba(217, 119, 6, 0.06)';
+    ? 'rgba(181, 129, 15, 0.06)'
+    : 'rgba(160, 111, 12, 0.06)';
   const cylBodyTop = cylTopY + 10;
   ctx.fillRect(x - cylW / 2, cylBodyTop, cylW, cylH);
   ctx.strokeRect(x - cylW / 2, cylBodyTop, cylW, cylH);
@@ -236,19 +237,19 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     // Background gradient
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     if (isDark) {
-      bg.addColorStop(0, '#0a0e27');
-      bg.addColorStop(0.5, '#0f1629');
-      bg.addColorStop(1, '#131b2e');
+      bg.addColorStop(0, '#0e1626');
+      bg.addColorStop(0.5, '#0e1626');
+      bg.addColorStop(1, '#0e1626');
     } else {
-      bg.addColorStop(0, '#f8fafc');
-      bg.addColorStop(1, '#e2e8f0');
+      bg.addColorStop(0, '#f4f0e3');
+      bg.addColorStop(1, '#dde0e7');
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle grid
     ctx.save();
-    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.035)' : 'rgba(100,116,139,0.07)';
+    ctx.strokeStyle = isDark ? 'rgba(106, 112, 128,0.035)' : 'rgba(106, 112, 128,0.07)';
     ctx.lineWidth = 0.5;
     const gridSize = 25;
     for (let gy = 0; gy < h; gy += gridSize) {
@@ -264,7 +265,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     if (Math.abs(wallDisp) > 1) {
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = isDark ? 'rgba(59,130,246,0.2)' : 'rgba(37,99,235,0.2)';
+      ctx.strokeStyle = isDark ? 'rgba(29, 63, 110,0.2)' : 'rgba(29, 63, 110,0.2)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, wallRestBottom);
@@ -283,7 +284,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       const arrowFrom = wallRestBottom;
       const arrowTo = wallBottom;
       ctx.save();
-      ctx.strokeStyle = '#3b82f6';
+      ctx.strokeStyle = '#1d3f6e';
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -292,14 +293,14 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       ctx.stroke();
       // arrowhead
       const dir = Math.sign(arrowTo - arrowFrom);
-      ctx.fillStyle = '#3b82f6';
+      ctx.fillStyle = '#1d3f6e';
       ctx.beginPath();
       ctx.moveTo(arrowX, arrowTo);
       ctx.lineTo(arrowX - 3, arrowTo - dir * 6);
       ctx.lineTo(arrowX + 3, arrowTo - dir * 6);
       ctx.closePath();
       ctx.fill();
-      ctx.font = '600 9px "Fira Code", monospace';
+      ctx.font = '600 11px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'left';
       ctx.fillText('x(t)', arrowX + 6, (arrowFrom + arrowTo) / 2 + 3);
       ctx.restore();
@@ -311,14 +312,14 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     const damperX = cx + barHalfW;
 
     ctx.save();
-    ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
+    ctx.strokeStyle = isDark ? '#6a7080' : '#6a7080';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(springX, wallBottom);
     ctx.lineTo(damperX, wallBottom);
     ctx.stroke();
-    ctx.fillStyle = isDark ? '#475569' : '#9ca3af';
+    ctx.fillStyle = isDark ? '#3a4252' : '#6a7080';
     ctx.beginPath();
     ctx.arc(cx, wallBottom, 4, 0, Math.PI * 2);
     ctx.fill();
@@ -326,19 +327,19 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
 
     // Spring (from wall bottom to mass)
     const springAmp = Math.min(barHalfW * 0.55, 13);
-    drawSpringCoil(ctx, springX, wallBottom, massTopY, 10, isDark ? '#3b82f6' : '#2563eb', springAmp);
+    drawSpringCoil(ctx, springX, wallBottom, massTopY, 10, isDark ? '#1d3f6e' : '#1d3f6e', springAmp);
 
     // Damper (from wall bottom to mass)
-    drawDamperUnit(ctx, damperX, wallBottom, massTopY, isDark ? '#f59e0b' : '#d97706', isDark);
+    drawDamperUnit(ctx, damperX, wallBottom, massTopY, isDark ? '#b5810f' : '#a06f0c', isDark);
 
     // Labels for k and b
     ctx.save();
-    ctx.font = '600 11px "Fira Code", monospace';
+    ctx.font = '600 13px "EB Garamond", Georgia, serif';
     const labelMidY = (wallBottom + massTopY) / 2;
-    ctx.fillStyle = isDark ? '#60a5fa' : '#2563eb';
+    ctx.fillStyle = isDark ? '#7fa3c9' : '#1d3f6e';
     ctx.textAlign = 'center';
     ctx.fillText('k', springX - springAmp - 10, labelMidY);
-    ctx.fillStyle = isDark ? '#fbbf24' : '#d97706';
+    ctx.fillStyle = isDark ? '#cf9e3a' : '#a06f0c';
     ctx.fillText('b', damperX + 14, labelMidY);
     ctx.restore();
 
@@ -368,8 +369,8 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     ctx.shadowBlur = 10 + velNorm * 20;
 
     const mGrad = ctx.createLinearGradient(0, massTopY, 0, massTopY + blockH);
-    mGrad.addColorStop(0, velNorm > 0.5 ? '#f87171' : '#ef4444');
-    mGrad.addColorStop(1, velNorm > 0.5 ? '#dc2626' : '#b91c1c');
+    mGrad.addColorStop(0, velNorm > 0.5 ? '#d26a62' : '#b8372f');
+    mGrad.addColorStop(1, velNorm > 0.5 ? '#9e2f28' : '#8e2a24');
     ctx.fillStyle = mGrad;
     ctx.beginPath();
     ctx.roundRect(massLeft, massTopY, blockW, blockH, 6);
@@ -383,8 +384,8 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
 
     // "m" on mass
     ctx.save();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 15px Inter, -apple-system, sans-serif';
+    ctx.fillStyle = '#f4f0e3';
+    ctx.font = 'bold 18px "EB Garamond", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('m', cx, massTopY + blockH / 2);
@@ -392,7 +393,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
 
     // Connection lines (spring/damper endpoints to mass edges)
     ctx.save();
-    ctx.strokeStyle = isDark ? '#64748b' : '#94a3b8';
+    ctx.strokeStyle = isDark ? '#6a7080' : '#6a7080';
     ctx.lineWidth = 2;
     // Left: spring to mass left
     ctx.beginPath();
@@ -415,7 +416,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       const arrowTipY = arrowBaseY + arrowDir * arrowLen;
 
       ctx.save();
-      ctx.strokeStyle = '#14b8a6';
+      ctx.strokeStyle = '#dc6a2a';
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -423,7 +424,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       ctx.lineTo(arrowX, arrowTipY);
       ctx.stroke();
 
-      ctx.fillStyle = '#14b8a6';
+      ctx.fillStyle = '#dc6a2a';
       ctx.beginPath();
       ctx.moveTo(arrowX, arrowTipY);
       ctx.lineTo(arrowX - 3.5, arrowTipY - arrowDir * 7);
@@ -431,7 +432,7 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
       ctx.closePath();
       ctx.fill();
 
-      ctx.font = '600 9px "Fira Code", monospace';
+      ctx.font = '600 11px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'left';
       ctx.fillText('v', arrowX + 6, arrowBaseY);
       ctx.restore();
@@ -440,15 +441,15 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     // Equilibrium reference line
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.25)';
+    ctx.strokeStyle = isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx - blockW / 2 - 15, massRestY);
     ctx.lineTo(cx + blockW / 2 + 15, massRestY);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font = '9px "Fira Code", monospace';
-    ctx.fillStyle = isDark ? '#475569' : '#94a3b8';
+    ctx.font = '11px "EB Garamond", Georgia, serif';
+    ctx.fillStyle = isDark ? '#3a4252' : '#6a7080';
     ctx.textAlign = 'left';
     ctx.fillText('eq', cx + blockW / 2 + 18, massRestY + 3);
     ctx.restore();
@@ -459,24 +460,24 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     const lineH = 18;
 
     ctx.save();
-    ctx.font = '12px "Fira Code", monospace';
+    ctx.font = '14px "EB Garamond", Georgia, serif';
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = '#3b82f6';
+    ctx.fillStyle = '#1d3f6e';
     ctx.fillText(`x(t) = ${baseDisp >= 0 ? ' ' : ''}${baseDisp.toFixed(3)} m`, readX, readY);
 
-    ctx.fillStyle = '#ef4444';
+    ctx.fillStyle = '#b8372f';
     ctx.fillText(`y(t) = ${massDisp >= 0 ? ' ' : ''}${massDisp.toFixed(3)} m`, readX, readY + lineH);
 
-    ctx.fillStyle = '#14b8a6';
+    ctx.fillStyle = '#dc6a2a';
     ctx.fillText(`v(t) = ${vel >= 0 ? ' ' : ''}${vel.toFixed(3)} m/s`, readX, readY + lineH * 2);
     ctx.restore();
 
     // Paused indicator
     if (!playingRef.current) {
       ctx.save();
-      ctx.fillStyle = isDark ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.5)';
-      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = isDark ? 'rgba(106, 112, 128,0.5)' : 'rgba(106, 112, 128,0.5)';
+      ctx.font = '600 13px "EB Garamond", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText('PAUSED', cx, h * 0.92);
       ctx.restore();
@@ -490,14 +491,14 @@ function SpringAnimation({ visualization2D, theme, systemInfo }) {
     const barH = 3;
 
     ctx.save();
-    ctx.fillStyle = isDark ? 'rgba(148,163,184,0.08)' : 'rgba(100,116,139,0.1)';
+    ctx.fillStyle = isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.1)';
     ctx.beginPath();
     ctx.roundRect(barX, barY, barW, barH, 1.5);
     ctx.fill();
 
     const progGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-    progGrad.addColorStop(0, '#14b8a6');
-    progGrad.addColorStop(1, '#06b6d4');
+    progGrad.addColorStop(0, '#dc6a2a');
+    progGrad.addColorStop(1, '#2f7c8a');
     ctx.fillStyle = progGrad;
     ctx.beginPath();
     ctx.roundRect(barX, barY, Math.max(barH, barW * progress), barH, 1.5);
@@ -608,48 +609,48 @@ function MSPlot({ plot, theme }) {
     ...plot.layout,
     title: {
       text: plot.title || 'Plot',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 14 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 14 },
       x: 0.5,
       xanchor: 'center',
     },
-    paper_bgcolor: isDark ? '#0f172a' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, -apple-system, sans-serif',
+      color: isDark ? '#dde0e7' : '#0e1626',
+      family: '"EB Garamond", Georgia, serif',
       size: 11,
     },
     xaxis: {
       ...plot.layout?.xaxis,
-      gridcolor: isDark ? 'rgba(71,85,105,0.35)' : 'rgba(100,116,139,0.18)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.4)' : 'rgba(100,116,139,0.4)',
+      gridcolor: isDark ? 'rgba(58, 66, 82,0.35)' : 'rgba(106, 112, 128,0.18)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.4)' : 'rgba(106, 112, 128,0.4)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: plot.layout?.xaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#334155' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
     },
     yaxis: {
       ...plot.layout?.yaxis,
-      gridcolor: isDark ? 'rgba(71,85,105,0.35)' : 'rgba(100,116,139,0.18)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.4)' : 'rgba(100,116,139,0.4)',
+      gridcolor: isDark ? 'rgba(58, 66, 82,0.35)' : 'rgba(106, 112, 128,0.18)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.4)' : 'rgba(106, 112, 128,0.4)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 10 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 10 },
       title: {
         text: plot.layout?.yaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 11 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       },
       showline: true,
-      linecolor: isDark ? '#334155' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
     },
     legend: {
       ...plot.layout?.legend,
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 10 },
-      bgcolor: isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
+      font: { color: isDark ? '#dde0e7' : '#0e1626', size: 10 },
+      bgcolor: isDark ? 'rgba(14, 22, 38,0.85)' : 'rgba(244, 240, 227,0.9)',
+      bordercolor: isDark ? '#3a4252' : '#dde0e7',
       borderwidth: 1,
       x: 1,
       y: 1,
@@ -709,11 +710,11 @@ function MassSpringViewer({ metadata, plots }) {
 
   const dampingType = systemInfo?.damping_type?.replace('_', ' ') || '';
   const typeColors = {
-    underdamped: '#3b82f6',
-    critically_damped: '#10b981',
-    overdamped: '#f59e0b',
+    underdamped: '#1d3f6e',
+    critically_damped: '#2f7a4b',
+    overdamped: '#b5810f',
   };
-  const typeColor = typeColors[systemInfo?.damping_type] || '#6b7280';
+  const typeColor = typeColors[systemInfo?.damping_type] || '#6a7080';
 
   return (
     <div className="ms-viewer">
@@ -767,19 +768,21 @@ function MassSpringViewer({ metadata, plots }) {
               systemInfo={null}
             />
           ) : (
-            <Suspense fallback={
-              <div className="ms-animation-panel">
-                <div className="ms-viewer-empty">
-                  <div className="ms-loading-spinner" />
-                  <p>Loading 3D view...</p>
+            <Scene3DBoundary>
+              <Suspense fallback={
+                <div className="ms-animation-panel">
+                  <div className="ms-viewer-empty">
+                    <div className="ms-loading-spinner" />
+                    <p>Loading 3D view...</p>
+                  </div>
                 </div>
-              </div>
-            }>
-              <MassSpring3D
-                visualization2D={metadata?.visualization_2d}
-                systemInfo={systemInfo}
-              />
-            </Suspense>
+              }>
+                <MassSpring3D
+                  visualization2D={metadata?.visualization_2d}
+                  systemInfo={systemInfo}
+                />
+              </Suspense>
+            </Scene3DBoundary>
           )}
         </div>
 

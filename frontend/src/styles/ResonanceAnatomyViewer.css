@@ -34,18 +34,20 @@
 }
 
 .ra-expression {
-    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    font-family: var(--font-data);
     font-size: 1rem;
     color: var(--text-primary);
     letter-spacing: 0.02em;
+    font-size-adjust: 0.46;
 }
 
 .ra-param-values {
     display: flex;
     gap: 12px;
-    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    font-family: var(--font-data);
     font-size: 0.85rem;
     color: var(--text-secondary);
+    font-size-adjust: 0.46;
 }
 
 /* -- Info cards row -- */
@@ -79,17 +81,19 @@
 
 .ra-card-label {
     color: var(--text-muted);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.91rem;
+    text-transform: none;
+    letter-spacing: normal;
     font-weight: 600;
+    font-style: italic;
 }
 
 .ra-card-value {
-    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    font-family: var(--font-data);
     font-size: 0.9rem;
     color: var(--text-primary);
     font-weight: 500;
+    font-size-adjust: 0.46;
 }
 
 .ra-card-note {
@@ -108,9 +112,10 @@
     background: var(--surface-color);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    font-family: var(--font-data);
     font-size: 0.9rem;
     flex-wrap: wrap;
+    font-size-adjust: 0.46;
 }
 
 .ra-frequency-bar--overdamped {
@@ -206,13 +211,13 @@
 
 /* -- Light theme overrides -- */
 [data-theme="light"] .ra-equation-banner {
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(244, 240, 227, 0.98);
 }
 
 [data-theme="light"] .ra-info-card {
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(244, 240, 227, 0.98);
 }
 
 [data-theme="light"] .ra-frequency-bar {
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(244, 240, 227, 0.98);
 }

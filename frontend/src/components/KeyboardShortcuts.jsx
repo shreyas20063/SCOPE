@@ -9,7 +9,6 @@ import React, { useEffect, useCallback } from 'react';
 
 const SHORTCUTS = [
   { key: 'R', description: 'Reset simulation parameters to defaults' },
-  { key: 'D', description: 'Toggle dark/light mode' },
   { key: '?', description: 'Show keyboard shortcuts' },
   { key: 'Esc', description: 'Close dialog / Stop animation' },
   { key: 'Space', description: 'Play/Pause animation (animated simulations)' },

@@ -292,7 +292,7 @@ SIMULATION_CATALOG = [
             {"type": "button", "name": "play_pause", "label": "Play", "group": "Playback"},
             {"type": "button", "name": "step_backward", "label": "Step Back", "group": "Playback"},
             {"type": "button", "name": "step_forward", "label": "Step Forward", "group": "Playback"},
-            {"type": "button", "name": "reset", "label": "Reset", "group": "Playback"},
+            {"type": "button", "name": "rewind", "label": "Rewind", "group": "Playback"},
             {"type": "slider", "name": "time_shift", "label": "Time Position (t₀)", "min": -8, "max": 12, "step": 0.1, "default": 0, "unit": "", "group": "Playback"},
             {"type": "slider", "name": "animation_speed", "label": "Animation Speed", "min": 0.1, "max": 4.0, "step": 0.1, "default": 0.5, "unit": "x", "group": "Playback"},
         ],
@@ -454,30 +454,27 @@ SIMULATION_CATALOG = [
             # Image Mode Selection
             {"type": "select", "name": "image1_mode", "label": "Image 1 Mode", "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"}
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)", "description": "Every frequency is given the same magnitude; only the phase is kept. Any constant gives the same picture once the image is rescaled for display."},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)", "description": "Every frequency is given zero phase; only the magnitude is kept."}
             ], "default": "original", "group": "Fourier Mode", "visible_when": {"analysis_mode": "image"}},
             {"type": "select", "name": "image2_mode", "label": "Image 2 Mode", "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"}
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)", "description": "Every frequency is given the same magnitude; only the phase is kept. Any constant gives the same picture once the image is rescaled for display."},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)", "description": "Every frequency is given zero phase; only the magnitude is kept."}
             ], "default": "original", "group": "Fourier Mode", "visible_when": {"analysis_mode": "image"}},
             # Audio Source Selection
             {"type": "select", "name": "audio1_type", "label": "Audio 1 Signal", "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"}
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "sine", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
             {"type": "select", "name": "audio2_type", "label": "Audio 2 Signal", "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"}
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"}
             ], "default": "square", "group": "Audio Source", "visible_when": {"analysis_mode": "audio"}},
-            # Uniform Value Sliders (matching PyQt5 exactly)
-            {"type": "slider", "name": "uniform_magnitude", "label": "Uniform Magnitude", "min": 0.1, "max": 100.0, "step": 0.1, "default": 10.0, "unit": "", "group": "Uniform Values", "description": "Value for uniform magnitude replacement"},
-            {"type": "slider", "name": "uniform_phase", "label": "Uniform Phase", "min": -3.14, "max": 3.14, "step": 0.01, "default": 0.0, "unit": "rad", "group": "Uniform Values", "description": "Value for uniform phase replacement (-π to π)"},
         ],
         "default_params": {
             "analysis_mode": "image",
@@ -486,9 +483,7 @@ SIMULATION_CATALOG = [
             "image1_mode": "original",
             "image2_mode": "original",
             "audio1_type": "sine",
-            "audio2_type": "square",
-            "uniform_magnitude": 10.0,
-            "uniform_phase": 0.0
+            "audio2_type": "square"
         },
         "plots": [
             # Image mode: plots are empty — images delivered via visualization_data
@@ -599,10 +594,10 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqg_r", "label": "R (effort cost)", "min": 0.01, "max": 10,
              "step": 0.01, "default": 0.1, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_process_noise", "label": "Process noise σ²", "min": 0.001, "max": 1.0,
+            {"type": "slider", "name": "lqg_process_noise", "label": "Kalman Q (process σ²)", "description": "Kalman-filter design weight: the process-noise variance the observer assumes. No noise is added to the simulated plant.", "min": 0.001, "max": 1.0,
              "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_sensor_noise", "label": "Sensor noise σ²", "min": 0.001, "max": 1.0,
+            {"type": "slider", "name": "lqg_sensor_noise", "label": "Kalman R (sensor σ²)", "description": "Kalman-filter design weight: the sensor-noise variance the observer assumes. No noise is added to the simulated measurements.", "min": 0.001, "max": 1.0,
              "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
         ],
@@ -703,15 +698,15 @@ SIMULATION_CATALOG = [
                 {"value": "envelope", "label": "Envelope Detection"}
             ], "default": "dsb_sc", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
             {"type": "slider", "name": "am_carrier_freq", "label": "Carrier Frequency", "min": 1, "max": 20, "step": 1, "default": 5, "unit": "kHz", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
-            {"type": "slider", "name": "am_carrier_dc", "label": "Carrier DC Offset", "min": 0.0, "max": 2.0, "step": 0.1, "default": 1.2, "unit": "", "group": "AM Controls", "visible_when": {"demo_mode": "am"}},
+            {"type": "slider", "name": "am_carrier_dc", "label": "Carrier DC Offset", "min": 0.0, "max": 2.0, "step": 0.1, "default": 1.2, "unit": "", "group": "AM Controls", "visible_when": {"demo_mode": "am", "am_mode": ["am_carrier", "envelope"]}},
             # FM/PM Controls - mode selector first, then other params
             {"type": "select", "name": "fm_pm_mode", "label": "Mode", "options": [
                 {"value": "fm", "label": "FM (Frequency)"},
                 {"value": "pm", "label": "PM (Phase)"}
             ], "default": "fm", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
             {"type": "slider", "name": "fm_carrier_freq", "label": "Carrier Frequency", "min": 5, "max": 25, "step": 1, "default": 10, "unit": "kHz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
-            {"type": "slider", "name": "fm_deviation", "label": "Frequency Deviation (FM)", "min": 50, "max": 5000, "step": 50, "default": 1200, "unit": "Hz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
-            {"type": "slider", "name": "pm_sensitivity", "label": "Phase Sensitivity (PM)", "min": 0.2, "max": 10.0, "step": 0.1, "default": 1.2, "unit": "rad", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm"}},
+            {"type": "slider", "name": "fm_deviation", "label": "Frequency Deviation (FM)", "min": 50, "max": 5000, "step": 50, "default": 1200, "unit": "Hz", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm", "fm_pm_mode": "fm"}},
+            {"type": "slider", "name": "pm_sensitivity", "label": "Phase Sensitivity (PM)", "min": 0.2, "max": 10.0, "step": 0.1, "default": 1.2, "unit": "rad", "group": "FM/PM Controls", "visible_when": {"demo_mode": "fm_pm", "fm_pm_mode": "pm"}},
             # FDM Controls
             {"type": "slider", "name": "fdm_channels", "label": "Number of Channels", "min": 1, "max": 5, "step": 1, "default": 3, "unit": "", "group": "FDM Controls", "visible_when": {"demo_mode": "fdm"}},
             {"type": "slider", "name": "fdm_demod_channel", "label": "Demodulate Channel", "min": 1, "max": 5, "step": 1, "default": 1, "unit": "", "group": "FDM Controls", "visible_when": {"demo_mode": "fdm"}},
@@ -1010,10 +1005,10 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqg_r", "label": "R (effort cost)", "min": 0.01, "max": 10,
              "step": 0.01, "default": 0.1, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_process_noise", "label": "Process noise σ²", "min": 0.001, "max": 1.0,
+            {"type": "slider", "name": "lqg_process_noise", "label": "Kalman Q (process σ²)", "description": "Kalman-filter design weight: the process-noise variance the observer assumes. No noise is added to the simulated plant.", "min": 0.001, "max": 1.0,
              "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_sensor_noise", "label": "Sensor noise σ²", "min": 0.001, "max": 1.0,
+            {"type": "slider", "name": "lqg_sensor_noise", "label": "Kalman R (sensor σ²)", "description": "Kalman-filter design weight: the sensor-noise variance the observer assumes. No noise is added to the simulated measurements.", "min": 0.001, "max": 1.0,
              "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
         ],
@@ -1069,7 +1064,7 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "animation_speed", "label": "Animation Speed", "min": 0.5, "max": 3.0, "step": 0.5, "default": 1.0, "unit": "x", "group": "Playback"},
             {"type": "button", "name": "step_forward", "label": "Step Forward", "group": "Playback"},
             {"type": "button", "name": "step_backward", "label": "Step Back", "group": "Playback"},
-            {"type": "button", "name": "reset", "label": "Reset", "group": "Playback"},
+            {"type": "button", "name": "restart", "label": "Rewind", "group": "Playback"},  # rewind, keep settings (BUG-207)
             {"type": "button", "name": "play_pause", "label": "Play", "group": "Playback"},
         ],
         "default_params": {
@@ -1465,7 +1460,7 @@ SIMULATION_CATALOG = [
     {
         "id": "ct_impulse_response",
         "name": "CT Impulse Response Builder",
-        "description": "Build the continuous-time impulse response e^(pt)u(t) term-by-term from the Taylor/operator series expansion A(1 + pA + p\u00b2A\u00b2 + \u2026)\u03b4(t). Watch partial sums converge to the exact exponential for stable poles (p < 0) and diverge for unstable poles (p > 0).",
+        "description": "Build the continuous-time impulse response e^(pt)u(t) term-by-term from the Taylor/operator series expansion A(1 + pA + p\u00b2A\u00b2 + \u2026)\u03b4(t). The series converges for every p: the partial sums approach a decaying exponential for stable poles (p < 0) and a growing one for unstable poles (p > 0).",
         "category": "Signal Processing",
         "thumbnail": "\u2211",
         "tags": [
@@ -1654,7 +1649,7 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "pole_real", "label": "Pole 1 Real", "min": -1.5, "max": 1.5, "step": 0.01, "default": 0.7, "group": "Poles",
              "visible_when": {"signal_family": ["right_exponential", "left_exponential", "two_sided", "second_order"]}},
             {"type": "slider", "name": "pole_imag", "label": "Pole 1 Imaginary", "min": -1.5, "max": 1.5, "step": 0.01, "default": 0.0, "group": "Poles",
-             "visible_when": {"signal_family": ["right_exponential", "left_exponential", "two_sided", "second_order"]}},
+             "visible_when": {"signal_family": ["two_sided", "second_order"]}},
             {"type": "slider", "name": "pole2_real", "label": "Pole 2 Real", "min": -1.5, "max": 1.5, "step": 0.01, "default": -0.5, "group": "Poles",
              "visible_when": {"signal_family": ["two_sided", "second_order"]}},
             {"type": "slider", "name": "pole2_imag", "label": "Pole 2 Imaginary", "min": -1.5, "max": 1.5, "step": 0.01, "default": 0.0, "group": "Poles",
@@ -1674,7 +1669,10 @@ SIMULATION_CATALOG = [
                 {"value": "auto_causal", "label": "Causal (outside all poles)"},
                 {"value": "auto_anticausal", "label": "Anti-causal (inside all poles)"},
                 {"value": "annular", "label": "Annular Ring (two-sided)"},
-            ], "default": "auto_causal", "group": "Region of Convergence"},
+            ], "default": "auto_causal", "group": "Region of Convergence",
+             # right/left-sided families fix their own ROC; the selector did
+             # nothing there (BUG-230)
+             "visible_when": {"signal_family": ["two_sided", "second_order", "damped_sinusoid", "custom_rational"]}},
 
             {"type": "slider", "name": "num_samples", "label": "Samples", "min": 10, "max": 60, "step": 1, "default": 30, "group": "Display"},
             {"type": "checkbox", "name": "show_convergence", "label": "Show Convergence", "default": False, "group": "Display"},
@@ -1871,24 +1869,21 @@ SIMULATION_CATALOG = [
                 "type": "slider", "name": "pole1_real",
                 "label": "Pole 1 (Re)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": -1.0, "unit": "", "group": "Poles",
+                # each pole slider only where its family reads it; Custom uses
+                # the coefficients and pole 2 (Im) was read by no family (BUG-244)
+                "visible_when": {"signal_family": ["right_exponential", "left_exponential", "two_sided", "sum_exponentials", "second_order"]},
             },
             {
                 "type": "slider", "name": "pole1_imag",
                 "label": "Pole 1 (Im)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": 0.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["second_order", "custom_rational"]},
+                "visible_when": {"signal_family": "second_order"},
             },
             {
                 "type": "slider", "name": "pole2_real",
                 "label": "Pole 2 (Re)", "min": -5.0, "max": 5.0, "step": 0.1,
                 "default": 2.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["two_sided", "sum_exponentials", "second_order"]},
-            },
-            {
-                "type": "slider", "name": "pole2_imag",
-                "label": "Pole 2 (Im)", "min": -5.0, "max": 5.0, "step": 0.1,
-                "default": 0.0, "unit": "", "group": "Poles",
-                "visible_when": {"signal_family": ["second_order", "custom_rational"]},
+                "visible_when": {"signal_family": ["two_sided", "sum_exponentials"]},
             },
             {
                 "type": "select", "name": "roc_selection",
@@ -1899,6 +1894,8 @@ SIMULATION_CATALOG = [
                     {"value": "strip", "label": "Strip (between poles)"},
                 ],
                 "default": "auto_causal", "group": "ROC",
+                # right/left-sided and two-sided force their own ROC
+                "visible_when": {"signal_family": ["sum_exponentials", "second_order", "custom_rational"]},
             },
             {
                 "type": "slider", "name": "time_range",
@@ -2185,7 +2182,7 @@ SIMULATION_CATALOG = [
     {
         "id": "eigenfunction_tester",
         "name": "Eigenfunction Tester Lab",
-        "description": "Test which signals are eigenfunctions of LTI systems. Complex exponentials e^{st} are eigenfunctions of ALL LTI systems with eigenvalue H(s). Verify this for multiple systems and signal types, with vector diagrams in the s-plane.",
+        "description": "Test which signals are eigenfunctions of LTI systems. A complex exponential e^{st} is an eigenfunction of every LTI system whose transfer function converges at s (s in the ROC), with eigenvalue H(s). Verify this for multiple systems and signal types, with vector diagrams in the s-plane.",
         "category": "Transforms",
         "thumbnail": "\u03bb",
         "tags": [
@@ -3023,6 +3020,8 @@ SIMULATION_CATALOG = [
                     {"value": "lead_lag", "label": "Lead/Lag: K(s+z)/(s+p)"},
                     {"value": "two_real_poles", "label": "Two Poles: K/((s+a)(s+b))"},
                     {"value": "integrator_pole", "label": "Integrator: K/(s(s+a))"},
+                    {"value": "marginally_stable", "label": "Marginally Stable: K/(s(s+1)(s+2))"},
+                    {"value": "high_gm_low_pm", "label": "High GM, Low PM: K/(s(5s+1)(0.05s+1))"},
                     {"value": "custom", "label": "Custom Coefficients"},
                 ],
                 "default": "second_order",
@@ -3159,10 +3158,11 @@ SIMULATION_CATALOG = [
                     {"value": "stable_simple", "label": "Stable: K/(s+1)(s+2)"},
                     {"value": "stable_second_order", "label": "2nd Order: K\u03c9\u2080\u00b2/(s\u00b2+2\u03b6\u03c9\u2080s+\u03c9\u2080\u00b2)"},
                     {"value": "unstable_third_order", "label": "Type-1: K/(s(s+1)(s+2))"},
-                    {"value": "conditionally_stable", "label": "Conditional: K(s+6)/(s(s+1)(s+3)(s+4))"},
+                    {"value": "conditionally_stable", "label": "Conditional: K(s\u00b2+2s+4)/(s(s+4)(s+6)(s\u00b2+1.4s+1))"},
                     {"value": "rhp_pole_stable", "label": "RHP Pole: K(s+3)/((s\u22121)(s+2))"},
                     {"value": "double_integrator", "label": "Double Integrator: K/s\u00b2"},
-                    {"value": "time_delay", "label": "Time Delay: Ke^(\u2212sT)/(s+1) [Pad\u00e9]"},
+                    {"value": "time_delay", "label": "Time Delay: Ke^(\u2212sT)/(s+a) [Pad\u00e9]"},
+                    {"value": "non_minimum_phase", "label": "NMP: K(s\u22122)/((s+1)(s+b))"},
                     {"value": "custom", "label": "Custom Coefficients"},
                 ],
                 "default": "stable_simple",
@@ -3172,8 +3172,8 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "omega_0", "label": "Natural Freq \u03c9\u2080", "min": 0.5, "max": 50.0, "step": 0.5, "default": 5.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": "stable_second_order"}},
             {"type": "slider", "name": "zeta", "label": "Damping \u03b6", "min": 0.05, "max": 2.0, "step": 0.01, "default": 0.5, "group": "Parameters", "visible_when": {"preset": "stable_second_order"}},
             {"type": "slider", "name": "pole_a", "label": "Pole a", "min": 0.1, "max": 20.0, "step": 0.1, "default": 1.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": ["stable_simple", "unstable_third_order", "time_delay"]}},
-            {"type": "slider", "name": "pole_b", "label": "Pole b", "min": 0.1, "max": 20.0, "step": 0.1, "default": 2.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": ["stable_simple", "unstable_third_order", "rhp_pole_stable"]}},
-            {"type": "slider", "name": "zero_z", "label": "Zero z", "min": 0.1, "max": 20.0, "step": 0.1, "default": 3.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": ["conditionally_stable", "rhp_pole_stable"]}},
+            {"type": "slider", "name": "pole_b", "label": "Pole b", "min": 0.1, "max": 20.0, "step": 0.1, "default": 2.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": ["stable_simple", "unstable_third_order", "rhp_pole_stable", "non_minimum_phase"]}},
+            {"type": "slider", "name": "zero_z", "label": "Zero z", "min": 0.1, "max": 20.0, "step": 0.1, "default": 3.0, "unit": "rad/s", "group": "Parameters", "visible_when": {"preset": "rhp_pole_stable"}},
             {"type": "slider", "name": "delay_T", "label": "Delay T", "min": 0.01, "max": 5.0, "step": 0.01, "default": 0.5, "unit": "s", "group": "Parameters", "visible_when": {"preset": "time_delay"}},
             {"type": "expression", "name": "custom_num", "label": "Numerator coeffs (high\u2192low)", "default": "1", "group": "Custom TF", "visible_when": {"preset": "custom"}},
             {"type": "expression", "name": "custom_den", "label": "Denominator coeffs (high\u2192low)", "default": "1, 3, 2", "group": "Custom TF", "visible_when": {"preset": "custom"}},
@@ -3449,7 +3449,8 @@ SIMULATION_CATALOG = [
              ],
              "default": "type1", "group": "Plant"},
             {"type": "slider", "name": "plant_K", "label": "Plant Gain K",
-             "min": 0.1, "max": 50, "step": 0.1, "default": 1.0, "group": "Plant"},
+             "min": 0.1, "max": 50, "step": 0.1, "default": 1.0, "group": "Plant",
+             "visible_when": {"plant_preset": ["first_order", "type1", "second_order", "type1_two_poles", "dc_motor"]}},
             {"type": "slider", "name": "plant_wn", "label": "Natural Freq \u03c9n",
              "min": 0.5, "max": 20, "step": 0.1, "default": 4.0, "unit": "rad/s", "group": "Plant",
              "visible_when": {"plant_preset": "second_order"}},
@@ -3656,11 +3657,12 @@ SIMULATION_CATALOG = [
                 {"value": "van_der_pol", "label": "Van der Pol + Input"},
                 {"value": "custom", "label": "Custom ODE"},
             ], "default": "inverted_pendulum", "group": "Plant"},
+            # Only the pendulum has more than one equilibrium; the other presets
+            # have one, so "Equilibrium 2/3" were inert or duplicates (BUG-301)
             {"type": "select", "name": "equilibrium_idx", "label": "Equilibrium", "options": [
-                {"value": "0", "label": "Equilibrium 1"},
-                {"value": "1", "label": "Equilibrium 2"},
-                {"value": "2", "label": "Equilibrium 3"},
-            ], "default": "0", "group": "Plant"},
+                {"value": "0", "label": "Upright (\u03b8 = \u03c0)"},
+                {"value": "1", "label": "Hanging (\u03b8 = 0)"},
+            ], "default": "0", "group": "Plant", "visible_when": {"plant_preset": "inverted_pendulum"}},
             {"type": "select", "name": "controller_method", "label": "Controller", "options": [
                 {"value": "lqr", "label": "LQR (Linear Quadratic Regulator)"},
                 {"value": "pole_placement", "label": "Pole Placement"},
@@ -3672,13 +3674,13 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqr_q2", "label": "Q₂₂", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
              "visible_when": {"controller_method": "lqr"}},
             {"type": "slider", "name": "lqr_q3", "label": "Q₃₃", "min": 0.01, "max": 100, "step": 0.01, "default": 10.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "lqr_q4", "label": "Q₄₄", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "lqr_r1", "label": "R₁₁", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
              "visible_when": {"controller_method": "lqr"}},
             {"type": "slider", "name": "lqr_r2", "label": "R₂₂ (MIMO)", "min": 0.01, "max": 100, "step": 0.01, "default": 1.0, "group": "LQR Weights",
-             "visible_when": {"controller_method": "lqr"}},
+             "visible_when": {"controller_method": "lqr", "plant_preset": ["coupled_tanks", "custom"]}},
 
             # Pole placement
             {"type": "slider", "name": "pole_real_1", "label": "Pole 1 Real", "min": -20, "max": 0, "step": 0.1, "default": -2.0, "group": "Desired Poles",
@@ -3690,19 +3692,19 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "pole_imag_2", "label": "Pole 2 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
              "visible_when": {"controller_method": "pole_placement"}},
             {"type": "slider", "name": "pole_real_3", "label": "Pole 3 Real", "min": -20, "max": 0, "step": 0.1, "default": -4.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_imag_3", "label": "Pole 3 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_real_4", "label": "Pole 4 Real", "min": -20, "max": 0, "step": 0.1, "default": -5.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
             {"type": "slider", "name": "pole_imag_4", "label": "Pole 4 Imag", "min": -10, "max": 10, "step": 0.1, "default": 0.0, "group": "Desired Poles",
-             "visible_when": {"controller_method": "pole_placement"}},
+             "visible_when": {"controller_method": "pole_placement", "plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
 
             # Initial condition offsets
             {"type": "slider", "name": "ic_offset_1", "label": "IC offset x₁", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition"},
             {"type": "slider", "name": "ic_offset_2", "label": "IC offset x₂", "min": -5, "max": 5, "step": 0.1, "default": 0.1, "group": "Initial Condition"},
-            {"type": "slider", "name": "ic_offset_3", "label": "IC offset x₃", "min": -5, "max": 5, "step": 0.1, "default": 0.2, "group": "Initial Condition"},
-            {"type": "slider", "name": "ic_offset_4", "label": "IC offset x₄", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition"},
+            {"type": "slider", "name": "ic_offset_3", "label": "IC offset x₃", "min": -5, "max": 5, "step": 0.1, "default": 0.2, "group": "Initial Condition", "visible_when": {"plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
+            {"type": "slider", "name": "ic_offset_4", "label": "IC offset x₄", "min": -5, "max": 5, "step": 0.1, "default": 0.0, "group": "Initial Condition", "visible_when": {"plant_preset": ["inverted_pendulum", "ball_and_beam", "custom"]}},
 
             # Simulation
             {"type": "slider", "name": "sim_time", "label": "Sim Time", "min": 1, "max": 30, "step": 0.5, "default": 10.0, "unit": "s", "group": "Simulation"},
@@ -3712,11 +3714,11 @@ SIMULATION_CATALOG = [
             {"type": "select", "name": "projection_x", "label": "Phase X-axis", "options": [
                 {"value": "0", "label": "State 1"}, {"value": "1", "label": "State 2"},
                 {"value": "2", "label": "State 3"}, {"value": "3", "label": "State 4"},
-            ], "default": "0", "group": "Display"},
+            ], "default": "2", "group": "Display"},
             {"type": "select", "name": "projection_y", "label": "Phase Y-axis", "options": [
                 {"value": "0", "label": "State 1"}, {"value": "1", "label": "State 2"},
                 {"value": "2", "label": "State 3"}, {"value": "3", "label": "State 4"},
-            ], "default": "2", "group": "Display"},
+            ], "default": "3", "group": "Display"},
             {"type": "button", "name": "compute_roa", "label": "Compute Region of Attraction", "group": "Analysis"},
 
             # Custom ODE
@@ -3758,7 +3760,7 @@ SIMULATION_CATALOG = [
             "pole_real_4": -5.0, "pole_imag_4": 0.0,
             "ic_offset_1": 0.0, "ic_offset_2": 0.1,
             "ic_offset_3": 0.2, "ic_offset_4": 0.0,
-            "sim_time": 10.0, "projection_x": "0", "projection_y": "2",
+            "sim_time": 10.0, "projection_x": "2", "projection_y": "3",
             "show_linear": True, "show_vector_field": True, "show_streamlines": True,
             "n_states_custom": "2", "n_inputs_custom": "1",
             "f1_expr": "x2", "f2_expr": "-sin(x1) - 0.5*x2 + u1",
@@ -3892,12 +3894,6 @@ SIMULATION_CATALOG = [
                 "min": 1, "max": 50, "step": 1, "default": 10, "unit": "s",
                 "group": "Simulation",
             },
-            {
-                "type": "slider", "name": "step_input_channel", "label": "Step Input Channel",
-                "min": 0, "max": 3, "step": 1, "default": 0,
-                "group": "Simulation",
-                "description": "Which input channel receives the unit step (0-indexed).",
-            },
         ],
         "default_params": {
             "preset": "aircraft_lateral",
@@ -3912,7 +3908,6 @@ SIMULATION_CATALOG = [
             "qw_diag": "0.1, 0.1, 0.1, 0.1",
             "rv_diag": "1, 1",
             "time_span": 10,
-            "step_input_channel": 0,
         },
         "plots": [
             {"id": "step_response_grid", "title": "MIMO Step Response", "description": "Step response matrix \u2014 each subplot shows one output's response to one input's unit step"},
@@ -4004,10 +3999,10 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqg_r", "label": "R (effort cost)",
              "min": 0.01, "max": 10, "step": 0.01, "default": 0.1, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_process_noise", "label": "Process noise σ²",
+            {"type": "slider", "name": "lqg_process_noise", "label": "Kalman Q (process σ²)", "description": "Kalman-filter design weight: the process-noise variance the observer assumes. No noise is added to the simulated plant.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_sensor_noise", "label": "Sensor noise σ²",
+            {"type": "slider", "name": "lqg_sensor_noise", "label": "Kalman R (sensor σ²)", "description": "Kalman-filter design weight: the sensor-noise variance the observer assumes. No noise is added to the simulated measurements.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
         ],
@@ -4112,10 +4107,10 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqg_r", "label": "R (effort cost)",
              "min": 0.01, "max": 10, "step": 0.01, "default": 0.1, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_process_noise", "label": "Process noise \u03c3\u00b2",
+            {"type": "slider", "name": "lqg_process_noise", "label": "Kalman Q (process \u03c3\u00b2)", "description": "Kalman-filter design weight: the process-noise variance the observer assumes. No noise is added to the simulated plant.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_sensor_noise", "label": "Sensor noise \u03c3\u00b2",
+            {"type": "slider", "name": "lqg_sensor_noise", "label": "Kalman R (sensor \u03c3\u00b2)", "description": "Kalman-filter design weight: the sensor-noise variance the observer assumes. No noise is added to the simulated measurements.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
         ],
@@ -4248,10 +4243,10 @@ SIMULATION_CATALOG = [
             {"type": "slider", "name": "lqg_r2", "label": "R\u2082\u2082 (q\u2082 effort)",
              "min": 0.01, "max": 10, "step": 0.01, "default": 1.0, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_process_noise", "label": "Process noise \u03c3\u00b2",
+            {"type": "slider", "name": "lqg_process_noise", "label": "Kalman Q (process \u03c3\u00b2)", "description": "Kalman-filter design weight: the process-noise variance the observer assumes. No noise is added to the simulated plant.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
-            {"type": "slider", "name": "lqg_sensor_noise", "label": "Sensor noise \u03c3\u00b2",
+            {"type": "slider", "name": "lqg_sensor_noise", "label": "Kalman R (sensor \u03c3\u00b2)", "description": "Kalman-filter design weight: the sensor-noise variance the observer assumes. No noise is added to the simulated measurements.",
              "min": 0.001, "max": 1.0, "step": 0.001, "default": 0.01, "group": "LQG Design",
              "visible_when": {"controller": "lqg"}},
         ],

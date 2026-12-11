@@ -205,6 +205,14 @@ def _to_modal_form(
         col += 2
         j += 2  # Skip conjugate pair
 
+    # A repeated eigenvalue without a full set of eigenvectors (defective A)
+    # has no diagonal modal form. np.linalg.eig still returns nearly parallel
+    # vectors, so T is "invertible" — diagonalising anyway gave B ≈ ±1e8 for
+    # 1/(s+1)² and broke scipy's Bode (BUG-264). Treat an ill-conditioned T as
+    # defective and use the real Schur (Jordan-like) form.
+    if np.linalg.cond(T) > 1e8:
+        return _to_jordan_form(A, B, C, D)
+
     # Apply similarity transformation
     try:
         T_inv = np.linalg.inv(T)
@@ -401,8 +409,12 @@ def minreal(
 
             info["hsv"] = hsv.tolist()
 
-            # Find states to keep
-            keep_mask = hsv > tol
+            # Find states to keep. Judge HSVs relative to the largest: the
+            # redundant states of a block-diagonal MIMO realization come out
+            # of the Gramian solve at ~1.5e-8 (numerical zero), just above the
+            # absolute 1e-8, so 3 were kept and the truncated model showed
+            # fake poles (−0.165 ± 1.30j, −0.087) for a 2×2 TF (BUG-266).
+            keep_mask = hsv > max(tol, 1e-6 * float(hsv[0]))
             n_keep = int(np.sum(keep_mask))
             if n_keep == 0:
                 n_keep = 1  # Keep at least one state

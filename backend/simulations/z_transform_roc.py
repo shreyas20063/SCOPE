@@ -196,20 +196,15 @@ class ZTransformROCSimulator(BaseSimulator):
         family = self.parameters["signal_family"]
 
         if family in ("right_exponential", "left_exponential"):
-            a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
+            # Single-sided exponential x[n] = a^n u[n] is a REAL signal: use pole_real
+            # only. A complex a would require a conjugate pair, i.e. a two-pole system
+            # that is NOT the a^n u[n] this family is labelled as (see BUG-094).
+            a = complex(float(self.parameters["pole_real"]), 0.0)
             self._poles = np.array([a])
-            if abs(a.imag) > 1e-6:
-                self._poles = np.array([a, np.conj(a)])
             self._zeros = np.array([])
-            # H(z) = 1 / (1 - a*z^{-1})  =>  num=[1], den=[1, -a]
-            if len(self._poles) == 2:
-                self._num_coeffs = np.array([1.0])
-                self._den_coeffs = np.real(np.polymul([1.0], np.polymul(
-                    [1.0, -self._poles[0]], [1.0, -self._poles[1]]
-                )))
-            else:
-                self._num_coeffs = np.array([1.0])
-                self._den_coeffs = np.array([1.0, -float(a.real)])
+            # H(z) = 1 / (1 - a z^{-1})  =>  num=[1], den=[1, -a]
+            self._num_coeffs = np.array([1.0])
+            self._den_coeffs = np.array([1.0, -a.real])
 
         elif family == "two_sided":
             a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
@@ -309,8 +304,14 @@ class ZTransformROCSimulator(BaseSimulator):
             self._roc_outer = min(radii)
         elif roc_sel == "annular":
             if len(radii) >= 2:
-                self._roc_inner = min(radii)
-                self._roc_outer = max(radii)
+                # An ROC is bounded by poles but contains none: take a ring
+                # between ADJACENT pole radii. min..max contained the middle
+                # poles once there were 3+ radii (BUG-231). Prefer the ring
+                # holding |z| = 1 (the stable two-sided system), else the
+                # innermost ring.
+                rings = list(zip(radii[:-1], radii[1:]))
+                ring = next((r for r in rings if r[0] < 1.0 < r[1]), rings[0])
+                self._roc_inner, self._roc_outer = ring
             else:
                 # Can't form annular with single radius, fall back to causal
                 self._roc_inner = max(radii)
@@ -334,6 +335,8 @@ class ZTransformROCSimulator(BaseSimulator):
         if len(self._poles) == 0:
             self._residues = np.array([])
             self._residue_poles = np.array([])
+            # No poles: H(z) is the polynomial b(z⁻¹) itself
+            self._direct = np.array(self._num_coeffs, dtype=float) / float(self._den_coeffs[0])
             return
 
         try:
@@ -341,10 +344,14 @@ class ZTransformROCSimulator(BaseSimulator):
             r, p, k = sp_signal.residuez(self._num_coeffs, self._den_coeffs)
             self._residues = r
             self._residue_poles = p
+            # Direct (FIR) part k₀ + k₁z⁻¹ + … of an improper H(z); it inverts
+            # to k_i·δ[n − i] for any ROC and used to be dropped (BUG-227).
+            self._direct = np.real_if_close(np.atleast_1d(k))
         except Exception:
             # Fallback: simple residues for first-order poles
             self._residues = np.ones(len(self._poles))
             self._residue_poles = self._poles.copy()
+            self._direct = np.array([])
 
     def _compute_time_domain(self) -> None:
         """Compute inverse Z-transform based on ROC selection."""
@@ -355,7 +362,20 @@ class ZTransformROCSimulator(BaseSimulator):
         x_pos = np.zeros(N)
         x_neg = np.zeros(N)
 
+        # residuez lists a pole of multiplicity M as M consecutive entries whose
+        # terms are r/(1 - p z⁻¹)^m, m = 1..M. 1/(1 - p z⁻¹)^m inverts to
+        # C(n+m-1, m-1)·pⁿ (right-sided) or -C(n+m-1, m-1)·pⁿ (left-sided);
+        # every term used to be inverted as a simple pole (BUG-226).
+        def binom_poly(n_arr: np.ndarray, m: int) -> np.ndarray:
+            out = np.ones(len(n_arr))
+            for j in range(1, m):
+                out = out * (n_arr + j) / j
+            return out
+
+        mult, prev_pole = 0, None
         for i, (residue, pole) in enumerate(zip(self._residues, self._residue_poles)):
+            mult = mult + 1 if prev_pole is not None and abs(pole - prev_pole) < 1e-9 else 1
+            prev_pole = pole
             r_pole = abs(pole)
 
             # Determine if this pole is inside or outside the ROC
@@ -365,20 +385,24 @@ class ZTransformROCSimulator(BaseSimulator):
                 self._roc_outer == float("inf") and r_pole <= self._roc_inner + 1e-9
             ):
                 # Pole is inside ROC -> right-sided: residue * pole^n * u[n]
-                contribution = residue * np.power(pole, n_pos)
+                contribution = residue * binom_poly(n_pos, mult) * np.power(pole, n_pos)
                 x_pos += np.real(contribution)
             elif self._roc_outer != float("inf") and r_pole > self._roc_outer - 1e-9:
                 # Pole is outside ROC -> left-sided: -residue * pole^n * u[-n-1]
-                contribution = -residue * np.power(pole, n_neg)
+                contribution = -residue * binom_poly(n_neg, mult) * np.power(pole, n_neg)
                 x_neg += np.real(contribution)
             elif self._is_causal:
                 # Default causal: right-sided
-                contribution = residue * np.power(pole, n_pos)
+                contribution = residue * binom_poly(n_pos, mult) * np.power(pole, n_pos)
                 x_pos += np.real(contribution)
             else:
                 # Default anti-causal: left-sided
-                contribution = -residue * np.power(pole, n_neg)
+                contribution = -residue * binom_poly(n_neg, mult) * np.power(pole, n_neg)
                 x_neg += np.real(contribution)
+
+        for i, k_i in enumerate(getattr(self, "_direct", np.array([]))):
+            if i < N:
+                x_pos[i] += float(np.real(k_i))
 
         # Combine
         has_left = np.any(np.abs(x_neg) > 1e-12)
@@ -418,26 +442,34 @@ class ZTransformROCSimulator(BaseSimulator):
             self._roc_outer == float("inf") or z_eval_r < self._roc_outer
         )
 
-        # Only compute right-sided partial sums for now
-        N = min(K, len(self._x_full))
-        # Use the right-sided portion of x[n] for n >= 0
-        n_pos_mask = self._n_full >= 0
-        x_right = self._x_full[n_pos_mask]
+        # Symmetric partial sums S_K = Σ_{|n|<K} x[n]·z₀⁻ⁿ. Summing only n ≥ 0
+        # left anti-causal and two-sided sequences with no partial sums at all
+        # (BUG-229); for right-sided sequences this is the same series.
+        x_by_n = dict(zip(self._n_full.astype(int).tolist(), self._x_full.tolist()))
+        # no more terms than the computed samples (no flat tail of zeros)
+        max_abs_n = int(np.max(np.abs(self._n_full))) if len(self._n_full) else -1
+        K = min(K, max_abs_n + 1)
 
         partial_sums_real = []
         partial_sums_imag = []
         running_sum = 0.0 + 0.0j
         k_values = []
 
-        for k in range(min(K, len(x_right))):
-            running_sum += x_right[k] * z_eval ** (-k)
+        for k in range(K):
+            running_sum += x_by_n.get(k, 0.0) * z_eval ** (-k)
+            if k > 0:
+                running_sum += x_by_n.get(-k, 0.0) * z_eval ** k
             partial_sums_real.append(float(running_sum.real))
             partial_sums_imag.append(float(running_sum.imag))
             k_values.append(k)
 
-        # Closed form H(z_eval)
+        # Closed form H(z_eval). The coefficients are in powers of z⁻¹, so
+        # evaluate Σ b_k w^k / Σ a_k w^k at w = 1/z; polyval(b, z) treated them
+        # as powers of z and gave 1/(z − a) for 1/(1 − a z⁻¹) (BUG-228).
         try:
-            hz_val = np.polyval(self._num_coeffs, z_eval) / np.polyval(self._den_coeffs, z_eval)
+            w = 1.0 / z_eval
+            hz_val = (np.polyval(self._num_coeffs[::-1], w)
+                      / np.polyval(self._den_coeffs[::-1], w))
         except Exception:
             hz_val = 0.0 + 0.0j
 
@@ -465,11 +497,8 @@ class ZTransformROCSimulator(BaseSimulator):
         family = self.parameters["signal_family"]
 
         if family in ("right_exponential", "left_exponential"):
-            a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
-            if abs(a.imag) < 1e-6:
-                return f"1 / (1 - {a.real:.3g}z\u207b\u00b9)"
-            else:
-                return f"1 / (1 - ({a.real:.2g}+{a.imag:.2g}j)z\u207b\u00b9)(1 - ({a.real:.2g}-{a.imag:.2g}j)z\u207b\u00b9)"
+            a = float(self.parameters["pole_real"])
+            return f"1 / (1 - {a:.3g}z\u207b\u00b9)"
 
         elif family == "two_sided":
             a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
@@ -521,15 +550,11 @@ class ZTransformROCSimulator(BaseSimulator):
         """Build title string for time-domain plot."""
         family = self.parameters["signal_family"]
         if family == "right_exponential":
-            a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
-            if abs(a.imag) < 1e-6:
-                return f"x[n] = ({a.real:.3g})\u207f u[n]  (causal)"
-            return f"x[n] = ({a:.2g})\u207f u[n]  (causal)"
+            a = float(self.parameters["pole_real"])
+            return f"x[n] = ({a:.3g})\u207f u[n]  (causal)"
         elif family == "left_exponential":
-            a = complex(self.parameters["pole_real"], self.parameters["pole_imag"])
-            if abs(a.imag) < 1e-6:
-                return f"x[n] = -({a.real:.3g})\u207f u[-n-1]  (anti-causal)"
-            return f"x[n] = -({a:.2g})\u207f u[-n-1]  (anti-causal)"
+            a = float(self.parameters["pole_real"])
+            return f"x[n] = -({a:.3g})\u207f u[-n-1]  (anti-causal)"
         elif family == "damped_sinusoid":
             r = self.parameters["r_magnitude"]
             w0 = self.parameters["omega_0"]

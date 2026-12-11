@@ -1,14 +1,4 @@
-"""
-Cascade ↔ Parallel Decomposition Workbench
-
-Decomposes a second-order DT system into three equivalent forms:
-  - Original (direct form): y[n] = a₁·y[n-1] + a₂·y[n-2] + x[n]
-  - Cascade (series): H(z) = H₁(z)·H₂(z)
-  - Parallel (partial fractions): H(z) = A₁/(1-p₁z⁻¹) + A₂/(1-p₂z⁻¹)
-
-Step-by-step factoring animation shows the algebra, and all three
-impulse responses overlay to prove equivalence.
-"""
+"""Cascade ↔ parallel decomposition of a 2nd-order DT system.   Textbook: Oppenheim DTSP §6.3 (cascade/parallel structures)."""
 
 from typing import Any, Dict, List, Optional
 
@@ -46,6 +36,8 @@ class CascadeParallelSimulator(BaseSimulator):
         "a2": -0.63,
     }
 
+
+    HUB_DOMAIN = "dt"  # discrete-time system (BUG-098; was inheriting "ct")
 
     def __init__(self, simulation_id: str) -> None:
         super().__init__(simulation_id)
@@ -147,7 +139,6 @@ class CascadeParallelSimulator(BaseSimulator):
 
         # Partial fraction coefficients
         if self._poles_are_repeated:
-            p = self._p1
             self._A1 = complex(1.0, 0.0)
             self._A2 = complex(1.0, 0.0)
         else:
@@ -163,24 +154,12 @@ class CascadeParallelSimulator(BaseSimulator):
             h[i] = a1 * h[i - 1] + (a2 * h[i - 2] if i >= 2 else 0.0)
         self._h_original = self._clamp(h)
 
-        # 2) Cascade form (convolve two first-order impulse responses)
+        # 2) Cascade form: h[n] = h₁[n] * h₂[n], h_i[n] = p_iⁿ.
+        # Complex convolution then real part; real poles give zero imaginary part.
         n = self._n
-        if self._poles_are_complex:
-            h1 = np.real(self._p1 ** n)
-            h2 = np.real(self._p2 ** n)
-            h_cascade_full = np.convolve(
-                np.real(self._p1 ** np.arange(N)),
-                np.real(self._p2 ** np.arange(N)),
-            )[:N]
-            # For complex poles, direct convolution of real parts doesn't work.
-            # Use the full complex convolution and take the real part.
-            h1c = self._p1 ** np.arange(N)
-            h2c = self._p2 ** np.arange(N)
-            h_cascade_full = np.real(np.convolve(h1c, h2c))[:N]
-        else:
-            h1 = np.real(self._p1 ** n)
-            h2 = np.real(self._p2 ** n)
-            h_cascade_full = np.convolve(h1, h2)[:N]
+        h1c = self._p1 ** np.arange(N)
+        h2c = self._p2 ** np.arange(N)
+        h_cascade_full = np.real(np.convolve(h1c, h2c))[:N]
         self._h_cascade = self._clamp(h_cascade_full)
 
         # 3) Parallel form (analytical)
@@ -199,81 +178,9 @@ class CascadeParallelSimulator(BaseSimulator):
             self._mode1 = self._clamp(np.real(self._A1 * self._p1 ** n))
             self._mode2 = self._clamp(np.real(self._A2 * self._p2 ** n))
 
-        # Build factoring steps
-        self._build_factoring_steps(a1, a2)
-
     def _clamp(self, arr: np.ndarray) -> np.ndarray:
         """Clamp values to prevent display explosion for unstable systems."""
         return np.clip(arr, -self.CLAMP_VALUE, self.CLAMP_VALUE)
-
-    def _build_factoring_steps(self, a1: float, a2: float) -> None:
-        """Build the step-by-step factoring description list."""
-        p1, p2 = self._p1, self._p2
-
-        def fmt_complex(z: complex) -> str:
-            if abs(z.imag) < 1e-10:
-                return f"{z.real:.4f}"
-            sign = "+" if z.imag >= 0 else "-"
-            return f"{z.real:.4f} {sign} {abs(z.imag):.4f}j"
-
-        def fmt_a2(val: float) -> str:
-            return f"+ {val:.4f}" if val >= 0 else f"- {abs(val):.4f}"
-
-        if self._poles_are_complex:
-            r = abs(p1)
-            theta = np.angle(p1)
-            pole_desc = f"r = {r:.4f}, θ = {np.degrees(theta):.1f}°"
-        elif self._poles_are_repeated:
-            pole_desc = f"Repeated pole at p = {p1.real:.4f}"
-        else:
-            pole_desc = f"p₁ = {p1.real:.4f}, p₂ = {p2.real:.4f}"
-
-        a2_sign = fmt_a2(a2)
-
-        self._factoring_steps = [
-            {
-                "step": 0,
-                "title": "Original System",
-                "equation": f"y[n] = {a1:.2f} y[n-1] {a2_sign} y[n-2] + x[n]",
-                "description": "Second-order difference equation with two feedback taps.",
-            },
-            {
-                "step": 1,
-                "title": "Factor the Characteristic Polynomial",
-                "equation": f"z² - ({a1:.2f})z - ({a2:.2f}) = (z - {fmt_complex(p1)})(z - {fmt_complex(p2)})",
-                "description": f"Discriminant = {self._discriminant:.4f}. {pole_desc}.",
-            },
-            {
-                "step": 2,
-                "title": "Cascade (Series) Form",
-                "equation": f"H(z) = 1/(1 - {fmt_complex(p1)} z⁻¹) · 1/(1 - {fmt_complex(p2)} z⁻¹)",
-                "description": "Two first-order sections in series — output of first feeds into second.",
-            },
-            {
-                "step": 3,
-                "title": "Partial Fraction → Parallel Form",
-                "equation": (
-                    f"H(z) = {fmt_complex(self._A1)}/(1 - {fmt_complex(p1)} z⁻¹) + {fmt_complex(self._A2)}/(1 - {fmt_complex(p2)} z⁻¹)"
-                    if not self._poles_are_repeated
-                    else f"H(z) = z/(z - {p1.real:.4f})²  →  h[n] = (n+1)·({p1.real:.4f})ⁿ"
-                ),
-                "description": (
-                    f"A₁ = {fmt_complex(self._A1)}, A₂ = {fmt_complex(self._A2)}"
-                    if not self._poles_are_repeated
-                    else "Repeated pole: partial fractions yield a polynomial-times-geometric mode."
-                ),
-            },
-            {
-                "step": 4,
-                "title": "Individual Geometric Modes",
-                "equation": (
-                    f"h[n] = {fmt_complex(self._A1)}·({fmt_complex(p1)})ⁿ + {fmt_complex(self._A2)}·({fmt_complex(p2)})ⁿ"
-                    if not self._poles_are_repeated
-                    else f"h[n] = ({p1.real:.4f})ⁿ + n·({p1.real:.4f})ⁿ = (n+1)·({p1.real:.4f})ⁿ"
-                ),
-                "description": "Separate colored curves show each mode; they sum to the total response.",
-            },
-        ]
 
     # ── Plot generation ──────────────────────────────────────────
 
@@ -324,6 +231,59 @@ class CascadeParallelSimulator(BaseSimulator):
 
         return plots
 
+    def _stem_traces(
+        self,
+        h: np.ndarray,
+        name: str,
+        line: Dict[str, Any],
+        marker: Dict[str, Any],
+        hovertemplate: str,
+    ) -> List[Dict[str, Any]]:
+        """One stem curve: N vertical lines (no legend) + one marker trace."""
+        n = self._n
+        traces: List[Dict[str, Any]] = [
+            {
+                "x": [int(n[i]), int(n[i])],
+                "y": [0, float(h[i])],
+                "type": "scatter",
+                "mode": "lines",
+                "line": line,
+                "showlegend": False,
+                "hoverinfo": "skip",
+            }
+            for i in range(len(n))
+        ]
+        traces.append({
+            "x": n.tolist(),
+            "y": h.tolist(),
+            "type": "scatter",
+            "mode": "markers",
+            "marker": marker,
+            "name": name,
+            "hovertemplate": hovertemplate,
+        })
+        return traces
+
+    def _stem_layout(self, prefix: str, title: str) -> Dict[str, Any]:
+        """Layout with title, x-range, dtick, uirevision fingerprint, and zero line."""
+        N = len(self._n)
+        a1 = self.parameters["a1"]
+        a2 = self.parameters["a2"]
+
+        layout = self._base_layout("n", "h[n]")
+        layout["title"] = {"text": title, "font": {"size": 14, "color": "#f1f5f9"}}
+        layout["yaxis"]["autorange"] = True
+        layout["xaxis"]["range"] = [-0.5, N - 0.5]
+        layout["xaxis"]["dtick"] = max(1, N // 20)
+        layout["uirevision"] = f"{prefix}-a1={a1}-a2={a2}-step={self._decomposition_step}"
+        layout["shapes"] = [{
+            "type": "line",
+            "x0": -0.5, "x1": N - 0.5,
+            "y0": 0, "y1": 0,
+            "line": {"color": "rgba(148,163,184,0.4)", "width": 1, "dash": "dash"},
+        }]
+        return layout
+
     def _make_stem_plot(
         self,
         plot_id: str,
@@ -335,85 +295,34 @@ class CascadeParallelSimulator(BaseSimulator):
         ghost_label: str = "original",
     ) -> Dict[str, Any]:
         """Build a stem plot with optional ghost overlay."""
-        n = self._n
-        N = len(n)
         traces: List[Dict[str, Any]] = []
 
-        # Ghost trace (original as faded overlay)
         if ghost is not None:
-            for i in range(N):
-                traces.append({
-                    "x": [int(n[i]), int(n[i])],
-                    "y": [0, float(ghost[i])],
-                    "type": "scatter",
-                    "mode": "lines",
-                    "line": {"color": "rgba(148,163,184,0.25)", "width": 1},
-                    "showlegend": False,
-                    "hoverinfo": "skip",
-                })
-            traces.append({
-                "x": n.tolist(),
-                "y": ghost.tolist(),
-                "type": "scatter",
-                "mode": "markers",
-                "marker": {"color": "rgba(148,163,184,0.35)", "size": 6},
-                "name": ghost_label,
-                "hovertemplate": "n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
-            })
+            traces.extend(self._stem_traces(
+                ghost,
+                ghost_label,
+                line={"color": "rgba(148,163,184,0.25)", "width": 1},
+                marker={"color": "rgba(148,163,184,0.35)", "size": 6},
+                hovertemplate="n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
+            ))
 
-        # Main stem lines
-        for i in range(N):
-            traces.append({
-                "x": [int(n[i]), int(n[i])],
-                "y": [0, float(h[i])],
-                "type": "scatter",
-                "mode": "lines",
-                "line": {"color": color, "width": 2},
-                "showlegend": False,
-                "hoverinfo": "skip",
-            })
-
-        # Main markers
-        traces.append({
-            "x": n.tolist(),
-            "y": h.tolist(),
-            "type": "scatter",
-            "mode": "markers",
-            "marker": {
+        traces.extend(self._stem_traces(
+            h,
+            name,
+            line={"color": color, "width": 2},
+            marker={
                 "color": color,
                 "size": 9,
                 "line": {"color": "rgba(0,0,0,0.3)", "width": 1},
             },
-            "name": name,
-            "hovertemplate": "n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
-        })
+            hovertemplate="n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
+        ))
 
-        # Fingerprint for uirevision: when params or step change, reset zoom
-        a1 = self.parameters["a1"]
-        a2 = self.parameters["a2"]
-        revision_key = f"{plot_id}-a1={a1}-a2={a2}-step={self._decomposition_step}"
-
-        layout = self._base_layout("n", "h[n]")
-        layout["title"] = {"text": title, "font": {"size": 14, "color": "#f1f5f9"}}
-        layout["yaxis"]["autorange"] = True
-        layout["xaxis"]["range"] = [-0.5, N - 0.5]
-        layout["xaxis"]["dtick"] = max(1, N // 20)
-        layout["uirevision"] = revision_key
-
-        # Zero line
-        layout["shapes"] = [{
-            "type": "line",
-            "x0": -0.5, "x1": N - 0.5,
-            "y0": 0, "y1": 0,
-            "line": {"color": "rgba(148,163,184,0.4)", "width": 1, "dash": "dash"},
-        }]
-
+        layout = self._stem_layout(plot_id, title)
         return {"id": plot_id, "title": title, "data": traces, "layout": layout}
 
     def _make_modes_plot(self) -> Dict[str, Any]:
         """Build the individual-modes plot with separate colored curves."""
-        n = self._n
-        N = len(n)
         traces: List[Dict[str, Any]] = []
 
         mode_configs = [
@@ -422,74 +331,28 @@ class CascadeParallelSimulator(BaseSimulator):
         ]
 
         for mode, color, mode_name in mode_configs:
-            # Mode stem lines
-            for i in range(N):
-                traces.append({
-                    "x": [int(n[i]), int(n[i])],
-                    "y": [0, float(mode[i])],
-                    "type": "scatter",
-                    "mode": "lines",
-                    "line": {"color": color, "width": 1.5, "dash": "dot"},
-                    "showlegend": False,
-                    "hoverinfo": "skip",
-                })
-            traces.append({
-                "x": n.tolist(),
-                "y": mode.tolist(),
-                "type": "scatter",
-                "mode": "markers",
-                "marker": {"color": color, "size": 7},
-                "name": mode_name,
-                "hovertemplate": "n=%{x}<br>%{y:.4g}<extra></extra>",
-            })
+            traces.extend(self._stem_traces(
+                mode,
+                mode_name,
+                line={"color": color, "width": 1.5, "dash": "dot"},
+                marker={"color": color, "size": 7},
+                hovertemplate="n=%{x}<br>%{y:.4g}<extra></extra>",
+            ))
 
         # Sum (total response) as solid stems
-        h_sum = self._h_parallel
-        for i in range(N):
-            traces.append({
-                "x": [int(n[i]), int(n[i])],
-                "y": [0, float(h_sum[i])],
-                "type": "scatter",
-                "mode": "lines",
-                "line": {"color": "#22d3ee", "width": 2},
-                "showlegend": False,
-                "hoverinfo": "skip",
-            })
-        traces.append({
-            "x": n.tolist(),
-            "y": h_sum.tolist(),
-            "type": "scatter",
-            "mode": "markers",
-            "marker": {
+        traces.extend(self._stem_traces(
+            self._h_parallel,
+            "Sum (total h[n])",
+            line={"color": "#22d3ee", "width": 2},
+            marker={
                 "color": "#22d3ee",
                 "size": 9,
                 "line": {"color": "rgba(0,0,0,0.3)", "width": 1},
             },
-            "name": "Sum (total h[n])",
-            "hovertemplate": "n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
-        })
+            hovertemplate="n=%{x}<br>h[n]=%{y:.4g}<extra></extra>",
+        ))
 
-        a1 = self.parameters["a1"]
-        a2 = self.parameters["a2"]
-        revision_key = f"modes-a1={a1}-a2={a2}-step={self._decomposition_step}"
-
-        layout = self._base_layout("n", "h[n]")
-        layout["title"] = {
-            "text": "Individual Modes",
-            "font": {"size": 14, "color": "#f1f5f9"},
-        }
-        layout["yaxis"]["autorange"] = True
-        layout["xaxis"]["range"] = [-0.5, N - 0.5]
-        layout["xaxis"]["dtick"] = max(1, N // 20)
-        layout["uirevision"] = revision_key
-
-        layout["shapes"] = [{
-            "type": "line",
-            "x0": -0.5, "x1": N - 0.5,
-            "y0": 0, "y1": 0,
-            "line": {"color": "rgba(148,163,184,0.4)", "width": 1, "dash": "dash"},
-        }]
-
+        layout = self._stem_layout("modes", "Individual Modes")
         return {
             "id": "individual_modes",
             "title": "Individual Modes",
@@ -526,10 +389,100 @@ class CascadeParallelSimulator(BaseSimulator):
 
     # ── State ────────────────────────────────────────────────────
 
+    def _build_factoring_steps(self, a1: float, a2: float) -> None:
+        """Build the step-by-step factoring description strings (display only)."""
+        p1, p2 = self._p1, self._p2
+
+        def fmt_complex(z: complex) -> str:
+            if abs(z.imag) < 1e-10:
+                return f"{z.real:.4f}"
+            sign = "+" if z.imag >= 0 else "-"
+            return f"{z.real:.4f} {sign} {abs(z.imag):.4f}j"
+
+        # Precedence-safe pieces (BUG-213): complex values are bracketed and
+        # a negative real folds into the operator, so "1 - p z⁻¹" never
+        # prints as "1 - -0.6000 z⁻¹" or "1 - 0.5000 + 0.5000j z⁻¹".
+        def atom(z: complex) -> str:
+            return f"({fmt_complex(z)})" if abs(z.imag) >= 1e-10 else fmt_complex(z)
+
+        def minus(z: complex) -> str:
+            if abs(z.imag) < 1e-10 and z.real < 0:
+                return f"+ {abs(z.real):.4f}"
+            return f"- {atom(z)}"
+
+        def plus(z: complex) -> str:
+            if abs(z.imag) < 1e-10 and z.real < 0:
+                return f"- {abs(z.real):.4f}"
+            return f"+ {atom(z)}"
+
+        def fmt_a2(val: float) -> str:
+            return f"+ {val:.4f}" if val >= 0 else f"- {abs(val):.4f}"
+
+        if self._poles_are_complex:
+            r = abs(p1)
+            theta = np.angle(p1)
+            pole_desc = f"r = {r:.4f}, θ = {np.degrees(theta):.1f}°"
+        elif self._poles_are_repeated:
+            pole_desc = f"Repeated pole at p = {p1.real:.4f}"
+        else:
+            pole_desc = f"p₁ = {p1.real:.4f}, p₂ = {p2.real:.4f}"
+
+        a2_sign = fmt_a2(a2)
+
+        self._factoring_steps = [
+            {
+                "step": 0,
+                "title": "Original System",
+                "equation": f"y[n] = {a1:.2f} y[n-1] {a2_sign} y[n-2] + x[n]",
+                "description": "Second-order difference equation with two feedback taps.",
+            },
+            {
+                "step": 1,
+                "title": "Factor the Characteristic Polynomial",
+                "equation": f"z² - ({a1:.2f})z - ({a2:.2f}) = (z {minus(p1)})(z {minus(p2)})",
+                "description": f"Discriminant = {self._discriminant:.4f}. {pole_desc}.",
+            },
+            {
+                "step": 2,
+                "title": "Cascade (Series) Form",
+                "equation": f"H(z) = 1/(1 {minus(p1)} z⁻¹) · 1/(1 {minus(p2)} z⁻¹)",
+                "description": "Two first-order sections in series — output of first feeds into second.",
+            },
+            {
+                "step": 3,
+                "title": "Partial Fraction → Parallel Form",
+                "equation": (
+                    f"H(z) = {atom(self._A1)}/(1 {minus(p1)} z⁻¹) {plus(self._A2)}/(1 {minus(p2)} z⁻¹)"
+                    if not self._poles_are_repeated
+                    # 1/(1 - p z⁻¹)² = z²/(z - p)², not z/(z - p)² (BUG-214)
+                    else f"H(z) = z²/(z {minus(p1)})² = 1/(1 {minus(p1)} z⁻¹) {plus(p1)} z⁻¹/(1 {minus(p1)} z⁻¹)²"
+                ),
+                "description": (
+                    f"A₁ = {fmt_complex(self._A1)}, A₂ = {fmt_complex(self._A2)}"
+                    if not self._poles_are_repeated
+                    else "Repeated pole: the second partial fraction is squared, giving the n·pⁿ mode."
+                ),
+            },
+            {
+                "step": 4,
+                "title": "Individual Geometric Modes",
+                "equation": (
+                    f"h[n] = {atom(self._A1)}·({fmt_complex(p1)})ⁿ {plus(self._A2)}·({fmt_complex(p2)})ⁿ"
+                    if not self._poles_are_repeated
+                    else f"h[n] = ({p1.real:.4f})ⁿ + n·({p1.real:.4f})ⁿ = (n+1)·({p1.real:.4f})ⁿ"
+                ),
+                "description": "Separate colored curves show each mode; they sum to the total response.",
+            },
+        ]
+
     def get_state(self) -> Dict[str, Any]:
         """Return full state including metadata for the custom viewer."""
         if self._n is None:
             self._compute()
+
+        self._build_factoring_steps(
+            float(self.parameters["a1"]), float(self.parameters["a2"])
+        )
 
         state = super().get_state()
         state["metadata"] = {

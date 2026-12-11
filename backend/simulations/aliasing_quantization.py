@@ -1,11 +1,14 @@
-"""
-Aliasing & Quantization Simulator
-Matching PyQt5 version exactly with 3 demo modes:
+"""Aliasing & Quantization Simulator — sampling and amplitude quantization demos.
+
+Textbook: Oppenheim & Schafer, Discrete-Time Signal Processing, §4.2 (sampling /
+Nyquist) and §4.8 (quantization noise / dither).
+
+Three demo modes:
 - Audio Aliasing: Nyquist theorem, downsampling, anti-aliasing filter
 - Audio Quantization: Standard, Dither, Robert's method comparison
 - Image Quantization: Visual comparison of quantization methods on images
 
-Uses real audio and image files from assets folder (matching PyQt5).
+Uses real audio and image files from the assets folder.
 """
 
 import numpy as np
@@ -36,12 +39,14 @@ class AliasingQuantizationSimulator(BaseSimulator):
     COLOR_PROCESSED = "#ef4444"   # Red/Orange
     COLOR_DITHER = "#22c55e"      # Green
     COLOR_ROBERTS = "#a855f7"     # Purple
-    COLOR_NYQUIST = "#10b981"     # Green
     COLOR_ERROR = "#f59e0b"       # Amber
 
     # Audio generation parameters
     AUDIO_DURATION = 3.0  # seconds
     ORIGINAL_SAMPLE_RATE = 44100  # Hz
+
+    # Overlaid dither/Roberts transfer-curve realizations in the quantizer plot
+    N_REALIZATIONS = 30
 
     # Parameter schema mirrors the catalog controls so inputs are
     # validated (clamped/coerced) before computation, like every other tool.
@@ -97,9 +102,16 @@ class AliasingQuantizationSimulator(BaseSimulator):
         self._downsampled = None
         self._downsampled_time = None
         self._new_sr = None
+        self._signal_bw_hz = 0.0
+        self._freqs_orig = None
+        self._psd_orig_db = None
+        self._freqs_down = None
+        self._psd_down_db = None
         # Quantization results
         self._quantized = None
         self._quant_error = None
+        self._freqs_err = None
+        self._psd_err_db = None
         # Image results
         self._original_image = None
         self._standard_image = None
@@ -119,6 +131,7 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
         # Load real audio file from assets (matching PyQt5)
         self._load_audio()
+        self._signal_bw_hz = self._measure_bandwidth(self._audio, self._original_sr)
         # Load real test image from assets (matching PyQt5)
         self._load_test_image()
 
@@ -170,11 +183,29 @@ class AliasingQuantizationSimulator(BaseSimulator):
             self._time = np.linspace(0, len(self._audio) / self._original_sr,
                                      len(self._audio), dtype=np.float32)
 
-            print(f"Loaded audio: {len(self._audio)} samples at {self._original_sr} Hz")
-
-        except Exception as e:
-            print(f"Failed to load audio file: {e}. Using synthetic audio.")
+        except Exception:
             self._generate_synthetic_audio()
+
+    # Content within this many dB of the spectral peak counts as "present" for
+    # the Nyquist check (1 % amplitude). The spectrum plot is in dB, so this is
+    # the same judgement a student makes by eye against the new-Nyquist line.
+    BANDWIDTH_THRESHOLD_DB = -40.0
+
+    @classmethod
+    def _measure_bandwidth(cls, audio: np.ndarray, sample_rate: float) -> float:
+        """Highest frequency whose PSD is within BANDWIDTH_THRESHOLD_DB of the peak.
+
+        Nyquist requires fs > 2 * (highest frequency present). The old check
+        used a hard-coded 3520 Hz, the top partial of the synthetic fallback
+        clip, but the real clip that loads has content up to ~7 kHz (BUG-169).
+        """
+        x = np.asarray(audio, dtype=float)
+        if x.size < 16 or not np.any(x):
+            return 0.0
+        freqs, psd = signal.welch(x, sample_rate, nperseg=min(4096, x.size))
+        level_db = 10 * np.log10(psd / psd.max() + 1e-30)
+        present = np.nonzero(level_db >= cls.BANDWIDTH_THRESHOLD_DB)[0]
+        return float(freqs[present[-1]]) if present.size else 0.0
 
     def _generate_synthetic_audio(self) -> None:
         """Fallback: Generate synthetic audio signal."""
@@ -209,10 +240,8 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
             # Convert to numpy array normalized to [0, 1]
             self._original_image = np.array(img).astype(np.float32) / 255.0
-            print(f"Loaded image: {self._original_image.shape}")
 
-        except Exception as e:
-            print(f"Failed to load image file: {e}. Using synthetic image.")
+        except Exception:
             self._generate_synthetic_image()
 
     def _generate_synthetic_image(self) -> None:
@@ -272,6 +301,24 @@ class AliasingQuantizationSimulator(BaseSimulator):
         # Create downsampled time axis
         self._downsampled_time = np.arange(len(self._downsampled), dtype=np.float32) / self._new_sr
 
+        # Power spectra (Welch), converted to dB for the spectrum plot
+        nperseg_orig = min(2048, len(self._audio))
+        nperseg_down = min(512, len(self._downsampled))
+
+        try:
+            self._freqs_orig, psd_orig = signal.welch(self._audio, self._original_sr, nperseg=nperseg_orig)
+            self._psd_orig_db = 10 * np.log10(psd_orig + 1e-12)
+        except Exception:
+            self._freqs_orig = np.array([0])
+            self._psd_orig_db = np.array([-100])
+
+        try:
+            self._freqs_down, psd_down = signal.welch(self._downsampled, self._new_sr, nperseg=nperseg_down)
+            self._psd_down_db = 10 * np.log10(psd_down + 1e-12)
+        except Exception:
+            self._freqs_down = np.array([0])
+            self._psd_down_db = np.array([-100])
+
     # =========================================================================
     # QUANTIZATION DEMO (matching PyQt5 quantization_demo.py)
     # =========================================================================
@@ -301,30 +348,47 @@ class AliasingQuantizationSimulator(BaseSimulator):
         else:
             self._snr_db = float('inf')
 
-    @staticmethod
-    def _uniform_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Mid-rise uniform quantizer for [-1, 1] range."""
-        levels = 2 ** bits
-        step = 2.0 / levels
-        quantized = np.round(sig / step) * step
-        return np.clip(quantized, -1.0, 1.0).astype(np.float32)
+        # Quantization-error power spectrum (Welch), in dB
+        nperseg = min(2048, len(self._quant_error))
+        try:
+            self._freqs_err, psd_err = signal.welch(self._quant_error, self._original_sr, nperseg=nperseg)
+            self._psd_err_db = 10 * np.log10(psd_err + 1e-12)
+        except Exception:
+            self._freqs_err = np.array([0])
+            self._psd_err_db = np.array([-100])
 
     @staticmethod
-    def _dither_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Quantizer with additive dither."""
-        levels = 2 ** bits
-        step = 2.0 / levels
-        dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
-        quantized = np.round((sig + dither) / step) * step
-        return np.clip(quantized, -1.0, 1.0).astype(np.float32)
+    def _midrise(x: np.ndarray, bits: int) -> np.ndarray:
+        """N-bit mid-rise quantizer on [-1, 1]: exactly 2**N output levels.
 
-    @staticmethod
-    def _roberts_quantize(sig: np.ndarray, bits: int) -> np.ndarray:
-        """Robert's subtractive dither method."""
+        Step D = 2 / 2**N; cell k = floor(x / D) clipped to [-2**(N-1), 2**(N-1) - 1];
+        output at the cell centre D*(k + 1/2), i.e. the levels +-D/2, ..., +-(1 - D/2).
+        (The previous round(x/D)*D was mid-tread with 2**N + 1 levels, so "1 bit"
+        meant {-1, 0, +1} and quiet audio rounded to all zeros, SNR = 0 dB: BUG-170.)
+        """
         levels = 2 ** bits
         step = 2.0 / levels
+        k = np.clip(np.floor(x / step), -levels // 2, levels // 2 - 1)
+        return (k + 0.5) * step
+
+    @classmethod
+    def _uniform_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Standard N-bit mid-rise uniform quantizer for the [-1, 1] range."""
+        return cls._midrise(sig, bits).astype(np.float32)
+
+    @classmethod
+    def _dither_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Non-subtractive dither: quantize x + d, d ~ U(-D/2, D/2)."""
+        step = 2.0 / 2 ** bits
         dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
-        quantized = np.round((sig + dither) / step) * step - dither
+        return cls._midrise(sig + dither, bits).astype(np.float32)
+
+    @classmethod
+    def _roberts_quantize(cls, sig: np.ndarray, bits: int) -> np.ndarray:
+        """Robert's subtractive dither: quantize x + d, then subtract d."""
+        step = 2.0 / 2 ** bits
+        dither = np.random.uniform(-step/2.0, step/2.0, size=sig.shape).astype(np.float32)
+        quantized = cls._midrise(sig + dither, bits) - dither
         return np.clip(quantized, -1.0, 1.0).astype(np.float32)
 
     # =========================================================================
@@ -425,23 +489,9 @@ class AliasingQuantizationSimulator(BaseSimulator):
         time_down = self._downsampled_time[down_start:down_end]
         audio_down = self._downsampled[down_start:down_end]
 
-        # Compute spectra using Welch's method
-        nperseg_orig = min(2048, len(self._audio))
-        nperseg_down = min(512, len(self._downsampled))
-
-        try:
-            freqs_orig, psd_orig = signal.welch(self._audio, self._original_sr, nperseg=nperseg_orig)
-            psd_orig_db = 10 * np.log10(psd_orig + 1e-12)
-        except Exception:
-            freqs_orig = np.array([0])
-            psd_orig_db = np.array([-100])
-
-        try:
-            freqs_down, psd_down = signal.welch(self._downsampled, self._new_sr, nperseg=nperseg_down)
-            psd_down_db = 10 * np.log10(psd_down + 1e-12)
-        except Exception:
-            freqs_down = np.array([0])
-            psd_down_db = np.array([-100])
+        # Spectra (computed and cached in _compute_aliasing)
+        freqs_orig, psd_orig_db = self._freqs_orig, self._psd_orig_db
+        freqs_down, psd_down_db = self._freqs_down, self._psd_down_db
 
         plots = [
             # Plot 1: Original Signal
@@ -560,14 +610,8 @@ class AliasingQuantizationSimulator(BaseSimulator):
         audio_segment = self._audio[start_idx:end_idx]
         quant_segment = self._quantized[start_idx:end_idx]
 
-        # Compute error spectrum
-        nperseg = min(2048, len(self._quant_error))
-        try:
-            freqs_err, psd_err = signal.welch(self._quant_error, self._original_sr, nperseg=nperseg)
-            psd_err_db = 10 * np.log10(psd_err + 1e-12)
-        except Exception:
-            freqs_err = np.array([0])
-            psd_err_db = np.array([-100])
+        # Error spectrum (computed and cached in _compute_quantization)
+        freqs_err, psd_err_db = self._freqs_err, self._psd_err_db
 
         # Quantization function - for dither/roberts show multiple realizations like PyQt5
         x_test = np.linspace(-1, 1, 500)
@@ -585,8 +629,8 @@ class AliasingQuantizationSimulator(BaseSimulator):
                 "line": {"color": self.COLOR_ERROR, "width": 2},
             })
         else:
-            # Dither/Roberts - show 30 realizations with low opacity like PyQt5
-            for i in range(30):
+            # Dither/Roberts - show N realizations with low opacity like PyQt5
+            for i in range(self.N_REALIZATIONS):
                 if method == "dither":
                     y_test = self._dither_quantize(x_test, bits)
                 else:
@@ -886,6 +930,24 @@ class AliasingQuantizationSimulator(BaseSimulator):
     # METADATA
     # =========================================================================
 
+    def _audio_playback(self, processed: np.ndarray, processed_sr: float) -> Dict[str, Any]:
+        """Build the audio_original/audio_processed playback dict.
+
+        Original audio is limited to 2 seconds for web transfer; the processed
+        stream is sent as-is at its own sample rate.
+        """
+        max_samples = int(2.0 * self._original_sr)
+        return {
+            "audio_original": {
+                "data": self._audio[:max_samples].tolist(),
+                "sample_rate": int(self._original_sr),
+            },
+            "audio_processed": {
+                "data": processed.tolist(),
+                "sample_rate": int(processed_sr),
+            },
+        }
+
     def get_metadata(self) -> Dict[str, Any]:
         """Return simulation metadata."""
         mode = self.parameters["demo_mode"]
@@ -902,10 +964,10 @@ class AliasingQuantizationSimulator(BaseSimulator):
 
         if mode == "aliasing":
             factor = self.parameters["downsample_factor"]
-            # Send full quality audio (limited to 2 seconds for web transfer)
-            max_samples_orig = int(2.0 * self._original_sr)
-            audio_orig_limited = self._audio[:max_samples_orig]
-
+            # Nyquist: content above the new Nyquist frequency folds back unless
+            # the anti-aliasing low-pass removed it first.
+            exceeds_nyquist = self._signal_bw_hz > self._new_sr / 2.0
+            aa_on = bool(self.parameters["anti_aliasing"])
             return {
                 **base_metadata,
                 "original_sr": int(self._original_sr),
@@ -914,25 +976,15 @@ class AliasingQuantizationSimulator(BaseSimulator):
                 "nyquist_new": self._new_sr / 2.0,
                 "downsample_factor": factor,
                 "anti_aliasing": self.parameters["anti_aliasing"],
-                "aliasing_risk": self._new_sr < 2 * 3520,  # Highest frequency in our audio
-                # Full quality audio for playback
-                "audio_original": {
-                    "data": audio_orig_limited.tolist(),
-                    "sample_rate": int(self._original_sr),
-                },
-                "audio_processed": {
-                    "data": self._downsampled.tolist(),
-                    "sample_rate": int(self._new_sr),
-                },
+                "signal_bandwidth_hz": round(self._signal_bw_hz),
+                "aliasing_risk": exceeds_nyquist and not aa_on,
+                "aliasing_prevented": exceeds_nyquist and aa_on,
+                **self._audio_playback(self._downsampled, self._new_sr),
             }
 
         elif mode == "quantization":
             bits = self.parameters["bit_depth"]
-            # Send full quality audio (limited to 2 seconds for web transfer)
             max_samples = int(2.0 * self._original_sr)
-            audio_orig_limited = self._audio[:max_samples]
-            quant_limited = self._quantized[:max_samples]
-
             return {
                 **base_metadata,
                 "bit_depth": bits,
@@ -940,15 +992,7 @@ class AliasingQuantizationSimulator(BaseSimulator):
                 "method": self.parameters["quant_method"],
                 "snr_db": self._snr_db if self._snr_db != float('inf') else None,
                 "snr_text": f"{self._snr_db:.1f} dB" if self._snr_db != float('inf') else "∞ dB",
-                # Full quality audio for playback
-                "audio_original": {
-                    "data": audio_orig_limited.tolist(),
-                    "sample_rate": int(self._original_sr),
-                },
-                "audio_processed": {
-                    "data": quant_limited.tolist(),
-                    "sample_rate": int(self._original_sr),
-                },
+                **self._audio_playback(self._quantized[:max_samples], self._original_sr),
             }
 
         elif mode == "image":

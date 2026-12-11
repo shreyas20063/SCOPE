@@ -1529,18 +1529,18 @@ function SFGNode({ node }) {
   // Colors: teal for input/output, blue for sum, gray for branch
   let fillColor, strokeColor, labelColor;
   if (isIO) {
-    fillColor = 'rgba(20, 184, 166, 0.12)';
-    strokeColor = '#14b8a6';
-    labelColor = '#5eead4';
+    fillColor = 'rgba(220, 106, 42, 0.12)';
+    strokeColor = '#dc6a2a';
+    labelColor = '#e9a979';
   } else if (isBranch) {
-    fillColor = 'rgba(148, 163, 184, 0.35)';
-    strokeColor = '#94a3b8';
-    labelColor = '#94a3b8';
+    fillColor = 'rgba(106, 112, 128, 0.35)';
+    strokeColor = '#6a7080';
+    labelColor = '#6a7080';
   } else {
     // sum node
-    fillColor = 'rgba(59, 130, 246, 0.08)';
-    strokeColor = '#3b82f6';
-    labelColor = '#93c5fd';
+    fillColor = 'rgba(29, 63, 110, 0.08)';
+    strokeColor = '#1d3f6e';
+    labelColor = '#a9c0da';
   }
 
   return (
@@ -1555,21 +1555,21 @@ function SFGNode({ node }) {
       {label && !isBranch && (
         <text x={0} y={1} textAnchor="middle" dominantBaseline="central"
           fill={labelColor} fontSize={isIO ? 11 : 12} fontWeight={600}
-          fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {label}
         </text>
       )}
       {label && isBranch && (
         <text x={0} y={-r - 6} textAnchor="middle" dominantBaseline="auto"
           fill={labelColor} fontSize={10} fontWeight={500}
-          fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {label}
         </text>
       )}
       {/* "Input" / "Output" label below I/O nodes */}
       {isIO && (
         <text x={0} y={r + 16} textAnchor="middle" fill={strokeColor}
-          fontSize={12} fontWeight={700} fontFamily="'Inter', sans-serif"
+          fontSize={12} fontWeight={700} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
           style={{ pointerEvents: 'none', userSelect: 'none' }}>
           {type === 'source' ? 'Input' : 'Output'}
         </text>
@@ -1596,8 +1596,8 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
   const isFeedback = dx < -10 || (isNegative && Math.abs(dx) > 30);
 
   // Edge colors: cyan forward, amber feedback, red for negative gains
-  const edgeColor = isFeedback ? '#f59e0b' : '#00d9ff';
-  const labelTextColor = isNegative ? '#ef4444' : (isFeedback ? '#f59e0b' : '#00d9ff');
+  const edgeColor = isFeedback ? '#b5810f' : '#4d7fb3';
+  const labelTextColor = isNegative ? '#b8372f' : (isFeedback ? '#b5810f' : '#4d7fb3');
 
   // Arrow marker
   const markerRef = isFeedback ? 'url(#sfg-arrow-feedback)' : 'url(#sfg-arrow-forward)';
@@ -1718,8 +1718,8 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
             pointerEvents: 'none', userSelect: 'none',
           }}>
             <div style={{
-              background: 'rgba(19, 27, 46, 0.95)', borderRadius: 8,
-              border: '1px solid rgba(255,255,255,0.1)', padding: '3px 10px',
+              background: 'rgba(14, 22, 38, 0.95)', borderRadius: 8,
+              border: '1px solid rgba(244, 240, 227,0.1)', padding: '3px 10px',
               whiteSpace: 'nowrap',
             }}>
               <div className="sfg-edge-label-katex" style={{ color: labelTextColor }}
@@ -1730,10 +1730,10 @@ function SFGEdge({ edge, nodesMap, edgeIndex, parallelOffset, allNodes }) {
       ) : !hideLabel ? (
         <g>
           <rect x={labelX - labelWidth / 2} y={labelY - 12} width={labelWidth} height={24}
-            rx={8} fill="rgba(19, 27, 46, 0.95)" stroke="rgba(255,255,255,0.1)" strokeWidth={1} />
+            rx={8} fill="rgba(14, 22, 38, 0.95)" stroke="rgba(244, 240, 227,0.1)" strokeWidth={1} />
           <text x={labelX} y={labelY + 1} textAnchor="middle" dominantBaseline="central"
             fill={labelTextColor} fontSize={13} fontWeight={700}
-            fontFamily="'Fira Code', monospace" style={{ pointerEvents: 'none', userSelect: 'none' }}>
+            fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" style={{ pointerEvents: 'none', userSelect: 'none' }}>
             {plainLabel}
           </text>
         </g>
@@ -1767,7 +1767,7 @@ function CustomTfBlock({ block, isSelected, onMouseDown, onPortMouseDown, onPort
     latexHtml = katex.renderToString(latexStr, { throwOnError: false, displayMode: false });
   } catch {
     const escaped = expression.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    latexHtml = `<span style="font-family:monospace;font-size:11px">${escaped}</span>`;
+    latexHtml = `<span style="font-family:var(--font-data);font-size:13px">${escaped}</span>`;
   }
 
   const isDefault = expression === '1';
@@ -1799,7 +1799,7 @@ function CustomTfBlock({ block, isSelected, onMouseDown, onPortMouseDown, onPort
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '100%', height: '100%',
-            color: isDefault ? 'rgba(148,163,184,0.7)' : 'var(--text-primary, #f1f5f9)',
+            color: isDefault ? 'rgba(106, 112, 128,0.7)' : 'var(--text-primary, #ebe5d2)',
             fontSize: expression.length > 15 ? '10px' : expression.length > 10 ? '11px' : '13px',
             overflow: 'hidden',
           }}
@@ -1915,80 +1915,97 @@ function ConnectionFlash({ position, success }) {
 // Export utilities
 // ============================================================================
 
-function exportSVG(svgElement) {
-  if (!svgElement) return;
-  const clone = svgElement.cloneNode(true);
-  clone.querySelectorAll('.bd-wire-hit, .bd-zoom-controls, .bd-instructions-overlay, .bd-gain-edit-hint').forEach(el => el.remove());
-  const serializer = new XMLSerializer();
-  const svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
-  const blob = new Blob([svgString], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'block-diagram.svg';
-  a.click();
-  URL.revokeObjectURL(url);
+/**
+ * Resolve every var(--name, fallback) in a CSS value, including nested
+ * fallbacks such as var(--bd-wire-color, var(--accent-2)). The previous
+ * regex stopped at the first ")", which turned that into invalid CSS, so the
+ * exported wires had no stroke (BUG-199). The last "var(" in a string never
+ * contains another, so resolving from the end handles any nesting.
+ */
+function resolveCssVars(value, rootStyle) {
+  let out = String(value);
+  for (let guard = 0; guard < 200; guard++) {
+    const start = out.lastIndexOf('var(');
+    if (start < 0) break;
+    let depth = 0, end = -1, comma = -1;
+    for (let k = start + 3; k < out.length; k++) {
+      const ch = out[k];
+      if (ch === '(') depth++;
+      else if (ch === ')') { depth--; if (depth === 0) { end = k; break; } }
+      else if (ch === ',' && depth === 1 && comma < 0) comma = k;
+    }
+    if (end < 0) break;
+    const name = out.slice(start + 4, comma > 0 ? comma : end).trim();
+    const fallback = comma > 0 ? out.slice(comma + 1, end).trim() : '';
+    const resolved = rootStyle.getPropertyValue(name).trim() || fallback;
+    out = out.slice(0, start) + resolved + out.slice(end + 1);
+  }
+  return out;
 }
 
-function exportPNG(svgElement) {
-  if (!svgElement) return;
+/**
+ * Standalone copy of the diagram SVG for export (SVG and PNG): UI overlays
+ * removed, explicit size, and every .bd-* rule embedded with CSS variables
+ * resolved. Rules written for the light theme ([data-theme...] prefixes) are
+ * unprefixed, since the exported file has no themed ancestor; dark-theme rules
+ * are dropped. The SVG export used to embed no styles at all (BUG-199).
+ */
+function prepareExportSvg(svgElement) {
   const clone = svgElement.cloneNode(true);
   clone.querySelectorAll('.bd-wire-hit, .bd-zoom-controls, .bd-instructions-overlay, .bd-gain-edit-hint').forEach(el => el.remove());
-
-  // Set explicit pixel dimensions — SVG rendered as <img> ignores width="100%"
   clone.setAttribute('width', CANVAS_WIDTH);
   clone.setAttribute('height', CANVAS_HEIGHT);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
 
-  // Resolve all CSS variables used in the document into concrete values,
-  // then collect all .bd-* CSS rules and embed them as a <style> block.
-  // This is far more robust than walking the DOM tree to inline styles.
   const rootStyle = getComputedStyle(document.documentElement);
-  const resolveVar = (value) => {
-    // Replace var(--name, fallback) with resolved value or fallback
-    return value.replace(/var\(\s*(--[^,)]+)(?:\s*,\s*([^)]+))?\s*\)/g, (_, varName, fallback) => {
-      const resolved = rootStyle.getPropertyValue(varName).trim();
-      return resolved || (fallback ? fallback.trim() : '');
-    });
-  };
-
-  // Extract all .bd-* rules from stylesheets
   let cssText = '';
   for (const sheet of document.styleSheets) {
-    try {
-      for (const rule of sheet.cssRules) {
-        if (rule.selectorText && rule.selectorText.includes('.bd-')) {
-          // Resolve CSS variables in the rule text
-          cssText += resolveVar(rule.cssText) + '\n';
-        }
-      }
-    } catch (e) {
-      // Cross-origin stylesheets can't be read — skip
+    let rules;
+    try { rules = sheet.cssRules; } catch (e) { continue; } // cross-origin sheet
+    for (const rule of rules) {
+      const sel = rule.selectorText;
+      if (!sel || !sel.includes('.bd-') || /\[data-theme="?dark"?\]/.test(sel)) continue;
+      const unthemed = sel.split(',')
+        .map(part => part.replace(/^\s*(?::root|html)?\s*\[data-theme(?:="?light"?)?\]\s*/, '').trim())
+        .join(', ');
+      cssText += `${unthemed} { ${resolveCssVars(rule.style.cssText, rootStyle)} }\n`;
     }
   }
-
-  // Inject <style> into the SVG clone's <defs>
   const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
   styleEl.textContent = cssText;
   const defs = clone.querySelector('defs');
-  if (defs) {
-    defs.insertBefore(styleEl, defs.firstChild);
-  } else {
-    clone.insertBefore(styleEl, clone.firstChild);
-  }
+  if (defs) defs.insertBefore(styleEl, defs.firstChild);
+  else clone.insertBefore(styleEl, clone.firstChild);
 
-  // Also resolve CSS variables in inline attributes (marker fill, pattern stroke)
-  clone.querySelectorAll('marker polygon').forEach(m => {
-    const fill = m.getAttribute('fill');
-    if (fill && fill.includes('var(')) m.setAttribute('fill', resolveVar(fill));
+  // CSS variables in presentation attributes (markers, grid pattern, fills)
+  clone.querySelectorAll('*').forEach(el => {
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.value.includes('var(')) el.setAttribute(attr.name, resolveCssVars(attr.value, rootStyle));
+    }
   });
-  clone.querySelectorAll('pattern line').forEach(l => {
-    const stroke = l.getAttribute('stroke');
-    if (stroke && stroke.includes('var(')) l.setAttribute('stroke', resolveVar(stroke));
-  });
+  return { clone, rootStyle };
+}
 
-  const serializer = new XMLSerializer();
-  const svgString = serializer.serializeToString(clone);
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportSVG(svgElement) {
+  if (!svgElement) return;
+  const { clone } = prepareExportSvg(svgElement);
+  const svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  downloadBlob(new Blob([svgString], { type: 'image/svg+xml' }), 'block-diagram.svg');
+}
+
+function exportPNG(svgElement) {
+  if (!svgElement) return;
+  const { clone, rootStyle } = prepareExportSvg(svgElement);
+  const svgString = new XMLSerializer().serializeToString(clone);
   const canvas = document.createElement('canvas');
   const scale = 2;
   canvas.width = CANVAS_WIDTH * scale;
@@ -1996,18 +2013,10 @@ function exportPNG(svgElement) {
   const ctx = canvas.getContext('2d');
   const img = new Image();
   img.onload = () => {
-    ctx.fillStyle = rootStyle.getPropertyValue('--background-color').trim() || '#0a0e27';
+    ctx.fillStyle = rootStyle.getPropertyValue('--paper').trim() || '#f4f0e3';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'block-diagram.png';
-      a.click();
-      URL.revokeObjectURL(url);
-    }, 'image/png');
+    canvas.toBlob(blob => { if (blob) downloadBlob(blob, 'block-diagram.png'); }, 'image/png');
   };
   img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgString)));
 }
@@ -2027,7 +2036,12 @@ function MimoTfDisplay({ tfResult, systemType }) {
     <div className="bd-mimo-tf">
       <div className="bd-mimo-header">
         <span className="bd-mimo-badge">
-          {dimensions.outputs}×{dimensions.inputs} MIMO
+          {/* G is outputs × inputs; name the class and the direction so it
+              cannot be read the other way round (BUG-200) */}
+          {dimensions.outputs}×{dimensions.inputs}{' '}
+          {dimensions.outputs === 1 && dimensions.inputs > 1 ? 'MISO'
+            : dimensions.inputs === 1 && dimensions.outputs > 1 ? 'SIMO' : 'MIMO'}
+          {' · '}{dimensions.inputs} in → {dimensions.outputs} out
         </span>
         <span className={`bd-tf-bar-stability ${system_stable ? 'stable' : 'unstable'}`}>
           {system_stable ? '\u2713 System Stable' : '\u2717 System Unstable'}
@@ -3001,6 +3015,11 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
       blocks,
       connections,
       system_type: systemType,
+      // H(s)/H(z) for consumers that need the transfer function itself
+      // (Root Locus "Import BDB" read a key nothing wrote — BUG-272)
+      transfer_function: tfResult && !tfResult.mimo && tfResult.domain_expression
+        ? { expression: tfResult.domain_expression }
+        : null,
     });
     try {
       localStorage.setItem('sfs_diagram', diagramData);
@@ -3012,7 +3031,7 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
       setToastMessage('Export failed');
       setTimeout(() => setToastMessage(null), 2000);
     }
-  }, [blocks, connections, systemType, ioCounts, domainError]);
+  }, [blocks, connections, systemType, ioCounts, domainError, tfResult]);
 
   // ========================================================================
   // Render
@@ -3240,21 +3259,21 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
           >
             <defs>
               <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--bd-wire-color, #007acc)" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--bd-wire-color, #1d3f6e)" />
               </marker>
               <filter id="blockShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="rgba(0,0,0,0.15)" />
+                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="rgba(14, 22, 38,0.15)" />
               </filter>
               <pattern id="grid" width={GRID_SIZE} height={GRID_SIZE} patternUnits="userSpaceOnUse">
-                <line x1={GRID_SIZE} y1="0" x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #e5e5e5)" strokeWidth="0.5" opacity="0.3" />
-                <line x1="0" y1={GRID_SIZE} x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #e5e5e5)" strokeWidth="0.5" opacity="0.3" />
+                <line x1={GRID_SIZE} y1="0" x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #dde0e7)" strokeWidth="0.5" opacity="0.3" />
+                <line x1="0" y1={GRID_SIZE} x2={GRID_SIZE} y2={GRID_SIZE} stroke="var(--bd-grid-color, #dde0e7)" strokeWidth="0.5" opacity="0.3" />
               </pattern>
               {/* SFG arrowheads */}
               <marker id="sfg-arrow-forward" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--accent-color, #00d9ff)" opacity="0.85" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--accent-color, #4d7fb3)" opacity="0.85" />
               </marker>
               <marker id="sfg-arrow-feedback" markerWidth="10" markerHeight="8" refX="10" refY="4" orient="auto">
-                <polygon points="0 0, 10 4, 0 8" fill="var(--warning-color, #f59e0b)" opacity="0.85" />
+                <polygon points="0 0, 10 4, 0 8" fill="var(--warning-color, #b5810f)" opacity="0.85" />
               </marker>
               {/* SFG node glow filter */}
               <filter id="sfgNodeGlow" x="-50%" y="-50%" width="200%" height="200%">
@@ -3279,8 +3298,8 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
                       x={bounds.left} y={bounds.top}
                       width={bounds.right - bounds.left}
                       height={bounds.bottom - bounds.top}
-                      fill="rgba(239, 68, 68, 0.03)"
-                      stroke="rgba(239, 68, 68, 0.12)"
+                      fill="rgba(184, 55, 47, 0.03)"
+                      stroke="rgba(184, 55, 47, 0.12)"
                       strokeWidth="0.75"
                       strokeDasharray="4 3"
                       rx={4}
@@ -3349,7 +3368,7 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
                   <SFGNode key={`sfg-n-${node.id}`} node={node} />
                 ))}
                 {(!sfgGraph || sfgGraph.nodes.length === 0) && (
-                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #64748b)" fontSize="16" fontFamily="Inter, sans-serif">
+                  <text x={CANVAS_WIDTH / 2} y={CANVAS_HEIGHT / 2} textAnchor="middle" dominantBaseline="central" className="sfg-empty-hint" fill="var(--text-muted, #6a7080)" fontSize="16" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
                     No diagram to convert — add blocks in Diagram view
                   </text>
                 )}
@@ -3481,10 +3500,10 @@ function BlockDiagramViewer({ metadata, plots, currentParams, onParamChange, onM
         <div className="bd-toast" style={{
           position: 'absolute', bottom: '20px', left: '50%', transform: 'translateX(-50%)',
           width: 'max-content', maxWidth: 'calc(100% - 32px)',
-          background: 'var(--surface-color, #131b2e)', border: '1px solid var(--primary-color, #14b8a6)',
+          background: 'var(--surface-color, #0e1626)', border: '1px solid var(--primary-color, #dc6a2a)',
           borderRadius: 'var(--radius-md, 8px)', padding: '8px 16px',
-          color: 'var(--text-primary, #f1f5f9)', fontSize: '13px', zIndex: 100,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+          color: 'var(--text-primary, #ebe5d2)', fontSize: '13px', zIndex: 100,
+          boxShadow: '0 4px 12px rgba(14, 22, 38,0.4)',
         }}>
           {toastMessage}
         </div>

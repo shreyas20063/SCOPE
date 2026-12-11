@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect, memo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import '../styles/ControllerTuningLab.css';
 
 // ============================================================================
@@ -85,25 +85,25 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" preserveAspectRatio="xMidYMid meet">
           <defs>
             <marker id="ctl-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #00d9ff)" />
+              <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #4d7fb3)" />
             </marker>
           </defs>
 
           {/* r(t) input */}
           <line x1={30} y1={mainY} x2={sumX - sumR} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={15} y={mainY - 10} className="ctl-signal-label">r(t)</text>
 
           {/* Summing junction */}
           <circle cx={sumX} cy={mainY} r={sumR} fill="none"
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={1.5} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={1.5} />
           <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
             className="ctl-sum-label">{'\u03A3'}</text>
           <text x={sumX - sumR - 5} y={mainY + sumR + 2} className="ctl-sign-label">{'\u2212'}</text>
 
           {/* u(t) arrow to plant */}
           <line x1={sumX + sumR} y1={mainY} x2={plantX} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={(sumX + sumR + plantX) / 2} y={mainY - 10} textAnchor="middle"
             className="ctl-signal-label">u = {'\u2212'}K{'\u00b7'}{'\u0078\u0302'} + Nr</text>
 
@@ -122,15 +122,15 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
           {/* y(t) output */}
           <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={outX + 5} y={mainY - 10} className="ctl-signal-label">y(t)</text>
 
           {/* Takeoff point */}
-          <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #00d9ff)" />
+          <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #4d7fb3)" />
 
           {/* Feedback: takeoff down */}
           <line x1={takeoffX} y1={mainY} x2={takeoffX} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
 
           {/* K block (right side of feedback) */}
           <rect x={kX} y={feedbackY - kH / 2} width={kW} height={kH}
@@ -140,28 +140,28 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
           {/* Observer/Kalman block (left side of feedback, purple border) */}
           <rect x={obsX} y={feedbackY - obsH / 2} width={obsW} height={obsH}
-            rx={6} fill="rgba(124, 58, 237, 0.08)" stroke="var(--accent-purple, #7c3aed)"
+            rx={6} fill="rgba(90, 58, 138, 0.08)" stroke="var(--accent-purple, #5a3a8a)"
             strokeWidth={1.5} />
           <text x={obsX + obsW / 2} y={feedbackY + 4} textAnchor="middle"
             className="ctl-signal-label" fontSize="10">Kalman Filter (L)</text>
 
           {/* Line: takeoff right to K (y signal) */}
           <line x1={takeoffX} y1={feedbackY} x2={kX + kW} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={(takeoffX + kX + kW) / 2} y={feedbackY - 10} textAnchor="middle"
             className="ctl-signal-label" fontSize="9">y</text>
 
           {/* Line: K left to Observer (x-hat signal) */}
           <line x1={kX} y1={feedbackY} x2={obsX + obsW} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={(kX + obsX + obsW) / 2} y={feedbackY - 10} textAnchor="middle"
             className="ctl-signal-label" fontSize="9">{'\u0078\u0302'}</text>
 
           {/* Line: Observer left to summing junction */}
           <line x1={obsX} y1={feedbackY} x2={sumX} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
           <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={(obsX + sumX) / 2} y={feedbackY - 10} textAnchor="middle"
             className="ctl-signal-label" fontSize="9">K{'\u0078\u0302'}</text>
         </svg>
@@ -182,25 +182,25 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" preserveAspectRatio="xMidYMid meet">
           <defs>
             <marker id="ctl-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #00d9ff)" />
+              <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #4d7fb3)" />
             </marker>
           </defs>
 
           {/* r(t) input */}
           <line x1={30} y1={mainY} x2={sumX - sumR} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={15} y={mainY - 10} className="ctl-signal-label">r(t)</text>
 
           {/* Summing junction */}
           <circle cx={sumX} cy={mainY} r={sumR} fill="none"
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={1.5} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={1.5} />
           <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
             className="ctl-sum-label">{'\u03A3'}</text>
           <text x={sumX - sumR - 5} y={mainY + sumR + 2} className="ctl-sign-label">{'\u2212'}</text>
 
           {/* u(t) arrow to plant */}
           <line x1={sumX + sumR} y1={mainY} x2={plantX} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={(sumX + sumR + plantX) / 2} y={mainY - 10} textAnchor="middle"
             className="ctl-signal-label">u = r{'\u2212'}Kx</text>
 
@@ -219,15 +219,15 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
           {/* y(t) output */}
           <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <text x={outX + 5} y={mainY - 10} className="ctl-signal-label">y(t)</text>
 
           {/* Takeoff point */}
-          <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #00d9ff)" />
+          <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #4d7fb3)" />
 
           {/* Feedback path with K block */}
           <line x1={takeoffX} y1={mainY} x2={takeoffX} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
           <text x={takeoffX + 10} y={(mainY + feedbackY) / 2} className="ctl-signal-label"
             fontSize="10">x(t)</text>
 
@@ -239,11 +239,11 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
           {/* Lines: takeoff → K block → summing junction */}
           <line x1={takeoffX} y1={feedbackY} x2={kX + kW} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
           <line x1={kX} y1={feedbackY} x2={sumX} y2={feedbackY}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} />
           <line x1={sumX} y1={feedbackY} x2={sumX} y2={mainY + sumR}
-            stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+            stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
         </svg>
       </div>
     );
@@ -260,25 +260,25 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" preserveAspectRatio="xMidYMid meet">
         <defs>
           <marker id="ctl-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #00d9ff)" />
+            <polygon points="0 0, 8 3, 0 6" fill="var(--accent-color, #4d7fb3)" />
           </marker>
         </defs>
 
         {/* R(s) input */}
         <line x1={30} y1={mainY} x2={sumX - sumR} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
         <text x={15} y={mainY - 10} className="ctl-signal-label">R(s)</text>
 
         {/* Summing junction */}
         <circle cx={sumX} cy={mainY} r={sumR} fill="none"
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={1.5} />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={1.5} />
         <text x={sumX} y={mainY + 1} textAnchor="middle" dominantBaseline="middle"
           className="ctl-sum-label">{'\u03A3'}</text>
         <text x={sumX - sumR - 5} y={mainY + sumR + 2} className="ctl-sign-label">{'\u2212'}</text>
 
         {/* E(s) arrow */}
         <line x1={sumX + sumR} y1={mainY} x2={ctrlX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
         <text x={(sumX + sumR + ctrlX) / 2} y={mainY - 10} textAnchor="middle" className="ctl-signal-label">E(s)</text>
 
         {/* Controller block */}
@@ -296,7 +296,7 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
         {/* U(s) arrow */}
         <line x1={ctrlX + ctrlW} y1={mainY} x2={plantX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
         <text x={(ctrlX + ctrlW + plantX) / 2} y={mainY - 10} textAnchor="middle" className="ctl-signal-label">U(s)</text>
 
         {/* Plant block */}
@@ -314,16 +314,16 @@ const FeedbackLoopDiagram = memo(function FeedbackLoopDiagram({ metadata }) {
 
         {/* Y(s) output */}
         <line x1={plantX + plantW} y1={mainY} x2={outX} y2={mainY}
-          stroke="var(--accent-color, #00d9ff)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
+          stroke="var(--accent-color, #4d7fb3)" strokeWidth={2} markerEnd="url(#ctl-arrow)" />
         <text x={outX + 5} y={mainY - 10} className="ctl-signal-label">Y(s)</text>
 
         {/* Takeoff point */}
-        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #00d9ff)" />
+        <circle cx={takeoffX} cy={mainY} r={4} fill="var(--accent-color, #4d7fb3)" />
 
         {/* Feedback path */}
         <polyline
           points={`${takeoffX},${mainY} ${takeoffX},${feedbackY} ${sumX},${feedbackY} ${sumX},${mainY + sumR}`}
-          fill="none" stroke="var(--accent-color, #00d9ff)" strokeWidth={2}
+          fill="none" stroke="var(--accent-color, #4d7fb3)" strokeWidth={2}
           markerEnd="url(#ctl-arrow)" />
         <text x={(takeoffX + sumX) / 2} y={feedbackY - 8}
           textAnchor="middle" className="ctl-signal-label">H(s) = 1</text>
@@ -432,6 +432,16 @@ function PerformanceMetricsStrip({ metrics, metadata }) {
           <span className="ctl-metric-value">{metadata.plant_order}</span>
         </div>
       )}
+      {/* LQG's state-feedback gains were computed but shown nowhere: the
+          LQG diagram's K block is too narrow for them (BUG-291) */}
+      {metadata?.controller_type === 'lqg' && metadata?.state_feedback_K_str && (
+        <div className="ctl-metric-badge">
+          <span className="ctl-metric-label">K</span>
+          <span className="ctl-metric-value" style={{ fontSize: '10px' }}>
+            {metadata.state_feedback_K_str.replace('K = [', '').replace(']', '')}
+          </span>
+        </div>
+      )}
       {metadata?.controller_type === 'lqg' && metadata?.kalman_L_str && (
         <div className="ctl-metric-badge" style={{ borderColor: 'var(--accent-purple)' }}>
           <span className="ctl-metric-label">L</span>
@@ -476,24 +486,24 @@ const TuningPlot = memo(function TuningPlot({ plot, height = 300, compact = fals
       ...(plot.layout || {}),
       title: {
         text: plot.title,
-        font: { size: compact ? 13 : 14, color: isDark ? '#f1f5f9' : '#1e293b' },
+        font: { size: compact ? 13 : 14, color: isDark ? '#ebe5d2' : '#0e1626' },
         y: 0.99, yanchor: 'top', yref: 'paper',
       },
-      paper_bgcolor: 'rgba(0,0,0,0)',
-      plot_bgcolor: isDark ? 'rgba(19,27,46,0.6)' : 'rgba(248,250,252,0.8)',
-      font: { family: 'Inter, sans-serif', size: compact ? 11 : 12, color: isDark ? '#94a3b8' : '#64748b' },
+      paper_bgcolor: 'rgba(14, 22, 38,0)',
+      plot_bgcolor: isDark ? 'rgba(14, 22, 38,0.6)' : 'rgba(244, 240, 227,0.8)',
+      font: { family: '"EB Garamond", Georgia, serif', size: compact ? 11 : 12, color: isDark ? '#6a7080' : '#6a7080' },
       xaxis: {
         ...plotXaxis,
         autorange: plotXaxis.range ? undefined : true,
-        gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-        zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
+        gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+        zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
         title: { ...((typeof plotXaxis.title === 'string') ? { text: plotXaxis.title } : (plotXaxis.title || {})), font: { size: compact ? 11 : 12 } },
       },
       yaxis: {
         ...plotYaxis,
         autorange: plotYaxis.range ? undefined : true,
-        gridcolor: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.15)',
-        zerolinecolor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(148,163,184,0.3)',
+        gridcolor: isDark ? 'rgba(106, 112, 128,0.08)' : 'rgba(106, 112, 128,0.15)',
+        zerolinecolor: isDark ? 'rgba(106, 112, 128,0.2)' : 'rgba(106, 112, 128,0.3)',
         title: { ...((typeof plotYaxis.title === 'string') ? { text: plotYaxis.title } : (plotYaxis.title || {})), font: { size: compact ? 11 : 12 } },
       },
       margin: margins,
@@ -503,7 +513,7 @@ const TuningPlot = memo(function TuningPlot({ plot, height = 300, compact = fals
       uirevision: plot.id,
       legend: {
         font: { size: compact ? 10 : 11 },
-        bgcolor: 'rgba(0,0,0,0)',
+        bgcolor: 'rgba(14, 22, 38,0)',
         orientation: 'h',
         y: 1.02,
         yanchor: 'bottom',
@@ -534,7 +544,7 @@ const TuningPlot = memo(function TuningPlot({ plot, height = 300, compact = fals
 // ComparisonOverlay (fullscreen)
 // ============================================================================
 
-const COMPARE_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+const COMPARE_COLORS = ['#1d3f6e', '#b8372f', '#2f7a4b', '#b5810f', '#6d4a9c', '#a8456f'];
 
 const METRIC_LABELS = {
   rise_time: 'Rise Time (s)',
@@ -571,12 +581,12 @@ function ComparisonOverlay({ references, currentStepPlot, currentMetrics, curren
   }));
 
   const overlapLayout = {
-    title: { text: 'Step Response Comparison', font: { size: 16, color: isDark ? '#f1f5f9' : '#1e293b' } },
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-    font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#94a3b8' : '#64748b' },
-    xaxis: { title: 'Time (s)', gridcolor: 'rgba(148,163,184,0.1)' },
-    yaxis: { title: 'Amplitude', gridcolor: 'rgba(148,163,184,0.1)' },
+    title: { text: 'Step Response Comparison', font: { size: 16, color: isDark ? '#ebe5d2' : '#0e1626' } },
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+    font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#6a7080' : '#6a7080' },
+    xaxis: { title: 'Time (s)', gridcolor: 'rgba(106, 112, 128,0.1)' },
+    yaxis: { title: 'Amplitude', gridcolor: 'rgba(106, 112, 128,0.1)' },
     height: 450,
     margin: { t: 50, r: 25, b: 55, l: 60 },
     legend: { font: { size: 12 } },

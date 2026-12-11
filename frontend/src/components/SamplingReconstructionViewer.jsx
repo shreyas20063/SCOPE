@@ -10,7 +10,7 @@
  */
 
 import React, { useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './SamplingReconstructionViewer.css';
 
 /* -----------------------------------------------------------------------
@@ -54,6 +54,7 @@ function NyquistGauge({ samplingInfo, theme }) {
     nyquist_frequency: nyquist,
     max_signal_frequency: fmax,
     is_above_nyquist: isSafe,
+    is_critical: isCritical,
     margin_hz: margin,
   } = samplingInfo;
 
@@ -71,11 +72,13 @@ function NyquistGauge({ samplingInfo, theme }) {
   // If fmax and nyquist markers are too close, stagger labels
   const tooClose = Math.abs(fmaxX - nyquistX) < 55;
 
-  const statusColor = isSafe ? '#10b981' : '#ef4444';
+  const statusColor = isSafe ? '#2f7a4b' : isCritical ? '#a06f0c' : '#b8372f';
   const absMargin = Math.abs(margin ?? 0).toFixed(1);
   const statusText = isSafe
     ? `SAFE: ${absMargin} Hz margin above Nyquist`
-    : `ALIASING: fmax exceeds fs/2 by ${absMargin} Hz`;
+    : isCritical
+      ? 'CRITICAL: fs = 2·fmax exactly; samples can miss the signal (needs fs > 2·fmax)'
+      : `ALIASING: fmax exceeds fs/2 by ${absMargin} Hz`;
 
   return (
     <div className="sr-nyquist-gauge">
@@ -88,7 +91,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           x={PAD} y={BAR_Y}
           width={GAUGE_W - 2 * PAD} height={BAR_H}
           rx={BAR_H / 2}
-          fill={isDark ? '#1e293b' : '#e2e8f0'}
+          fill={isDark ? '#0e1626' : '#dde0e7'}
         />
 
         {/* Safe zone fill: 0 to min(fmax, nyquist) */}
@@ -97,7 +100,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           width={Math.max(0, toX(Math.min(fmax, nyquist)) - PAD)}
           height={BAR_H}
           rx={BAR_H / 2}
-          fill="rgba(16, 185, 129, 0.25)"
+          fill="rgba(47, 122, 75, 0.25)"
         />
 
         {/* Aliasing danger zone: nyquist to fmax */}
@@ -107,8 +110,8 @@ function NyquistGauge({ samplingInfo, theme }) {
             width={Math.max(0, fmaxX - nyquistX)}
             height={BAR_H + 6}
             rx={3}
-            fill="rgba(239, 68, 68, 0.18)"
-            stroke="rgba(239, 68, 68, 0.35)"
+            fill="rgba(184, 55, 47, 0.18)"
+            stroke="rgba(184, 55, 47, 0.35)"
             strokeWidth={1}
           />
         )}
@@ -116,14 +119,14 @@ function NyquistGauge({ samplingInfo, theme }) {
         {/* Marker: fmax */}
         <line
           x1={fmaxX} y1={BAR_Y - 12} x2={fmaxX} y2={BAR_Y + BAR_H + 4}
-          stroke="#f59e0b" strokeWidth={2}
+          stroke="#b5810f" strokeWidth={2}
         />
         <text
           x={fmaxLabel.x}
           y={tooClose ? BAR_Y - 16 : BAR_Y - 16}
           textAnchor={fmaxLabel.anchor}
-          fontSize="9.5" fill="#f59e0b" fontWeight="600"
-          fontFamily="'Fira Code', monospace"
+          fontSize="9.5" fill="#b5810f" fontWeight="600"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fmax={fmax} Hz
         </text>
@@ -138,7 +141,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           y={tooClose ? BAR_Y + BAR_H + 16 : BAR_Y + BAR_H + 16}
           textAnchor={nyquistLabel.anchor}
           fontSize="9.5" fill={statusColor} fontWeight="600"
-          fontFamily="'Fira Code', monospace"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fs/2={nyquist} Hz
         </text>
@@ -146,14 +149,14 @@ function NyquistGauge({ samplingInfo, theme }) {
         {/* Marker: fs (lighter, dashed) */}
         <line
           x1={fsX} y1={BAR_Y - 6} x2={fsX} y2={BAR_Y + BAR_H + 4}
-          stroke="#8b5cf6" strokeWidth={1.5}
+          stroke="#6d4a9c" strokeWidth={1.5}
           strokeDasharray="4,3"
         />
         <text
           x={fsX} y={BAR_Y + BAR_H + 16}
           textAnchor="middle"
-          fontSize="8.5" fill="#8b5cf6"
-          fontFamily="'Fira Code', monospace"
+          fontSize="8.5" fill="#6d4a9c"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           fs={fs}
         </text>
@@ -163,7 +166,7 @@ function NyquistGauge({ samplingInfo, theme }) {
           x={GAUGE_W / 2} y={12}
           textAnchor="middle"
           fontSize="10.5" fill={statusColor} fontWeight="600"
-          fontFamily="Inter, sans-serif"
+          fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46"
         >
           {statusText}
         </text>
@@ -185,28 +188,29 @@ function SamplingInfoCards({ samplingInfo }) {
     nyquist_ratio: ratio,
     num_samples,
     is_above_nyquist: isSafe,
+    is_critical: isCritical,
   } = samplingInfo;
 
-  const ratioColor = isSafe ? '#10b981' : '#ef4444';
+  const ratioColor = isSafe ? '#2f7a4b' : isCritical ? '#a06f0c' : '#b8372f';
   const ratioText = ratio >= 10 ? `${ratio.toFixed(0)}x` : `${ratio.toFixed(1)}x`;
 
   return (
     <div className="sr-info-row">
-      <div className="sr-info-card" style={{ borderLeftColor: '#3b82f6' }}>
+      <div className="sr-info-card" style={{ borderLeftColor: '#1d3f6e' }}>
         <span className="sr-card-label">Sampling Rate</span>
-        <span className="sr-card-value" style={{ color: '#3b82f6' }}>{fs} Hz</span>
+        <span className="sr-card-value" style={{ color: '#1d3f6e' }}>{fs} Hz</span>
         <span className="sr-card-note">N = {num_samples} samples</span>
       </div>
 
-      <div className="sr-info-card" style={{ borderLeftColor: '#f59e0b' }}>
+      <div className="sr-info-card" style={{ borderLeftColor: '#b5810f' }}>
         <span className="sr-card-label">Max Signal Freq</span>
-        <span className="sr-card-value" style={{ color: '#f59e0b' }}>{fmax} Hz</span>
+        <span className="sr-card-value" style={{ color: '#b5810f' }}>{fmax} Hz</span>
         <span className="sr-card-note">Highest component</span>
       </div>
 
-      <div className="sr-info-card" style={{ borderLeftColor: isSafe ? '#10b981' : '#ef4444' }}>
+      <div className="sr-info-card" style={{ borderLeftColor: isSafe ? '#2f7a4b' : '#b8372f' }}>
         <span className="sr-card-label">Nyquist Freq</span>
-        <span className="sr-card-value" style={{ color: isSafe ? '#10b981' : '#ef4444' }}>
+        <span className="sr-card-value" style={{ color: isSafe ? '#2f7a4b' : '#b8372f' }}>
           {nyquist} Hz
         </span>
         <span className="sr-card-note">fs/2 — the limit</span>
@@ -216,7 +220,7 @@ function SamplingInfoCards({ samplingInfo }) {
         <span className="sr-card-label">Nyquist Ratio</span>
         <span className="sr-card-value" style={{ color: ratioColor }}>{ratioText}</span>
         <span className="sr-card-note">
-          {isSafe ? 'fs/2 > fmax (safe)' : 'fs/2 < fmax (aliased!)'}
+          {isSafe ? 'fs/2 > fmax (safe)' : isCritical ? 'fs/2 = fmax (critical)' : 'fs/2 < fmax (aliased!)'}
         </span>
       </div>
     </div>
@@ -230,9 +234,9 @@ function ReconstructionBadges({ quality, currentParams }) {
   if (!quality) return null;
 
   const methods = [
-    { key: 'zoh', color: '#f59e0b', paramKey: 'show_zoh' },
-    { key: 'linear', color: '#10b981', paramKey: 'show_linear' },
-    { key: 'sinc', color: '#8b5cf6', paramKey: 'show_sinc' },
+    { key: 'zoh', color: '#b5810f', paramKey: 'show_zoh' },
+    { key: 'linear', color: '#2f7a4b', paramKey: 'show_linear' },
+    { key: 'sinc', color: '#6d4a9c', paramKey: 'show_sinc' },
   ];
 
   const active = methods.filter(m => currentParams?.[m.paramKey]);
@@ -264,51 +268,51 @@ function SRPlot({ plot, theme, height = 320 }) {
   const layout = useMemo(() => ({
     title: {
       text: plot.title || '',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 14 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 14 },
       x: 0.5,
       xanchor: 'center',
     },
-    paper_bgcolor: isDark ? '#0f172a' : 'rgba(255, 255, 255, 0.98)',
-    plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227, 0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      color: isDark ? '#dde0e7' : '#0e1626',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
     },
     xaxis: {
       ...plot.layout?.xaxis,
-      gridcolor: isDark ? 'rgba(71,85,105,0.4)' : 'rgba(100,116,139,0.2)',
+      gridcolor: isDark ? 'rgba(58, 66, 82,0.4)' : 'rgba(106, 112, 128,0.2)',
       gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.5)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.5)' : 'rgba(106, 112, 128,0.5)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       title: {
         text: plot.layout?.xaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 12 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
       linewidth: 1,
     },
     yaxis: {
       ...plot.layout?.yaxis,
-      gridcolor: isDark ? 'rgba(71,85,105,0.4)' : 'rgba(100,116,139,0.2)',
+      gridcolor: isDark ? 'rgba(58, 66, 82,0.4)' : 'rgba(106, 112, 128,0.2)',
       gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.5)' : 'rgba(100,116,139,0.5)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.5)' : 'rgba(106, 112, 128,0.5)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       title: {
         text: plot.layout?.yaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 12 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
       linewidth: 1,
     },
     legend: {
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 11 },
-      bgcolor: isDark ? 'rgba(30,41,59,0.9)' : 'rgba(255,255,255,0.9)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
+      font: { color: isDark ? '#dde0e7' : '#0e1626', size: 11 },
+      bgcolor: isDark ? 'rgba(14, 22, 38,0.9)' : 'rgba(244, 240, 227,0.9)',
+      bordercolor: isDark ? '#3a4252' : '#dde0e7',
       borderwidth: 1,
       ...plot.layout?.legend,
     },

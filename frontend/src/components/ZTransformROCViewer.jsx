@@ -65,7 +65,7 @@ function ZTransformROCViewer({ metadata, plots, currentParams, onParamChange, on
           </div>
 
           {/* Poles card */}
-          <div className="zt-info-card" style={{ borderLeftColor: '#ef4444' }}>
+          <div className="zt-info-card" style={{ borderLeftColor: '#b8372f' }}>
             <span className="zt-card-label">Poles</span>
             <span className="zt-card-value">
               {metadata?.poles?.map((p, i) => (

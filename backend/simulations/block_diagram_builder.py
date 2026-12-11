@@ -23,7 +23,6 @@ from itertools import combinations
 from typing import Any, Dict, List, Optional, Tuple
 from .base_simulator import BaseSimulator
 import re
-import uuid
 
 from core.executor import ExecutionError
 
@@ -92,13 +91,13 @@ class BlockDiagramSimulator(BaseSimulator):
             "mimo": True,
         },
         "mimo_2x1_miso": {
-            "name": "2\u00d71 MISO",
+            "name": "MISO (2 in \u2192 1 out)",
             "equation": "y = G\u2081\u00b7u\u2081 + G\u2082\u00b7u\u2082",
             "system_type": "ct",
             "mimo": True,
         },
         "mimo_1x2_simo": {
-            "name": "1\u00d72 SIMO",
+            "name": "SIMO (1 in \u2192 2 out)",
             "equation": "y\u2081 = G\u2081\u00b7u,  y\u2082 = G\u2082\u00b7u",
             "system_type": "ct",
             "mimo": True,
@@ -511,10 +510,9 @@ class BlockDiagramSimulator(BaseSimulator):
                     "Use 's' or 'A' as the variable."
                 )
             elif detected_var == "z":
-                # z-domain in DT: convert z → R
-                uses_neg_z = bool(re.search(r'z\s*\^\s*-', tf_clean, re.IGNORECASE))
-                if not uses_neg_z:
-                    num_coeffs, den_coeffs = self._z_to_r_coeffs(num_coeffs, den_coeffs)
+                # z-domain in DT: convert z → R (the parser returns positive
+                # powers of z, also for z^-1 input)
+                num_coeffs, den_coeffs = self._z_to_r_coeffs(num_coeffs, den_coeffs)
                 converted_from = "z"
             # Validate all coefficients are finite
             if not all(np.isfinite(c) for c in num_coeffs):
@@ -2266,28 +2264,10 @@ class BlockDiagramSimulator(BaseSimulator):
     def _operator_to_s(self, num: np.ndarray, den: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """
         Convert from A-domain (A = 1/s) to s-domain.
-        Same logic as R→z but with A = 1/s.
+        Same clear-negative-powers math as R→z (A = 1/s plays the role of R = z^{-1}).
         Returns HIGH-power-first arrays.
         """
-        den_order = len(den) - 1
-        num_order = len(num) - 1
-        k = max(den_order, num_order)
-
-        s_num = np.zeros(k + 1)
-        s_den = np.zeros(k + 1)
-        s_num[:len(num)] = num
-        s_den[:len(den)] = den
-
-        # Strip leading zeros for np.roots and scipy.signal compatibility
-        s_num = np.trim_zeros(s_num, 'f')
-        s_den = np.trim_zeros(s_den, 'f')
-
-        if len(s_num) == 0:
-            s_num = np.array([0.0])
-        if len(s_den) == 0:
-            s_den = np.array([1.0])
-
-        return s_num, s_den
+        return self._operator_to_z(num, den)
 
     def _poly_ratio_to_string(self, num: np.ndarray, den: np.ndarray, var: str) -> str:
         """Convert polynomial ratio to readable string.
@@ -2305,6 +2285,24 @@ class BlockDiagramSimulator(BaseSimulator):
 
         For R and A: low-power-first (coeffs[i] = coeff of var^i)
         For z and s: high-power-first (coeffs[0] = coeff of var^(n-1))
+        """
+        return self._poly_to_display(coeffs, var, latex=False)
+
+    def _format_coeff(self, c: float) -> str:
+        """Format a coefficient nicely."""
+        if abs(c - round(c)) < 1e-10:
+            return str(int(round(c)))
+        return f"{c:.4g}"
+
+    def _poly_to_latex(self, coeffs: np.ndarray, var: str) -> str:
+        """Convert polynomial coefficients to LaTeX string."""
+        return self._poly_to_display(coeffs, var, latex=True)
+
+    def _poly_to_display(self, coeffs: np.ndarray, var: str, latex: bool) -> str:
+        """Shared term generator for polynomial rendering.
+
+        Plain and LaTeX renderings differ only in how a var^power (power>=2) term
+        is written (``var^2`` vs ``var^{2}``); everything else is identical.
         """
         if len(coeffs) == 0:
             return "0"
@@ -2334,65 +2332,18 @@ class BlockDiagramSimulator(BaseSimulator):
                 else:
                     term = f"{self._format_coeff(c)}{var}"
             else:
+                pow_var = f"{var}^{{{power}}}" if latex else f"{var}^{power}"
                 if abs(c - 1.0) < 1e-10:
-                    term = f"{var}^{power}"
+                    term = pow_var
                 elif abs(c + 1.0) < 1e-10:
-                    term = f"-{var}^{power}"
+                    term = f"-{pow_var}"
                 else:
-                    term = f"{self._format_coeff(c)}{var}^{power}"
+                    term = f"{self._format_coeff(c)}{pow_var}"
             terms.append(term)
 
         if not terms:
             return "0"
 
-        result = terms[0]
-        for t in terms[1:]:
-            if t.startswith("-"):
-                result += f" - {t[1:]}"
-            else:
-                result += f" + {t}"
-        return result if result else "0"
-
-    def _format_coeff(self, c: float) -> str:
-        """Format a coefficient nicely."""
-        if abs(c - round(c)) < 1e-10:
-            return str(int(round(c)))
-        return f"{c:.4g}"
-
-    def _poly_to_latex(self, coeffs: np.ndarray, var: str) -> str:
-        """Convert polynomial coefficients to LaTeX string."""
-        if len(coeffs) == 0:
-            return "0"
-        if len(coeffs) == 1:
-            return self._format_coeff(coeffs[0])
-
-        high_power_first = var in ("z", "s")
-        terms = []
-        for i, c in enumerate(coeffs):
-            if abs(c) < 1e-10:
-                continue
-            power = (len(coeffs) - 1 - i) if high_power_first else i
-
-            if power == 0:
-                term = self._format_coeff(c)
-            elif power == 1:
-                if abs(c - 1.0) < 1e-10:
-                    term = var
-                elif abs(c + 1.0) < 1e-10:
-                    term = f"-{var}"
-                else:
-                    term = f"{self._format_coeff(c)}{var}"
-            else:
-                if abs(c - 1.0) < 1e-10:
-                    term = f"{var}^{{{power}}}"
-                elif abs(c + 1.0) < 1e-10:
-                    term = f"-{var}^{{{power}}}"
-                else:
-                    term = f"{self._format_coeff(c)}{var}^{{{power}}}"
-            terms.append(term)
-
-        if not terms:
-            return "0"
         result = terms[0]
         for t in terms[1:]:
             if t.startswith("-"):
@@ -2458,12 +2409,17 @@ class BlockDiagramSimulator(BaseSimulator):
         elif re.search(r'(?<![a-zA-Z])z(?![a-zA-Z])', tf_clean, re.IGNORECASE):
             var = "z"
             new_system_type = "dt"
-        elif re.search(r'(?<![a-zA-Z])s(?![a-zA-Z])', tf_clean) or \
-             re.search(r'(?<![a-zA-Z])A(?![a-zA-Z])', tf_clean):
+        elif re.search(r'(?<![a-zA-Z])s(?![a-zA-Z])', tf_clean):
             var = "s"
             new_system_type = "ct"
+        elif re.search(r'(?<![a-zA-Z])A(?![a-zA-Z])', tf_clean):
+            var = "A"  # already the CT operator A = 1/s
+            new_system_type = "ct"
         else:
-            var = "R"  # constant: no delay/integrator, keep the current domain
+            # constant (or junk): keep the current domain. Parse as the
+            # variable users type (z / s) so error hints name it; a constant
+            # converts to itself either way.
+            var = "z" if self.system_type == "dt" else "s"
             new_system_type = self.system_type
 
         try:
@@ -2471,20 +2427,14 @@ class BlockDiagramSimulator(BaseSimulator):
         except Exception as e:
             raise ValueError(f"Could not parse expression: {e}")
 
-        # For s-domain and z-domain inputs, convert to operator-domain
-        # before building the block diagram.
-        # - s-domain (CT): A = 1/s, so convert N(s)/D(s) to N_A(A)/D_A(A)
-        # - z-domain (DT) with positive powers: R = z^{-1}, convert N(z)/D(z) to N_R(R)/D_R(R)
-        # - z-domain with z^{-1} notation: parser already outputs R-domain, no conversion
-        # - R-domain: already in operator form, no conversion needed
+        # Convert to the operator domain before building the block diagram:
+        # s -> A = 1/s and z -> R = 1/z (the parser returns positive powers of
+        # z even for z^-1 input); A and R are already operator form.
         if var == "s":
             num_coeffs, den_coeffs = self._s_to_a_coeffs(num_coeffs, den_coeffs)
         elif var == "z":
-            # Only convert if user used positive z-powers (e.g., z, z^2)
-            # If user used z^-1 notation, parser already produced R-domain coefficients
-            uses_negative_z = bool(re.search(r'z\s*\^\s*-', tf_clean, re.IGNORECASE))
-            if not uses_negative_z:
-                num_coeffs, den_coeffs = self._z_to_r_coeffs(num_coeffs, den_coeffs)
+            num_coeffs, den_coeffs = self._z_to_r_coeffs(num_coeffs, den_coeffs)
+        num_coeffs, den_coeffs = self._check_realisable(num_coeffs, den_coeffs, var)
 
         self.system_type = new_system_type
         self.parameters["system_type"] = new_system_type
@@ -2540,214 +2490,113 @@ class BlockDiagramSimulator(BaseSimulator):
         Multiply by R^k: n0*R^k + n1*R^(k-1) + ... + nk
         Low-power-first in R: [nk, ..., n1, n0]
 
-        This is the same reversal as s-to-A.
+        This is the same reciprocal-substitution reversal as s-to-A.
         """
-        k = max(len(num_z) - 1, len(den_z) - 1)
+        return BlockDiagramSimulator._s_to_a_coeffs(num_z, den_z)
 
-        nz = list(num_z) + [0.0] * (k + 1 - len(num_z))
-        dz = list(den_z) + [0.0] * (k + 1 - len(den_z))
-
-        num_r = list(reversed(nz[:k + 1]))
-        den_r = list(reversed(dz[:k + 1]))
-
-        return num_r, den_r
-
-    @staticmethod
-    def _strip_outer_parens(s: str) -> str:
-        """Strip matched outer parentheses only if they wrap the entire expression.
-
-        '(s+2)' -> 's+2'
-        '((s+2))' -> 's+2'
-        '(s+1)(s+2)' -> '(s+1)(s+2)' (unchanged, parens don't wrap whole expr)
-        """
-        s = s.strip()
-        while len(s) >= 2 and s[0] == '(' and s[-1] == ')':
-            # Check if the opening paren at 0 matches the closing paren at -1
-            depth = 0
-            matched = True
-            for i, ch in enumerate(s):
-                if ch == '(':
-                    depth += 1
-                elif ch == ')':
-                    depth -= 1
-                if depth == 0 and i < len(s) - 1:
-                    # The opening paren closed before the end
-                    matched = False
-                    break
-            if matched:
-                s = s[1:-1].strip()
-            else:
-                break
-        return s
+    _NUMBER_RE = r'(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?'
+    MAX_TF_EXPONENT = 20
 
     def _parse_ratio(self, expr: str, var: str) -> Tuple[List[float], List[float]]:
-        """Parse a ratio of polynomials like '(1 - R) / (1 - 0.5R)'.
+        """Parse a rational expression in one variable into (num, den) coefficients.
 
-        Properly handles parenthesized and unparenthesized expressions.
+        Returns low-power-first coefficients of the numerator and denominator
+        polynomials in ``var``; for ``z`` these are always positive powers of z
+        (z^-1 terms are combined algebraically), so callers convert z -> R in one
+        way. Products, integer powers and nested fractions are supported:
+        '1/((s+1)(s+2))', '(1 - 0.5 z^-1)^-1', '2/(s^2+3s+2)'.
+
+        BUG-198: the previous hand parser skipped what it did not recognise:
+        'abc' and '2*x+1' parsed as 1, a trailing '+' turned 1/(s+2) into 1/s,
+        '(s+1' was accepted, and products were wrong (1/((s+1)(s+2)) gave
+        1/(2s)). The text is whitelisted (numbers, + - * / ^ ( ) and ``var``)
+        before sympy parses it, so nothing else is ever evaluated.
         """
-        # Remove H(R)= or H(z)= prefix
-        expr = re.sub(r'H\([^)]*\)\s*=\s*', '', expr).strip()
+        import sympy as sp
+        from sympy.parsing.sympy_parser import (
+            parse_expr, standard_transformations,
+            implicit_multiplication_application, convert_xor,
+        )
 
-        # Find the division point — must be a '/' that is NOT inside parentheses
-        split_idx = -1
-        depth = 0
-        for i, ch in enumerate(expr):
-            if ch == '(':
-                depth += 1
-            elif ch == ')':
-                depth -= 1
-            elif ch == '/' and depth == 0:
-                split_idx = i
-                break
+        text = re.sub(r'H\([^)]*\)\s*=\s*', '', str(expr)).strip()
+        text = text.replace('\u00b7', '*').replace('\u00d7', '*').replace('\u2212', '-')
+        if not text:
+            raise ValueError("Empty expression.")
+        if var == "z":
+            text = re.sub(r'(?<![A-Za-z])Z(?![A-Za-z])', 'z', text)
+        # Whitelist: numbers, operators, parentheses, whitespace and the variable.
+        rest = re.sub(self._NUMBER_RE, ' ', text)
+        rest = re.sub(rf'(?<![A-Za-z]){re.escape(var)}(?![A-Za-z])', ' ', rest)
+        bad = sorted(set(re.findall(r'[^\s.+\-*/^()]', rest)))
+        if bad:
+            raise ValueError(
+                f"Unexpected symbol(s) {' '.join(bad)}: use numbers, + - * / ^ ( ) "
+                f"and the variable {var} only.")
+        if text.count('(') != text.count(')'):
+            raise ValueError("Unbalanced parentheses.")
+        # Integer exponents only, bounded, and never chained (2^10^10 would hang).
+        power = r'(?:\^|\*\*)'
+        if re.search(rf'{power}\s*\(?\s*[+-]?\d*\.', text):
+            raise ValueError("Exponents must be integers.")
+        for m in re.finditer(rf'{power}\s*\(?\s*([+-]?\d+)', text):
+            if abs(int(m.group(1))) > self.MAX_TF_EXPONENT:
+                raise ValueError(f"Exponents are limited to {self.MAX_TF_EXPONENT}.")
+        if re.search(rf'{power}\s*\(?\s*[+-]?\d+\s*\)?\s*{power}', text):
+            raise ValueError("Chained exponents (a^b^c) are not supported.")
 
-        if split_idx >= 0:
-            num_str = self._strip_outer_parens(expr[:split_idx])
-            den_str = self._strip_outer_parens(expr[split_idx + 1:])
-        else:
-            num_str = self._strip_outer_parens(expr)
-            den_str = "1"
+        sym = sp.Symbol(var)
+        try:
+            parsed = parse_expr(
+                text, local_dict={var: sym},
+                transformations=standard_transformations + (
+                    implicit_multiplication_application, convert_xor),
+            )
+        except Exception as e:
+            raise ValueError(f"Could not parse expression: {e}")
+        if parsed.has(sp.zoo, sp.oo, -sp.oo, sp.nan):
+            raise ValueError("Division by zero in the expression.")
+        if parsed.free_symbols - {sym}:
+            raise ValueError(f"The expression must use only the variable {var}.")
 
-        num_coeffs = self._parse_polynomial(num_str, var)
-        den_coeffs = self._parse_polynomial(den_str, var)
-
+        num, den = sp.fraction(sp.together(parsed))
+        try:
+            p_num = sp.Poly(sp.expand(num), sym)
+            p_den = sp.Poly(sp.expand(den), sym)
+        except sp.PolynomialError:
+            raise ValueError(f"Not a ratio of polynomials in {var}.")
+        if p_den.is_zero:
+            raise ValueError("The denominator is zero.")
+        num_coeffs = [float(c) for c in reversed(p_num.all_coeffs())]
+        den_coeffs = [float(c) for c in reversed(p_den.all_coeffs())]
+        if not all(np.isfinite(c) for c in num_coeffs + den_coeffs):
+            raise ValueError("Coefficients must be finite numbers.")
         return num_coeffs, den_coeffs
 
-    def _parse_polynomial(self, poly_str: str, var: str) -> List[float]:
-        """
-        Parse polynomial string like '1 - 0.5R' or 's^2 + 3s + 1'.
-
-        Returns coefficients [c0, c1, c2, ...] where c_i is coefficient of var^i
-        (low-power-first).
-        """
-        poly_str = poly_str.strip()
-
-        if not poly_str or poly_str == "0":
-            return [0.0]
-
-        # Handle pure number
-        try:
-            val = float(poly_str)
-            return [val]
-        except ValueError:
-            pass
-
-        # Tokenize into signed terms properly.
-        # Insert a '+' before every '-' or '+' that acts as a term separator
-        # (not as part of an exponent like s^-1).
-        # Strategy: split on +/- that are preceded by a digit, letter, or ')'
-        # and NOT inside an exponent context.
-        terms = self._tokenize_polynomial(poly_str, var)
-
-        coeffs = {}
-        for term in terms:
-            term = term.strip()
-            if not term:
-                continue
-
-            # Check if this term contains the variable
-            has_var = bool(re.search(rf'{re.escape(var)}', term, re.IGNORECASE))
-
-            if not has_var:
-                # Constant term
-                try:
-                    coeffs[0] = coeffs.get(0, 0) + float(term.replace(" ", ""))
-                except ValueError:
-                    pass
-                continue
-
-            # Find the power of the variable
-            power_match = re.search(
-                rf'{re.escape(var)}\s*\^\s*(-?\d+)',
-                term, re.IGNORECASE
-            )
-            if power_match:
-                power = int(power_match.group(1))
-                # Handle z^-1 -> power 1 in R-domain
-                if var.lower() == "z" and power < 0:
-                    power = -power
-            else:
-                # Just var with no exponent -> power = 1
-                power = 1
-
-            # Extract coefficient: remove the variable and its exponent
-            coeff_str = re.sub(
-                rf'\s*\*?\s*{re.escape(var)}(\s*\^\s*-?\d+)?',
-                '', term, flags=re.IGNORECASE
-            ).strip()
-
-            # Remove trailing multiplication signs
-            coeff_str = coeff_str.rstrip("*·").strip()
-            # Remove internal spaces (e.g., "- 0.5" -> "-0.5")
-            coeff_str = coeff_str.replace(" ", "")
-
-            if coeff_str in ("", "+"):
-                coeff = 1.0
-            elif coeff_str == "-":
-                coeff = -1.0
-            else:
-                try:
-                    coeff = float(coeff_str)
-                except ValueError:
-                    coeff = 1.0
-
-            coeffs[power] = coeffs.get(power, 0) + coeff
-
-        if not coeffs:
-            return [1.0]
-
-        max_power = max(coeffs.keys())
-        if max_power < 0:
-            # All powers negative — shouldn't happen for well-formed polys
-            return [0.0]
-        result = [coeffs.get(i, 0.0) for i in range(max_power + 1)]
-        return result
-
     @staticmethod
-    def _tokenize_polynomial(poly_str: str, var: str) -> List[str]:
-        """Split polynomial string into signed terms.
+    def _check_realisable(num_op: List[float], den_op: List[float], var: str):
+        """Reject operator-domain (A = 1/s or R = 1/z) ratios that integrators /
+        delays cannot realise, after cancelling a common A or R factor.
 
-        Handles expressions like:
-          '1 - 0.5R'     -> ['1', '-0.5R']
-          's^2 + 3s + 1' -> ['s^2', '3s', '1']
-          '-s^2 + 3s'    -> ['-s^2', '3s']
-          '4658s^2 + s'  -> ['4658s^2', 's']
-
-        Correctly preserves signs on exponents like s^-1.
+        With a zero constant term in the denominator the diagram generator
+        silently treated it as 1: s^2/(s+1) was drawn and reported as
+        s^2/(s^2+s+1) (BUG-198).
         """
-        terms = []
-        current = ""
-        i = 0
-        s = poly_str.strip()
-
-        while i < len(s):
-            ch = s[i]
-
-            if ch in ('+', '-') and i > 0:
-                # Check if this +/- is part of an exponent (e.g., s^-1)
-                # Look back to see if preceded by '^' (possibly with spaces)
-                j = i - 1
-                while j >= 0 and s[j] == ' ':
-                    j -= 1
-                if j >= 0 and s[j] == '^':
-                    # This sign is part of an exponent — don't split
-                    current += ch
-                    i += 1
-                    continue
-
-                # This is a term separator
-                if current.strip():
-                    terms.append(current.strip())
-                current = ch if ch == '-' else ""
-                i += 1
-                continue
-
-            current += ch
-            i += 1
-
-        if current.strip():
-            terms.append(current.strip())
-
-        return terms
+        num, den = list(num_op), list(den_op)
+        while len(num) > 1 and len(den) > 1 and abs(num[0]) < 1e-12 and abs(den[0]) < 1e-12:
+            num, den = num[1:], den[1:]
+        if all(abs(c) < 1e-12 for c in den):
+            raise ValueError("The denominator is zero.")
+        if abs(den[0]) < 1e-12:
+            if var in ("s", "A"):
+                raise ValueError(
+                    "Improper transfer function: the numerator degree in s exceeds the "
+                    "denominator degree, so it needs a differentiator and cannot be built "
+                    "from integrators.")
+            raise ValueError(
+                "Non-causal transfer function: the numerator degree in z exceeds the "
+                "denominator degree, so the output would need future inputs and cannot "
+                "be built from delays.")
+        return num, den
 
     @staticmethod
     def _output_port(block_type: str) -> int:
@@ -3337,13 +3186,6 @@ class BlockDiagramSimulator(BaseSimulator):
             return [self._generate_response_plot_from(np.array(num), np.array(den))]
         except Exception:
             return []
-
-    def _generate_response_plot(self) -> Dict[str, Any]:
-        """Legacy method — delegates to _generate_response_plot_from."""
-        tf = self._tf_result
-        return self._generate_response_plot_from(
-            np.array(tf["numerator"]), np.array(tf["denominator"])
-        )
 
     def _generate_response_plot_from(self, num: np.ndarray, den: np.ndarray) -> Dict[str, Any]:
         """Generate step and impulse response plot from num/den arrays."""

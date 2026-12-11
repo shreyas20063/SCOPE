@@ -33,9 +33,9 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-lg, 12px) var(--radius-lg, 12px) 0 0;
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
   border-bottom: none;
   overflow: hidden;
 }
@@ -48,9 +48,9 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: 0 0 var(--radius-lg, 12px) var(--radius-lg, 12px);
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
   border-top: none;
   overflow: hidden;
 }
@@ -83,10 +83,11 @@
   bottom: 8px;
   right: 8px;
   font-size: 10px;
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
-  color: rgba(148, 163, 184, 0.4);
+  font-family: var(--font-data);
+  color: rgba(106, 112, 128, 0.4);
   pointer-events: none;
   user-select: none;
+  font-size-adjust: 0.46;
 }
 
 /* ---- System info bar ---- */
@@ -97,8 +98,8 @@
   gap: 8px;
   flex-wrap: wrap;
   padding: 7px 10px;
-  background: rgba(10, 14, 39, 0.6);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  background: rgba(14, 22, 38, 0.6);
+  border-bottom: 1px solid rgba(106, 112, 128, 0.08);
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -106,23 +107,24 @@
 .ms-type-pill {
   padding: 2px 10px;
   border-radius: var(--radius-full, 9999px);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
-  color: white;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--paper);
+  text-transform: none;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
 .ms-overlay-stat {
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
-  color: var(--text-primary, #f1f5f9);
+  font-family: var(--font-data);
+  color: var(--text-primary, var(--paper-2));
   font-weight: 500;
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .ms-overlay-sep {
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, var(--ink-3));
 }
 
 /* ---- View toggle (2D / 3D) ---- */
@@ -131,21 +133,22 @@
   display: flex;
   gap: 0;
   padding: 6px 10px;
-  background: rgba(0, 0, 0, 0.1);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+  background: rgba(14, 22, 38, 0.1);
+  border-bottom: 1px solid rgba(106, 112, 128, 0.06);
 }
 
 .ms-view-btn {
   flex: 1;
   padding: 4px 12px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  background: rgba(148, 163, 184, 0.05);
-  color: var(--text-secondary, #94a3b8);
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
+  border: 1px solid rgba(106, 112, 128, 0.15);
+  background: rgba(106, 112, 128, 0.05);
+  color: var(--text-secondary, var(--ink-3));
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast, 150ms);
+  font-size-adjust: 0.46;
 }
 
 .ms-view-btn:first-child {
@@ -158,14 +161,14 @@
 }
 
 .ms-view-btn.active {
-  background: rgba(20, 184, 166, 0.2);
-  border-color: rgba(20, 184, 166, 0.4);
-  color: #14b8a6;
+  background: rgba(220, 106, 42, 0.2);
+  border-color: rgba(220, 106, 42, 0.4);
+  color: var(--accent);
 }
 
 .ms-view-btn:hover:not(.active) {
-  background: rgba(148, 163, 184, 0.1);
-  color: var(--text-primary, #f1f5f9);
+  background: rgba(106, 112, 128, 0.1);
+  color: var(--text-primary, var(--paper-2));
 }
 
 /* ---- Animation controls ---- */
@@ -175,14 +178,14 @@
   align-items: center;
   gap: 6px;
   padding: 8px 10px;
-  border-top: 1px solid rgba(148, 163, 184, 0.08);
-  background: rgba(0, 0, 0, 0.15);
+  border-top: 1px solid rgba(106, 112, 128, 0.08);
+  background: rgba(14, 22, 38, 0.15);
 }
 
 .ms-ctrl-btn {
-  background: rgba(148, 163, 184, 0.08);
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  color: var(--text-primary, #f1f5f9);
+  background: rgba(106, 112, 128, 0.08);
+  border: 1px solid rgba(106, 112, 128, 0.15);
+  color: var(--text-primary, var(--paper-2));
   border-radius: var(--radius-sm, 6px);
   width: 32px;
   height: 32px;
@@ -196,27 +199,29 @@
 }
 
 .ms-ctrl-btn:hover {
-  background: rgba(20, 184, 166, 0.15);
-  border-color: rgba(20, 184, 166, 0.3);
+  background: rgba(220, 106, 42, 0.15);
+  border-color: rgba(220, 106, 42, 0.3);
 }
 
 .ms-ctrl-btn:active {
-  background: rgba(20, 184, 166, 0.25);
+  background: rgba(220, 106, 42, 0.25);
 }
 
 .ms-speed-btn {
   width: auto;
   padding: 0 10px;
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
+  font-family: var(--font-data);
   font-size: 11px;
   font-weight: 600;
+  font-size-adjust: 0.46;
 }
 
 .ms-time-label {
   margin-left: auto;
   font-size: 11px;
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
-  color: var(--text-secondary, #94a3b8);
+  font-family: var(--font-data);
+  color: var(--text-secondary, var(--ink-3));
+  font-size-adjust: 0.46;
 }
 
 /* ---- Plots panel (right) ---- */
@@ -230,9 +235,9 @@
 }
 
 .ms-plot-card {
-  background: var(--surface-color, #131b2e);
+  background: var(--surface-color, var(--ink));
   border-radius: var(--radius-lg, 12px);
-  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.1));
+  border: 1px solid var(--border-color, rgba(106, 112, 128, 0.1));
   overflow: hidden;
   flex: 1;
   min-height: 0;
@@ -240,7 +245,7 @@
 }
 
 .ms-plot-card:hover {
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
 }
 
 .ms-plot-card > div {
@@ -259,11 +264,11 @@
 }
 
 .ms-plot-card .plotly .modebar-btn {
-  color: var(--text-secondary, #94a3b8) !important;
+  color: var(--text-secondary, var(--ink-3)) !important;
 }
 
 .ms-plot-card .plotly .modebar-btn:hover {
-  color: var(--primary-color, #14b8a6) !important;
+  color: var(--primary-color, var(--accent)) !important;
 }
 
 /* ---- Loading state ---- */
@@ -275,15 +280,15 @@
   justify-content: center;
   gap: 1rem;
   min-height: 300px;
-  color: var(--text-secondary, #94a3b8);
+  color: var(--text-secondary, var(--ink-3));
   font-size: 0.9375rem;
 }
 
 .ms-loading-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(20, 184, 166, 0.2);
-  border-top-color: #14b8a6;
+  border: 3px solid rgba(220, 106, 42, 0.2);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: ms-spin 0.8s linear infinite;
 }
@@ -325,46 +330,46 @@
 /* ---- Light mode ---- */
 
 [data-theme="light"] .ms-top-bar {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .ms-animation-panel {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .ms-plot-card {
-  background: var(--surface-color, #ffffff);
+  background: var(--surface-color, var(--paper));
 }
 
 [data-theme="light"] .ms-system-overlay {
-  background: rgba(241, 245, 249, 0.8);
-  border-bottom-color: rgba(100, 116, 139, 0.12);
+  background: rgba(235, 229, 210, 0.8);
+  border-bottom-color: rgba(106, 112, 128, 0.12);
 }
 
 [data-theme="light"] .ms-view-toggle {
-  background: rgba(0, 0, 0, 0.02);
-  border-bottom-color: rgba(100, 116, 139, 0.1);
+  background: rgba(14, 22, 38, 0.02);
+  border-bottom-color: rgba(106, 112, 128, 0.1);
 }
 
 [data-theme="light"] .ms-view-btn {
-  color: var(--text-secondary, #475569);
-  background: rgba(100, 116, 139, 0.05);
-  border-color: rgba(100, 116, 139, 0.15);
+  color: var(--text-secondary, var(--ink-2));
+  background: rgba(106, 112, 128, 0.05);
+  border-color: rgba(106, 112, 128, 0.15);
 }
 
 [data-theme="light"] .ms-view-btn.active {
-  background: rgba(20, 184, 166, 0.12);
-  border-color: rgba(20, 184, 166, 0.35);
-  color: #0d9488;
+  background: rgba(220, 106, 42, 0.12);
+  border-color: rgba(220, 106, 42, 0.35);
+  color: var(--accent-deep);
 }
 
 [data-theme="light"] .ms-ctrl-btn {
-  color: var(--text-primary, #1e293b);
-  background: rgba(100, 116, 139, 0.08);
-  border-color: rgba(100, 116, 139, 0.15);
+  color: var(--text-primary, var(--ink));
+  background: rgba(106, 112, 128, 0.08);
+  border-color: rgba(106, 112, 128, 0.15);
 }
 
 [data-theme="light"] .ms-animation-controls {
-  background: rgba(0, 0, 0, 0.03);
-  border-top-color: rgba(100, 116, 139, 0.12);
+  background: rgba(14, 22, 38, 0.03);
+  border-top-color: rgba(106, 112, 128, 0.12);
 }

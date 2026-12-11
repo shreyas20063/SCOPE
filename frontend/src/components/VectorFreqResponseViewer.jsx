@@ -257,7 +257,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
         arrowhead: 2,
         arrowsize: 1.5,
         arrowwidth: 2.5,
-        arrowcolor: '#3b82f6',
+        arrowcolor: '#1d3f6e',
         opacity: 0.9,
       });
     });
@@ -272,7 +272,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
         arrowhead: 2,
         arrowsize: 1.5,
         arrowwidth: 2.5,
-        arrowcolor: '#ef4444',
+        arrowcolor: '#b8372f',
         opacity: 0.9,
       });
     });
@@ -286,8 +286,8 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       marker: {
         symbol: 'circle',
         size: 12,
-        color: '#10b981',
-        line: { width: 2, color: '#10b981' },
+        color: '#2f7a4b',
+        line: { width: 2, color: '#2f7a4b' },
       },
       name: `s₀ = j${w.toFixed(2)}`,
       showlegend: true,
@@ -319,7 +319,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: magnitude,
       type: 'scatter',
       mode: 'lines',
-      line: { color: 'rgba(59, 130, 246, 0.15)', width: 1.5 },
+      line: { color: 'rgba(29, 63, 110, 0.15)', width: 1.5 },
       name: '|H(jω)| (full)',
       showlegend: false,
       hoverinfo: 'skip',
@@ -331,7 +331,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: magnitude.slice(0, idx + 1),
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#3b82f6', width: 2.5 },
+      line: { color: '#1d3f6e', width: 2.5 },
       name: '|H(jω)|',
       hovertemplate: 'ω = %{x:.2f}<br>|H| = %{y:.3f}<extra></extra>',
     });
@@ -342,7 +342,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: [magnitude[idx]],
       type: 'scatter',
       mode: 'markers',
-      marker: { symbol: 'circle', size: 8, color: '#10b981', line: { width: 2, color: '#10b981' } },
+      marker: { symbol: 'circle', size: 8, color: '#2f7a4b', line: { width: 2, color: '#2f7a4b' } },
       name: 'Current ω',
       showlegend: false,
       hoverinfo: 'skip',
@@ -356,7 +356,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
           y: zmag.slice(0, idx + 1),
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#14b8a6', width: 1.5, dash: 'dot' },
+          line: { color: '#dc6a2a', width: 1.5, dash: 'dot' },
           name: `|jω − z${i + 1}|`,
           opacity: 0.7,
         });
@@ -367,7 +367,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
           y: pmag.slice(0, idx + 1),
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#ef4444', width: 1.5, dash: 'dot' },
+          line: { color: '#b8372f', width: 1.5, dash: 'dot' },
           name: `|jω − p${i + 1}|`,
           opacity: 0.7,
         });
@@ -402,7 +402,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: phase,
       type: 'scatter',
       mode: 'lines',
-      line: { color: 'rgba(239, 68, 68, 0.15)', width: 1.5 },
+      line: { color: 'rgba(184, 55, 47, 0.15)', width: 1.5 },
       name: '∠H(jω) (full)',
       showlegend: false,
       hoverinfo: 'skip',
@@ -414,7 +414,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: phase.slice(0, idx + 1),
       type: 'scatter',
       mode: 'lines',
-      line: { color: '#ef4444', width: 2.5 },
+      line: { color: '#b8372f', width: 2.5 },
       name: '∠H(jω)',
       hovertemplate: 'ω = %{x:.2f}<br>∠H = %{y:.3f} rad<extra></extra>',
     });
@@ -425,7 +425,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
       y: [phase[idx]],
       type: 'scatter',
       mode: 'markers',
-      marker: { symbol: 'circle', size: 8, color: '#10b981', line: { width: 2, color: '#10b981' } },
+      marker: { symbol: 'circle', size: 8, color: '#2f7a4b', line: { width: 2, color: '#2f7a4b' } },
       name: 'Current ω',
       showlegend: false,
       hoverinfo: 'skip',
@@ -439,7 +439,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
           y: zph.slice(0, idx + 1),
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#14b8a6', width: 1.5, dash: 'dot' },
+          line: { color: '#dc6a2a', width: 1.5, dash: 'dot' },
           name: `∠(jω − z${i + 1})`,
           opacity: 0.7,
         });
@@ -451,7 +451,7 @@ function VectorFreqResponseViewer({ metadata, plots, currentParams, onParamChang
           y: negated,
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#ef4444', width: 1.5, dash: 'dot' },
+          line: { color: '#b8372f', width: 1.5, dash: 'dot' },
           name: `−∠(jω − p${i + 1})`,
           opacity: 0.7,
         });

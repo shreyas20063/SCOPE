@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './NyquistBodeViewer.css';
 
 const FRAME_INTERVAL_BASE = 40; // ~25fps
@@ -144,11 +144,18 @@ function NyquistBodeViewer({ metadata, plots, currentParams, onParamChange }) {
   }, [isPlaying, speed, numPoints]);
 
   // Hover handlers for cross-plot sync
+  // Plotly reports the index into the hovered trace (every frequency sample),
+  // but the sync arrays in metadata keep every `step`-th sample, so the raw
+  // index marked a frequency ~4x further along the axis, and nothing at all
+  // past the first quarter (BUG-279). Map by stride, and ignore traces that
+  // are not frequency sweeps (crossover markers, the -1 point, unit circle).
   const handlePlotHover = useCallback((event) => {
-    if (event?.points?.[0]?.pointIndex != null) {
-      setHoveredIndex(event.points[0].pointIndex);
-    }
-  }, []);
+    const pt = event?.points?.[0];
+    const len = pt?.data?.x?.length;
+    if (pt?.pointIndex == null || !len || numPoints < 2 || len < numPoints) return;
+    const step = Math.max(1, Math.round(len / numPoints));
+    setHoveredIndex(Math.min(numPoints - 1, Math.round(pt.pointIndex / step)));
+  }, [numPoints]);
 
   const handlePlotUnhover = useCallback(() => {
     setHoveredIndex(null);
@@ -180,8 +187,8 @@ function NyquistBodeViewer({ metadata, plots, currentParams, onParamChange }) {
         y: [magDb[activeIndex]],
         type: 'scatter',
         mode: 'markers',
-        marker: { color: '#fbbf24', size: 12, symbol: 'circle',
-                  line: { color: '#fff', width: 2 } },
+        marker: { color: '#cf9e3a', size: 12, symbol: 'circle',
+                  line: { color: '#f4f0e3', width: 2 } },
         name: `ω = ${omega[activeIndex]?.toFixed(2)}`,
         showlegend: false,
         hoverinfo: 'skip',
@@ -200,8 +207,8 @@ function NyquistBodeViewer({ metadata, plots, currentParams, onParamChange }) {
         y: [phaseDeg[activeIndex]],
         type: 'scatter',
         mode: 'markers',
-        marker: { color: '#fbbf24', size: 12, symbol: 'circle',
-                  line: { color: '#fff', width: 2 } },
+        marker: { color: '#cf9e3a', size: 12, symbol: 'circle',
+                  line: { color: '#f4f0e3', width: 2 } },
         showlegend: false,
         hoverinfo: 'skip',
       });
@@ -223,7 +230,7 @@ function NyquistBodeViewer({ metadata, plots, currentParams, onParamChange }) {
           y: [0, im],
           type: 'scatter',
           mode: 'lines',
-          line: { color: '#fbbf24', width: 2, dash: 'dash' },
+          line: { color: '#cf9e3a', width: 2, dash: 'dash' },
           showlegend: false,
           hoverinfo: 'skip',
         });
@@ -233,8 +240,8 @@ function NyquistBodeViewer({ metadata, plots, currentParams, onParamChange }) {
           y: [im],
           type: 'scatter',
           mode: 'markers',
-          marker: { color: '#fbbf24', size: 12, symbol: 'circle',
-                    line: { color: '#fff', width: 2 } },
+          marker: { color: '#cf9e3a', size: 12, symbol: 'circle',
+                    line: { color: '#f4f0e3', width: 2 } },
           showlegend: false,
           hoverinfo: 'skip',
         });

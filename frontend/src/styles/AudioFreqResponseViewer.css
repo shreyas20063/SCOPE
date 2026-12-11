@@ -23,13 +23,14 @@
 }
 
 .afr-tf-expression {
-  font-family: 'Fira Code', 'Cascadia Code', monospace;
+  font-family: var(--font-data);
   font-size: 0.85rem;
   color: var(--text-primary);
   flex: 1;
   min-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-badges {
@@ -42,51 +43,52 @@
 .afr-tf-info {
   font-size: 0.72rem;
   color: var(--text-muted);
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .afr-badge {
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  font-size: 0.65rem;
+  font-size: 0.845rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
 .afr-badge--stable {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(47, 122, 75, 0.15);
+  color: var(--c-forest);
+  border: 1px solid rgba(47, 122, 75, 0.3);
 }
 
 .afr-badge--marginal {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(181, 129, 15, 0.15);
+  color: var(--c-ochre-deep);
+  border: 1px solid rgba(181, 129, 15, 0.3);
 }
 
 .afr-badge--unstable {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(184, 55, 47, 0.15);
+  color: var(--c-brick);
+  border: 1px solid rgba(184, 55, 47, 0.3);
 }
 
 .afr-badge--filter {
-  background: rgba(20, 184, 166, 0.12);
-  color: var(--primary-color);
-  border: 1px solid rgba(20, 184, 166, 0.3);
+  background: rgba(220, 106, 42, 0.12);
+  color: var(--accent-deep);  /* --primary-color was 2.65:1 (BUG-261) */
+  border: 1px solid rgba(220, 106, 42, 0.3);
 }
 
 /* ── Error ── */
 .afr-error {
   padding: 6px 14px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(184, 55, 47, 0.08);
+  border: 1px solid rgba(184, 55, 47, 0.3);
   border-radius: var(--radius-md);
-  color: #ef4444;
+  color: var(--c-brick);
   font-size: 0.78rem;
 }
 
@@ -141,13 +143,13 @@
 }
 
 .afr-splane-mode--pole {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  background: rgba(184, 55, 47, 0.1);
+  color: var(--c-brick);
 }
 
 .afr-splane-mode--zero {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  background: rgba(29, 63, 110, 0.1);
+  color: var(--accent-2);
 }
 
 .afr-splane-hint {
@@ -166,48 +168,50 @@
 }
 
 .afr-splane-svg .stable-region {
-  fill: rgba(52, 211, 153, 0.05);
+  fill: rgba(92, 156, 114, 0.05);
 }
 
 .afr-splane-svg .axis-line {
-  stroke: rgba(148, 163, 184, 0.25);
+  stroke: rgba(106, 112, 128, 0.25);
   stroke-width: 1;
 }
 
 .afr-splane-svg .jw-axis {
-  stroke: #a855f7;
+  stroke: var(--c-orchid);
   stroke-width: 1.5;
   stroke-dasharray: 6 4;
 }
 
 .afr-splane-svg .grid-line {
-  stroke: rgba(148, 163, 184, 0.08);
+  stroke: rgba(106, 112, 128, 0.08);
   stroke-width: 0.5;
 }
 
 .afr-splane-svg .axis-label {
   fill: var(--text-muted);
   font-size: 9px;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-svg .axis-title {
   fill: var(--text-secondary);
   font-size: 12px;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   font-weight: 600;
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-svg .placement-hint {
   fill: var(--text-muted);
   font-size: 10px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   opacity: 0.5;
 }
 
 /* Markers */
 .afr-splane-svg .pole-marker {
-  stroke: #ef4444;
+  stroke: var(--c-brick);
   stroke-width: 2.5;
   fill: none;
   transition: stroke-width 100ms;
@@ -215,11 +219,11 @@
 
 .afr-splane-svg g:hover .pole-marker {
   stroke-width: 3.5;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.5));
+  filter: drop-shadow(0 0 4px rgba(184, 55, 47, 0.5));
 }
 
 .afr-splane-svg .zero-marker {
-  stroke: #3b82f6;
+  stroke: var(--accent-2);
   stroke-width: 2.5;
   fill: none;
   transition: stroke-width 100ms;
@@ -227,7 +231,7 @@
 
 .afr-splane-svg g:hover .zero-marker {
   stroke-width: 3.5;
-  filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.5));
+  filter: drop-shadow(0 0 4px rgba(29, 63, 110, 0.5));
 }
 
 .afr-splane-svg .hit-area {
@@ -242,21 +246,21 @@
 }
 
 .afr-splane-svg .conjugate-line {
-  stroke: rgba(148, 163, 184, 0.2);
+  stroke: rgba(106, 112, 128, 0.2);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 
 /* Crosshairs */
 .afr-splane-svg .hover-crosshair line {
-  stroke: rgba(148, 163, 184, 0.2);
+  stroke: rgba(106, 112, 128, 0.2);
   stroke-width: 0.5;
   stroke-dasharray: 3 3;
   pointer-events: none;
 }
 
 .afr-splane-svg .drag-crosshair line {
-  stroke: rgba(20, 184, 166, 0.35);
+  stroke: rgba(220, 106, 42, 0.35);
   stroke-width: 1;
   stroke-dasharray: 4 2;
   pointer-events: none;
@@ -268,12 +272,13 @@
   gap: 16px;
   align-items: center;
   padding: 3px 8px;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   font-size: 0.68rem;
   color: var(--text-muted);
   border-top: 1px solid var(--border-color);
   margin-top: 4px;
   min-height: 22px;
+  font-size-adjust: 0.46;
 }
 
 .afr-splane-readout strong {
@@ -330,26 +335,26 @@
 }
 
 .afr-toolbar__btn--active-pole {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: #ef4444;
-  color: #ef4444;
+  background: rgba(184, 55, 47, 0.12);
+  border-color: var(--c-brick);
+  color: var(--c-brick);
 }
 
 .afr-toolbar__btn--active-zero {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: #3b82f6;
-  color: #3b82f6;
+  background: rgba(29, 63, 110, 0.12);
+  border-color: var(--accent-2);
+  color: var(--accent-2);
 }
 
 .afr-toolbar__btn--danger {
-  border-color: rgba(239, 68, 68, 0.2);
+  border-color: rgba(184, 55, 47, 0.2);
   color: var(--text-muted);
 }
 
 .afr-toolbar__btn--danger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
-  color: #ef4444;
+  background: rgba(184, 55, 47, 0.1);
+  border-color: var(--c-brick);
+  color: var(--c-brick);
 }
 
 /* TF input inline */
@@ -362,10 +367,11 @@
 }
 
 .afr-tf-input-label {
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-input {
@@ -376,15 +382,16 @@
   border: 1px solid var(--border-color);
   background: var(--surface-color);
   color: var(--text-primary);
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-data);
   font-size: 0.78rem;
   transition: border-color var(--transition-fast);
+  font-size-adjust: 0.46;
 }
 
 .afr-tf-input:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.12);
+  box-shadow: 0 0 0 2px rgba(220, 106, 42, 0.12);
 }
 
 .afr-tf-input::placeholder {
@@ -400,8 +407,8 @@
   padding: 5px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--primary-color);
-  background: rgba(20, 184, 166, 0.08);
-  color: var(--primary-color);
+  background: rgba(220, 106, 42, 0.08);
+  color: var(--accent-deep);  /* 2.76:1 with --primary-color (BUG-261) */
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
@@ -411,7 +418,7 @@
 }
 
 .afr-tf-input-btn:hover:not(:disabled) {
-  background: rgba(20, 184, 166, 0.18);
+  background: rgba(220, 106, 42, 0.18);
 }
 
 .afr-tf-input-btn:disabled {
@@ -421,7 +428,7 @@
 
 .afr-tf-input-error {
   font-size: 0.72rem;
-  color: #ef4444;
+  color: var(--c-brick);
   padding: 0 4px;
   margin-top: -6px;
 }
@@ -472,8 +479,8 @@
 
 .afr-preset-card--active {
   border-color: var(--primary-color);
-  background: rgba(20, 184, 166, 0.08);
-  box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.2);
+  background: rgba(220, 106, 42, 0.08);
+  box-shadow: 0 0 0 1px rgba(220, 106, 42, 0.2);
 }
 
 .afr-preset-card__name {

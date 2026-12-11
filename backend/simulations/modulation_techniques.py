@@ -39,16 +39,11 @@ class ModulationTechniquesSimulator(BaseSimulator):
 
     # Colors matching PyQt5 COLORS dict
     COLORS = {
-        "bg": "#F9FAFB",
-        "panel": "#FFFFFF",
         "accent": "#2563EB",      # Blue
-        "accent_dark": "#1D4ED8",
         "success": "#16A34A",      # Green
         "warning": "#CA8A04",      # Orange/Amber
         "danger": "#DC2626",       # Red
-        "text_primary": "#0F172A",
         "text_secondary": "#475569",
-        "grid": "#D1D5DB",
         "purple": "#8b5cf6",
     }
 
@@ -193,6 +188,7 @@ class ModulationTechniquesSimulator(BaseSimulator):
     def __init__(self, simulation_id: str):
         super().__init__(simulation_id)
         self._audio = None
+        self._audio_norm = None
         self._time = None
         self._original_sr = self.SAMPLE_RATE
 
@@ -204,11 +200,21 @@ class ModulationTechniquesSimulator(BaseSimulator):
         self._fm_modulated = None
         self._fm_recovered = None
         self._fm_inst_freq = None
+        self._bw_hz = None
 
         # FDM state
         self._fdm_multiplexed = None
         self._fdm_demodulated = None
         self._fdm_carrier_freqs = []
+
+        # Internal (oversampled) rate, BUG-191
+        self._k = 1
+        self._fs_sim = self.SAMPLE_RATE
+        self._t_sim = None
+        self._am_modulated_sim = None
+        self._fm_modulated_sim = None
+        self._fdm_multiplexed_sim = None
+        self._peak_dev_hz = 0.0
 
     def initialize(self, params: Optional[Dict[str, Any]] = None) -> None:
         """Initialize simulation with parameters."""
@@ -288,53 +294,105 @@ class ModulationTechniquesSimulator(BaseSimulator):
         elif demo_mode == "fdm":
             self._compute_fdm()
 
+    # Message bandwidth used to size the internal sample rate: 99.9 % of the
+    # audio sample's energy lies below 6 kHz.
+    MESSAGE_BW_HZ = 6000
+    # Internal Nyquist must clear the top of the transmitted band by this factor.
+    OVERSAMPLE_MARGIN = 1.2
+    # Receiver low-pass (the message bandwidth the demodulators keep).
+    RECEIVER_CUTOFF_HZ = 5000
+
+    def _load_segment(self, duration_s: float) -> np.ndarray:
+        """Peak-normalised message at the audio rate; sets self._time."""
+        duration = min(duration_s, len(self._audio) / self._original_sr)
+        n = int(duration * self._original_sr)
+        audio = self._audio[:n].copy()
+        self._time = np.arange(n) / self._original_sr
+        self._audio_norm = audio / (np.max(np.abs(audio)) + 1e-10)
+        return self._audio_norm
+
+    def _oversample(self, audio_norm: np.ndarray, f_top_hz: float) -> np.ndarray:
+        """Message at an internal rate high enough for a band reaching f_top_hz.
+
+        The audio is sampled at 44.1 kHz, but carriers (up to 25 kHz) and FDM
+        bands (up to ~130 kHz) are not audio: simulated at the audio rate they
+        aliased, and the UI showed the artefacts as modulation behaviour
+        (BUG-191: default FDM channels 2-3 recovered at 0.84 correlation). The
+        signals are now simulated at K x the audio rate, the smallest K whose
+        Nyquist clears f_top_hz by OVERSAMPLE_MARGIN (K = 1 when the audio rate
+        already suffices). Sets self._k, self._fs_sim and self._t_sim.
+        """
+        fs = self._original_sr
+        k = max(1, int(np.ceil(2 * self.OVERSAMPLE_MARGIN * f_top_hz / fs)))
+        self._k = k
+        self._fs_sim = fs * k
+        msg = audio_norm if k == 1 else signal.resample_poly(audio_norm, k, 1)
+        self._t_sim = np.arange(len(msg)) / self._fs_sim
+        return msg
+
+    def _to_audio_rate(self, sig: np.ndarray) -> np.ndarray:
+        """Internal-rate signal back at the audio rate (anti-aliased: content
+        above 22.05 kHz is removed, as a 44.1 kHz recorder would)."""
+        if self._k == 1:
+            return sig
+        return signal.resample_poly(sig, 1, self._k, padtype="line")
+
+    def _lowpass(self, sig: np.ndarray, order: int, fs: Optional[float] = None) -> np.ndarray:
+        """Zero-phase Butterworth receiver low-pass at 5 kHz, at sample rate fs.
+
+        Mirror ("even") padding over ~23 ms. filtfilt's default odd padding of
+        18 samples left an edge transient as large as the carrier DC, and since
+        every recovered signal is peak-normalised, that transient set the
+        scale: AM+Carrier was drawn at 65 % and FDM at 72-80 % of its true
+        amplitude (BUG-192).
+        """
+        fs = self._original_sr if fs is None else fs
+        nyq = fs / 2.0
+        cutoff = min(self.RECEIVER_CUTOFF_HZ, 0.9 * self._original_sr / 2.0)
+        sos = signal.butter(order, min(0.99, cutoff / nyq), btype="low", output="sos")
+        padlen = min(len(sig) - 1, int(round(1000 * fs / self._original_sr)))
+        return signal.sosfiltfilt(sos, sig, padtype="even", padlen=padlen)
+
+    @staticmethod
+    def _peak_normalise(sig: np.ndarray) -> np.ndarray:
+        return sig / (np.max(np.abs(sig)) + 1e-10)
+
     # =========================================================================
     # AM Computation (matching am.py)
     # =========================================================================
 
     def _compute_am(self) -> None:
         """Compute AM modulation and demodulation."""
-        duration = min(self.AM_DURATION, len(self._audio) / self._original_sr)
-        sample_count = int(duration * self._original_sr)
-        audio = self._audio[:sample_count].copy()
-        self._time = np.linspace(0, duration, len(audio))
-
-        # Normalize audio
-        audio_norm = audio / (np.max(np.abs(audio)) + 1e-10)
+        audio_norm = self._load_segment(self.AM_DURATION)
 
         fc_hz = self.parameters["am_carrier_freq"] * 1000
         carrier_dc = self.parameters["am_carrier_dc"]
         am_mode = self.parameters["am_mode"]
 
-        # Generate carrier
-        carrier = np.cos(2 * np.pi * fc_hz * self._time)
+        msg = self._oversample(audio_norm, fc_hz + self.MESSAGE_BW_HZ)
+        carrier = np.cos(2 * np.pi * fc_hz * self._t_sim)
 
         # Modulation
         if am_mode == "dsb_sc":
-            self._am_modulated = audio_norm * carrier
+            modulated = msg * carrier
         else:
-            self._am_modulated = (audio_norm + carrier_dc) * carrier
+            modulated = (msg + carrier_dc) * carrier
 
         # Demodulation
         if am_mode == "envelope":
             # Envelope detection using Hilbert transform
-            analytic = signal.hilbert(self._am_modulated)
-            envelope = np.abs(analytic) - carrier_dc
-            self._am_recovered = envelope
+            recovered = np.abs(signal.hilbert(modulated)) - carrier_dc
         else:
             # Synchronous demodulation
-            demod_sync = self._am_modulated * carrier
-            nyq = self._original_sr / 2.0
-            cutoff = min(5000, nyq * 0.9)
-            wn = min(0.99, cutoff / nyq)
-            b, a = signal.butter(6, wn, btype="low")
-            self._am_recovered = signal.filtfilt(b, a, demod_sync) * 2
+            recovered = self._lowpass(modulated * carrier, order=6, fs=self._fs_sim) * 2
+            if am_mode == "am_carrier":
+                # The detector returns m(t) + A; a receiver's DC block removes
+                # the carrier term, as the envelope branch does (BUG-192).
+                recovered = recovered - carrier_dc
 
-        # Normalize recovered
-        self._am_recovered = self._am_recovered / (np.max(np.abs(self._am_recovered)) + 1e-10)
-
-        # Store normalized audio for comparison
-        self._audio_norm = audio_norm
+        self._am_modulated_sim = modulated
+        self._am_modulated = self._to_audio_rate(modulated)
+        self._am_recovered = self._peak_normalise(self._to_audio_rate(recovered))
 
     # =========================================================================
     # FM/PM Computation (matching fm.py)
@@ -342,59 +400,51 @@ class ModulationTechniquesSimulator(BaseSimulator):
 
     def _compute_fm_pm(self) -> None:
         """Compute FM or PM modulation and demodulation."""
-        duration = min(self.FM_DURATION, len(self._audio) / self._original_sr)
-        sample_count = int(duration * self._original_sr)
-        audio = self._audio[:sample_count].copy()
-        self._time = np.linspace(0, duration, len(audio))
-
-        # Normalize audio
-        audio_norm = audio / (np.max(np.abs(audio)) + 1e-10)
-        self._audio_norm = audio_norm
+        audio_norm = self._load_segment(self.FM_DURATION)
 
         fc_hz = self.parameters["fm_carrier_freq"] * 1000
         fm_pm_mode = self.parameters["fm_pm_mode"]
-        dt = 1.0 / self._original_sr
+        fs = self._original_sr
+
+        # Peak frequency deviation: kf for FM (|m| <= 1); kp max|m'| / 2 pi for PM.
+        if fm_pm_mode == "fm":
+            peak_dev = float(self.parameters["fm_deviation"])
+        else:
+            slope = np.max(np.abs(np.gradient(audio_norm) * fs))
+            peak_dev = float(self.parameters["pm_sensitivity"] * slope / (2 * np.pi))
+        self._peak_dev_hz = peak_dev
+
+        msg = self._oversample(audio_norm, fc_hz + peak_dev + self.MESSAGE_BW_HZ)
+        t = self._t_sim
+        dt = 1.0 / self._fs_sim
 
         if fm_pm_mode == "fm":
             # FM: phase is integral of message
             kf = self.parameters["fm_deviation"]
-            integral = np.cumsum(audio_norm) * dt
-            phase = 2 * np.pi * (fc_hz * self._time + kf * integral)
-            self._fm_modulated = np.cos(phase)
-
-            # FM demodulation via phase differentiation
-            analytic = signal.hilbert(self._fm_modulated)
-            inst_phase = np.unwrap(np.angle(analytic))
-            inst_freq = np.gradient(inst_phase, dt) / (2 * np.pi)
-            self._fm_inst_freq = inst_freq
-
-            # Remove carrier and normalize
-            self._fm_recovered = (inst_freq - fc_hz) / kf
+            modulated = np.cos(2 * np.pi * (fc_hz * t + kf * np.cumsum(msg) * dt))
         else:
             # PM: phase is proportional to message
             kp = self.parameters["pm_sensitivity"]
-            phase = 2 * np.pi * fc_hz * self._time + kp * audio_norm
-            self._fm_modulated = np.cos(phase)
+            modulated = np.cos(2 * np.pi * fc_hz * t + kp * msg)
 
-            # PM demodulation
-            analytic = signal.hilbert(self._fm_modulated)
-            inst_phase = np.unwrap(np.angle(analytic))
-            carrier_phase = 2 * np.pi * fc_hz * self._time
-            self._fm_recovered = (inst_phase - carrier_phase) / kp
+        # Demodulation from the analytic signal's phase
+        inst_phase = np.unwrap(np.angle(signal.hilbert(modulated)))
+        inst_freq = np.gradient(inst_phase, dt) / (2 * np.pi)
+        if fm_pm_mode == "fm":
+            recovered = (inst_freq - fc_hz) / kf
+        else:
+            recovered = (inst_phase - 2 * np.pi * fc_hz * t) / kp
 
-            # Calculate instantaneous frequency for display
-            inst_freq = np.gradient(inst_phase, dt) / (2 * np.pi)
-            self._fm_inst_freq = inst_freq
+        recovered = self._lowpass(recovered, order=5, fs=self._fs_sim)
 
-        # Lowpass filter recovered signal
-        nyq = self._original_sr / 2.0
-        cutoff = min(5000, nyq * 0.9)
-        wn = min(0.99, cutoff / nyq)
-        b, a = signal.butter(5, wn, btype="low")
-        self._fm_recovered = signal.filtfilt(b, a, self._fm_recovered)
+        self._fm_modulated_sim = modulated
+        self._fm_modulated = self._to_audio_rate(modulated)
+        self._fm_inst_freq = self._to_audio_rate(inst_freq)
+        self._fm_recovered = self._peak_normalise(self._to_audio_rate(recovered))
 
-        # Normalize recovered
-        self._fm_recovered = self._fm_recovered / (np.max(np.abs(self._fm_recovered)) + 1e-10)
+        # Transmission bandwidth, Carson's rule 2 (peak deviation + W), W = 5 kHz.
+        # (PM previously used 2W(1 + kp), valid only for a single tone at W.)
+        self._bw_hz = 2 * (peak_dev + self.RECEIVER_CUTOFF_HZ)
 
     # =========================================================================
     # FDM Computation (matching fdm.py)
@@ -402,14 +452,7 @@ class ModulationTechniquesSimulator(BaseSimulator):
 
     def _compute_fdm(self) -> None:
         """Compute Frequency Division Multiplexing."""
-        duration = min(self.FDM_DURATION, len(self._audio) / self._original_sr)
-        sample_count = int(duration * self._original_sr)
-        audio = self._audio[:sample_count].copy()
-        self._time = np.linspace(0, duration, len(audio))
-
-        # Normalize audio
-        audio_norm = audio / (np.max(np.abs(audio)) + 1e-10)
-        self._audio_norm = audio_norm
+        audio_norm = self._load_segment(self.FDM_DURATION)
 
         n_channels = int(self.parameters["fdm_channels"])
         spacing_hz = self.parameters["fdm_spacing"] * 1000
@@ -418,53 +461,49 @@ class ModulationTechniquesSimulator(BaseSimulator):
         # Calculate carrier frequencies
         self._fdm_carrier_freqs = [base_freq + i * spacing_hz for i in range(n_channels)]
 
+        msg = self._oversample(audio_norm, max(self._fdm_carrier_freqs) + self.MESSAGE_BW_HZ)
+        t = self._t_sim
+
         # Create multiplexed signal (matching PyQt5 fdm.py logic)
         channels = []
         for i in range(n_channels):
             # Shift calculation matching PyQt5: idx * len / (num_channels * 2)
             shift_samples = int(i * len(audio_norm) / max(n_channels * 2, 1))
-            shifted = np.roll(audio_norm, shift_samples)
-            # Normalize each shifted channel (matching PyQt5)
-            shifted = shifted / (np.max(np.abs(shifted)) + 1e-10)
-            fc = self._fdm_carrier_freqs[i]
-            carrier = np.cos(2 * np.pi * fc * self._time)
-            modulated = shifted * carrier
-            channels.append(modulated)
+            shifted = self._peak_normalise(np.roll(msg, shift_samples * self._k))
+            channels.append(shifted * np.cos(2 * np.pi * self._fdm_carrier_freqs[i] * t))
 
-        # Sum and normalize (matching PyQt5)
-        if channels:
-            self._fdm_multiplexed = np.sum(channels, axis=0) / max(n_channels, 1)
-        else:
-            self._fdm_multiplexed = np.zeros_like(audio_norm)
+        multiplexed = np.sum(channels, axis=0) / max(n_channels, 1)
 
-        # Demodulate selected channel
-        demod_channel = int(min(self.parameters["fdm_demod_channel"], n_channels)) - 1
-        demod_fc = self._fdm_carrier_freqs[demod_channel]
+        # Demodulate selected channel. Clamp the stored value too, so the
+        # slider shows the channel actually demodulated (BUG-193).
+        if self.parameters["fdm_demod_channel"] > n_channels:
+            self.parameters["fdm_demod_channel"] = n_channels
+        demod_fc = self._fdm_carrier_freqs[int(self.parameters["fdm_demod_channel"]) - 1]
 
-        # Synchronous demodulation
-        carrier = np.cos(2 * np.pi * demod_fc * self._time)
-        product = self._fdm_multiplexed * carrier
+        # Synchronous demodulation with the 5 kHz receiver low-pass
+        product = multiplexed * np.cos(2 * np.pi * demod_fc * t)
+        demod = self._lowpass(product, order=6, fs=self._fs_sim) * 2
 
-        # Lowpass filter (matching PyQt5: fixed 5kHz cutoff)
-        nyq = self._original_sr / 2.0
-        cutoff = min(5000, nyq * 0.9) if nyq > 0 else 2000
-        cutoff = max(500.0, cutoff)
-        wn = min(0.99, cutoff / nyq)
-        b, a = signal.butter(6, wn, btype="low")
-        demod = signal.filtfilt(b, a, product) * 2
-        self._fdm_demodulated = demod
-
-        # Normalize
-        self._fdm_demodulated = self._fdm_demodulated / (np.max(np.abs(self._fdm_demodulated)) + 1e-10)
+        self._fdm_multiplexed_sim = multiplexed
+        self._fdm_multiplexed = self._to_audio_rate(multiplexed)
+        self._fdm_demodulated = self._peak_normalise(self._to_audio_rate(demod))
 
     # =========================================================================
     # Audio encoding for web playback
     # =========================================================================
 
-    def _encode_audio_base64(self, audio: np.ndarray, gain: float = 1.0) -> str:
-        """Convert audio array to base64 WAV string."""
+    def _encode_audio_base64(self, audio: np.ndarray, gain: float = 1.0,
+                             peak: Optional[float] = None) -> str:
+        """Convert audio array to base64 WAV string.
+
+        peak: full-band peak to scale against (default: the signal's own).
+        A modulated signal decimated to 44.1 kHz keeps only its audible part;
+        scaling that by the full-band peak leaves an ultrasonic carrier silent
+        instead of amplifying the anti-alias filter's residue to full scale.
+        """
         audio_gained = audio * gain
-        audio_norm = audio_gained / (np.max(np.abs(audio_gained)) + 1e-10)
+        scale = np.max(np.abs(audio_gained)) if peak is None else peak * gain
+        audio_norm = np.clip(audio_gained / (scale + 1e-10), -1.0, 1.0)
         audio_int16 = (audio_norm * 32767).astype(np.int16)
 
         buffer = io.BytesIO()
@@ -475,6 +514,77 @@ class ModulationTechniquesSimulator(BaseSimulator):
     # =========================================================================
     # Plot generation
     # =========================================================================
+
+    def _display_segment(self):
+        """Return (seg slice, t_seg_ms) for the centred display window."""
+        length = len(self._audio_norm)
+        seg_start = length // 4
+        seg_end = min(seg_start + self.DISPLAY_SAMPLES, length)
+        seg = slice(seg_start, seg_end)
+        t_seg = self._time[seg] * 1000  # Convert to ms
+        return seg, t_seg
+
+    def _sim_trace(self, sig_sim, seg, name, color, width):
+        """Display window of an internal-rate signal on the audio-rate time axis.
+
+        K = 1: the samples themselves. K > 1: the minimum and maximum of each
+        K-sample bucket (an oscilloscope's peak detect), so a carrier above the
+        audio Nyquist is drawn as its true envelope, not an aliased waveform.
+        """
+        t_ms = self._time[seg] * 1000
+        if self._k == 1:
+            return self._line_trace(t_ms.tolist(), sig_sim[seg].tolist(), name, color, width)
+        block = sig_sim[seg.start * self._k:seg.stop * self._k].reshape(-1, self._k)
+        y = np.empty(2 * len(block))
+        y[0::2] = block.min(axis=1)
+        y[1::2] = block.max(axis=1)
+        return self._line_trace(np.repeat(t_ms, 2).tolist(), y.tolist(), name, color, width)
+
+    @staticmethod
+    def _line_trace(x, y, name, color, width, dash=None, showlegend=None):
+        """Build a Plotly line-scatter trace dict."""
+        line = {"color": color, "width": width}
+        if dash is not None:
+            line["dash"] = dash
+        trace = {
+            "x": x,
+            "y": y,
+            "type": "scatter",
+            "mode": "lines",
+            "name": name,
+            "line": line,
+        }
+        if showlegend is not None:
+            trace["showlegend"] = showlegend
+        return trace
+
+    def _spectrum_plot(self, plot_id, title, sig, xrange, shapes_fn=None):
+        """Welch PSD (dB) plot: welch → 10·log10 → base layout + xaxis + shapes."""
+        # sig is at the internal rate: the spectrum reaches its Nyquist (BUG-191)
+        freqs, psd = signal.welch(sig, self._fs_sim, nperseg=min(4096 * self._k, len(sig)))
+        psd_db = 10 * np.log10(psd + 1e-12)
+
+        layout = {
+            **self._get_plot_layout("Frequency (kHz)", "Power (dB)"),
+            "xaxis": {
+                "title": "Frequency (kHz)",
+                "range": xrange,
+                "showgrid": True,
+                "gridcolor": "rgba(148, 163, 184, 0.15)",
+            },
+        }
+        if shapes_fn is not None:
+            layout["shapes"] = shapes_fn(psd_db)
+
+        return {
+            "id": plot_id,
+            "title": title,
+            "data": [self._line_trace(
+                (freqs / 1000).tolist(), psd_db.tolist(),
+                "PSD", self.COLORS["warning"], 1.5,
+            )],
+            "layout": layout,
+        }
 
     def get_plots(self) -> List[Dict[str, Any]]:
         """Generate plots based on current demo mode."""
@@ -496,64 +606,43 @@ class ModulationTechniquesSimulator(BaseSimulator):
         """Generate AM demo plots (4 subplots like PyQt5)."""
         plots = []
 
-        # Calculate display segment
-        length = len(self._audio_norm)
-        seg_start = length // 4
-        seg_end = min(seg_start + self.DISPLAY_SAMPLES, length)
-        seg = slice(seg_start, seg_end)
-        t_seg = self._time[seg] * 1000  # Convert to ms
+        seg, t_seg = self._display_segment()
 
         fc_hz = self.parameters["am_carrier_freq"] * 1000
         am_mode = self.parameters["am_mode"]
         carrier_dc = self.parameters["am_carrier_dc"]
 
+        t_ms = t_seg.tolist()
+
         # Plot 1: Message Signal
         plots.append({
             "id": "am_message",
             "title": "Message Signal x(t)",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._audio_norm[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Message",
-                "line": {"color": self.COLORS["accent"], "width": 1.5},
-            }],
+            "data": [self._line_trace(
+                t_ms, self._audio_norm[seg].tolist(),
+                "Message", self.COLORS["accent"], 1.5,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
         # Plot 2: Modulated Signal
         mode_label = {"dsb_sc": "DSB-SC", "am_carrier": "AM+Carrier", "envelope": "Envelope"}
-        mod_data = [{
-            "x": t_seg.tolist(),
-            "y": self._am_modulated[seg].tolist(),
-            "type": "scatter",
-            "mode": "lines",
-            "name": "Modulated",
-            "line": {"color": self.COLORS["danger"], "width": 1},
-        }]
+        mod_data = [self._sim_trace(
+            self._am_modulated_sim, seg, "Modulated", self.COLORS["danger"], 1,
+        )]
 
         # Add envelope for non-DSB-SC modes
         if am_mode != "dsb_sc":
             env = (self._audio_norm + carrier_dc)[seg]
             mod_data.extend([
-                {
-                    "x": t_seg.tolist(),
-                    "y": env.tolist(),
-                    "type": "scatter",
-                    "mode": "lines",
-                    "name": "Envelope",
-                    "line": {"color": self.COLORS["success"], "width": 1.2},
-                },
-                {
-                    "x": t_seg.tolist(),
-                    "y": (-env).tolist(),
-                    "type": "scatter",
-                    "mode": "lines",
-                    "name": "-Envelope",
-                    "line": {"color": self.COLORS["success"], "width": 1.2},
-                    "showlegend": False,
-                },
+                self._line_trace(
+                    t_ms, env.tolist(),
+                    "Envelope", self.COLORS["success"], 1.2,
+                ),
+                self._line_trace(
+                    t_ms, (-env).tolist(),
+                    "-Envelope", self.COLORS["success"], 1.2, showlegend=False,
+                ),
             ])
 
         plots.append({
@@ -568,48 +657,26 @@ class ModulationTechniquesSimulator(BaseSimulator):
         plots.append({
             "id": "am_recovered",
             "title": f"Recovered Signal ({method} demod)",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._am_recovered[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Recovered",
-                "line": {"color": self.COLORS["success"], "width": 1.5},
-            }],
+            "data": [self._line_trace(
+                t_ms, self._am_recovered[seg].tolist(),
+                "Recovered", self.COLORS["success"], 1.5,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
         # Plot 4: Spectrum
-        freqs, psd = signal.welch(self._am_modulated, self._original_sr, nperseg=min(4096, len(self._am_modulated)))
-        psd_db = 10 * np.log10(psd + 1e-12)
+        def _am_shapes(psd_db):
+            return [{
+                "type": "line",
+                "x0": fc_hz / 1000, "x1": fc_hz / 1000,
+                "y0": float(psd_db.min() - 10), "y1": float(psd_db.max() + 5),
+                "line": {"color": self.COLORS["danger"], "width": 2, "dash": "dash"},
+            }]
 
-        plots.append({
-            "id": "am_spectrum",
-            "title": "Spectrum",
-            "data": [{
-                "x": (freqs / 1000).tolist(),
-                "y": psd_db.tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "PSD",
-                "line": {"color": self.COLORS["warning"], "width": 1.5},
-            }],
-            "layout": {
-                **self._get_plot_layout("Frequency (kHz)", "Power (dB)"),
-                "xaxis": {
-                    "title": "Frequency (kHz)",
-                    "range": [0, 25],
-                    "showgrid": True,
-                    "gridcolor": "rgba(148, 163, 184, 0.15)",
-                },
-                "shapes": [{
-                    "type": "line",
-                    "x0": fc_hz / 1000, "x1": fc_hz / 1000,
-                    "y0": float(psd_db.min() - 10), "y1": float(psd_db.max() + 5),
-                    "line": {"color": self.COLORS["danger"], "width": 2, "dash": "dash"},
-                }],
-            },
-        })
+        plots.append(self._spectrum_plot(
+            "am_spectrum", "Spectrum", self._am_modulated_sim,
+            [0, max(25, (fc_hz + 10000) / 1000)], _am_shapes,
+        ))
 
         return plots
 
@@ -617,27 +684,20 @@ class ModulationTechniquesSimulator(BaseSimulator):
         """Generate FM/PM demo plots (5 subplots like PyQt5)."""
         plots = []
 
-        length = len(self._audio_norm)
-        seg_start = length // 4
-        seg_end = min(seg_start + self.DISPLAY_SAMPLES, length)
-        seg = slice(seg_start, seg_end)
-        t_seg = self._time[seg] * 1000
+        seg, t_seg = self._display_segment()
 
         fc_hz = self.parameters["fm_carrier_freq"] * 1000
         fm_pm_mode = self.parameters["fm_pm_mode"]
+        t_ms = t_seg.tolist()
 
         # Plot 1: Message Signal
         plots.append({
             "id": "fm_message",
             "title": "Message Signal x(t)",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._audio_norm[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Message",
-                "line": {"color": self.COLORS["accent"], "width": 1.5},
-            }],
+            "data": [self._line_trace(
+                t_ms, self._audio_norm[seg].tolist(),
+                "Message", self.COLORS["accent"], 1.5,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
@@ -650,14 +710,9 @@ class ModulationTechniquesSimulator(BaseSimulator):
         plots.append({
             "id": "fm_modulated",
             "title": title,
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._fm_modulated[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Modulated",
-                "line": {"color": self.COLORS["danger"], "width": 1},
-            }],
+            "data": [self._sim_trace(
+                self._fm_modulated_sim, seg, "Modulated", self.COLORS["danger"], 1,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
@@ -667,22 +722,14 @@ class ModulationTechniquesSimulator(BaseSimulator):
             "id": "fm_inst_freq",
             "title": "Instantaneous Frequency",
             "data": [
-                {
-                    "x": t_seg.tolist(),
-                    "y": inst_freq_khz.tolist(),
-                    "type": "scatter",
-                    "mode": "lines",
-                    "name": "Inst. Freq",
-                    "line": {"color": self.COLORS["purple"], "width": 1.5},
-                },
-                {
-                    "x": [t_seg[0], t_seg[-1]],
-                    "y": [fc_hz / 1000, fc_hz / 1000],
-                    "type": "scatter",
-                    "mode": "lines",
-                    "name": "Carrier",
-                    "line": {"color": self.COLORS["danger"], "width": 1, "dash": "dash"},
-                },
+                self._line_trace(
+                    t_ms, inst_freq_khz.tolist(),
+                    "Inst. Freq", self.COLORS["purple"], 1.5,
+                ),
+                self._line_trace(
+                    [t_seg[0], t_seg[-1]], [fc_hz / 1000, fc_hz / 1000],
+                    "Carrier", self.COLORS["danger"], 1, dash="dash",
+                ),
             ],
             "layout": self._get_plot_layout("Time (ms)", "Frequency (kHz)"),
         })
@@ -691,50 +738,21 @@ class ModulationTechniquesSimulator(BaseSimulator):
         plots.append({
             "id": "fm_recovered",
             "title": "Recovered Baseband",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._fm_recovered[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Recovered",
-                "line": {"color": self.COLORS["success"], "width": 1.5},
-            }],
+            "data": [self._line_trace(
+                t_ms, self._fm_recovered[seg].tolist(),
+                "Recovered", self.COLORS["success"], 1.5,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
         # Plot 5: Spectrum
-        freqs, psd = signal.welch(self._fm_modulated, self._original_sr, nperseg=min(4096, len(self._fm_modulated)))
-        psd_db = 10 * np.log10(psd + 1e-12)
+        # Carson's rule bandwidth (computed in _compute_fm_pm)
+        bw_text = f"Carson BW ≈ {self._bw_hz/1000:.1f} kHz"
 
-        # Carson's rule bandwidth
-        if fm_pm_mode == "fm":
-            bw_hz = 2 * (self.parameters["fm_deviation"] + 5000)
-            bw_text = f"Carson BW ≈ {bw_hz/1000:.1f} kHz"
-        else:
-            bw_hz = 2 * 5000 * (1 + self.parameters["pm_sensitivity"])
-            bw_text = f"BW ≈ {bw_hz/1000:.1f} kHz"
-
-        plots.append({
-            "id": "fm_spectrum",
-            "title": f"Spectrum | {bw_text}",
-            "data": [{
-                "x": (freqs / 1000).tolist(),
-                "y": psd_db.tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "PSD",
-                "line": {"color": self.COLORS["warning"], "width": 1.5},
-            }],
-            "layout": {
-                **self._get_plot_layout("Frequency (kHz)", "Power (dB)"),
-                "xaxis": {
-                    "title": "Frequency (kHz)",
-                    "range": [0, 30],
-                    "showgrid": True,
-                    "gridcolor": "rgba(148, 163, 184, 0.15)",
-                },
-            },
-        })
+        plots.append(self._spectrum_plot(
+            "fm_spectrum", f"Spectrum | {bw_text}", self._fm_modulated_sim,
+            [0, max(30, (fc_hz + self._peak_dev_hz + 10000) / 1000)],
+        ))
 
         return plots
 
@@ -742,82 +760,52 @@ class ModulationTechniquesSimulator(BaseSimulator):
         """Generate FDM demo plots (3 subplots like PyQt5)."""
         plots = []
 
-        length = len(self._audio_norm)
-        seg_start = length // 4
-        seg_end = min(seg_start + self.DISPLAY_SAMPLES, length)
-        seg = slice(seg_start, seg_end)
-        t_seg = self._time[seg] * 1000
+        seg, t_seg = self._display_segment()
 
         n_channels = int(self.parameters["fdm_channels"])
         demod_channel = int(min(self.parameters["fdm_demod_channel"], n_channels))
+        t_ms = t_seg.tolist()
 
         # Plot 1: Multiplexed Signal
         plots.append({
             "id": "fdm_multiplexed",
-            "title": f"Multiplexed Signal ({n_channels} channels)",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._fdm_multiplexed[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Multiplexed",
-                "line": {"color": self.COLORS["warning"], "width": 1},
-            }],
+            "title": f"Multiplexed Signal ({n_channels} channel{'s' if n_channels != 1 else ''})",
+            "data": [self._sim_trace(
+                self._fdm_multiplexed_sim, seg, "Multiplexed", self.COLORS["warning"], 1,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
         # Plot 2: Spectrum with channel markers
-        freqs, psd = signal.welch(self._fdm_multiplexed, self._original_sr, nperseg=min(4096, len(self._fdm_multiplexed)))
-        psd_db = 10 * np.log10(psd + 1e-12)
+        def _fdm_shapes(psd_db):
+            y0 = float(psd_db.min() - 10)
+            y1 = float(psd_db.max() + 5)
+            shapes = []
+            for i, fc in enumerate(self._fdm_carrier_freqs):
+                selected = i == demod_channel - 1
+                color = self.COLORS["accent"] if selected else self.COLORS["text_secondary"]
+                shapes.append({
+                    "type": "line",
+                    "x0": fc / 1000, "x1": fc / 1000,
+                    "y0": y0, "y1": y1,
+                    "line": {"color": color, "width": 2 if selected else 1, "dash": "dash"},
+                })
+            return shapes
 
-        spectrum_data = [{
-            "x": (freqs / 1000).tolist(),
-            "y": psd_db.tolist(),
-            "type": "scatter",
-            "mode": "lines",
-            "name": "PSD",
-            "line": {"color": self.COLORS["warning"], "width": 1.5},
-        }]
-
-        # Add channel markers
-        shapes = []
-        for i, fc in enumerate(self._fdm_carrier_freqs):
-            color = self.COLORS["accent"] if i == demod_channel - 1 else self.COLORS["text_secondary"]
-            shapes.append({
-                "type": "line",
-                "x0": fc / 1000, "x1": fc / 1000,
-                "y0": float(psd_db.min() - 10), "y1": float(psd_db.max() + 5),
-                "line": {"color": color, "width": 2 if i == demod_channel - 1 else 1, "dash": "dash"},
-            })
-
-        plots.append({
-            "id": "fdm_spectrum",
-            "title": f"Spectrum (Channel {demod_channel} selected)",
-            "data": spectrum_data,
-            "layout": {
-                **self._get_plot_layout("Frequency (kHz)", "Power (dB)"),
-                "xaxis": {
-                    "title": "Frequency (kHz)",
-                    "range": [0, max(fc / 1000 for fc in self._fdm_carrier_freqs) + 10],
-                    "showgrid": True,
-                    "gridcolor": "rgba(148, 163, 184, 0.15)",
-                },
-                "shapes": shapes,
-            },
-        })
+        fdm_xrange = [0, max(fc / 1000 for fc in self._fdm_carrier_freqs) + 10]
+        plots.append(self._spectrum_plot(
+            "fdm_spectrum", f"Spectrum (Channel {demod_channel} selected)",
+            self._fdm_multiplexed_sim, fdm_xrange, _fdm_shapes,
+        ))
 
         # Plot 3: Demodulated Channel
         plots.append({
             "id": "fdm_demodulated",
             "title": f"Demodulated Channel {demod_channel}",
-            "data": [{
-                "x": t_seg.tolist(),
-                "y": self._fdm_demodulated[seg].tolist(),
-                "type": "scatter",
-                "mode": "lines",
-                "name": "Demodulated",
-                "line": {"color": self.COLORS["success"], "width": 1.5},
-            }],
+            "data": [self._line_trace(
+                t_ms, self._fdm_demodulated[seg].tolist(),
+                "Demodulated", self.COLORS["success"], 1.5,
+            )],
             "layout": self._get_plot_layout("Time (ms)", "Amplitude"),
         })
 
@@ -882,22 +870,30 @@ class ModulationTechniquesSimulator(BaseSimulator):
         if demo_mode == "am":
             return {
                 "original": self._encode_audio_base64(self._audio_norm, gain=1.0),
-                "modulated": self._encode_audio_base64(self._am_modulated, gain=0.35),
+                "modulated": self._encode_audio_base64(
+                    self._am_modulated, gain=0.35, peak=np.max(np.abs(self._am_modulated_sim))),
                 "recovered": self._encode_audio_base64(self._am_recovered, gain=0.9),
             }
         elif demo_mode == "fm_pm":
             return {
                 "original": self._encode_audio_base64(self._audio_norm, gain=1.0),
-                "modulated": self._encode_audio_base64(self._fm_modulated, gain=0.25),
+                "modulated": self._encode_audio_base64(
+                    self._fm_modulated, gain=0.25, peak=np.max(np.abs(self._fm_modulated_sim))),
                 "recovered": self._encode_audio_base64(self._fm_recovered, gain=0.9),
             }
         elif demo_mode == "fdm":
             return {
-                "multiplexed": self._encode_audio_base64(self._fdm_multiplexed, gain=0.35),
+                "multiplexed": self._encode_audio_base64(
+                    self._fdm_multiplexed, gain=0.35, peak=np.max(np.abs(self._fdm_multiplexed_sim))),
                 "demodulated": self._encode_audio_base64(self._fdm_demodulated, gain=1.0),
             }
 
         return {}
+
+    def _rate_label(self) -> str:
+        if self._k == 1:
+            return f"{self._original_sr} Hz"
+        return f"{self._fs_sim} Hz ({self._k}x oversampled; audio {self._original_sr} Hz)"
 
     def _build_system_info(self) -> Dict[str, Any]:
         """Build system info for display."""
@@ -911,7 +907,7 @@ class ModulationTechniquesSimulator(BaseSimulator):
                 "am_type": mode_label.get(am_mode, am_mode),
                 "carrier_freq": f"{self.parameters['am_carrier_freq']} kHz",
                 "carrier_dc": f"{self.parameters['am_carrier_dc']:.2f}",
-                "sample_rate": f"{self._original_sr} Hz",
+                "sample_rate": self._rate_label(),
                 "duration": f"{self.AM_DURATION:.1f}s",
             }
         elif demo_mode == "fm_pm":
@@ -922,14 +918,16 @@ class ModulationTechniquesSimulator(BaseSimulator):
                     "carrier_freq": f"{self.parameters['fm_carrier_freq']} kHz",
                     "freq_deviation": f"{self.parameters['fm_deviation']} Hz",
                     "carson_bw": f"{2 * (self.parameters['fm_deviation'] + 5000) / 1000:.1f} kHz",
-                    "sample_rate": f"{self._original_sr} Hz",
+                    "sample_rate": self._rate_label(),
                 }
             else:
                 return {
                     "mode": "Phase Modulation",
                     "carrier_freq": f"{self.parameters['fm_carrier_freq']} kHz",
                     "phase_sensitivity": f"{self.parameters['pm_sensitivity']:.1f} rad",
-                    "sample_rate": f"{self._original_sr} Hz",
+                    "peak_deviation": f"{self._peak_dev_hz:.0f} Hz",
+                    "carson_bw": f"{self._bw_hz / 1000:.1f} kHz",
+                    "sample_rate": self._rate_label(),
                 }
         elif demo_mode == "fdm":
             return {
@@ -938,7 +936,7 @@ class ModulationTechniquesSimulator(BaseSimulator):
                 "spacing": f"{self.parameters['fdm_spacing']} kHz",
                 "demod_channel": self.parameters["fdm_demod_channel"],
                 "carrier_freqs": ", ".join([f"{fc/1000:.0f}" for fc in self._fdm_carrier_freqs]) + " kHz",
-                "sample_rate": f"{self._original_sr} Hz",
+                "sample_rate": self._rate_label(),
             }
 
         return {}

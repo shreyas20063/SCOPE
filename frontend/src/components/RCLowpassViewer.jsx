@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import './RCLowpassViewer.css';
 
 /**
@@ -44,51 +44,51 @@ function RCPlot({ plot, theme }) {
   const layout = {
     title: {
       text: plot.title || 'Plot',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 15 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 15 },
       x: 0.5,
       xanchor: 'center',
     },
-    paper_bgcolor: isDark ? '#0f172a' : 'rgba(255, 255, 255, 0.98)',
-    plot_bgcolor: isDark ? '#1e293b' : '#f8fafc',
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227, 0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
     font: {
-      color: isDark ? '#e2e8f0' : '#1e293b',
-      family: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      color: isDark ? '#dde0e7' : '#0e1626',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
     },
     xaxis: {
       ...plot.layout?.xaxis,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
       gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       title: {
         text: plot.layout?.xaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 12 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
       linewidth: 1,
     },
     yaxis: {
       ...plot.layout?.yaxis,
-      gridcolor: isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(100, 116, 139, 0.2)',
+      gridcolor: isDark ? 'rgba(58, 66, 82, 0.4)' : 'rgba(106, 112, 128, 0.2)',
       gridwidth: 1,
-      zerolinecolor: isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(100, 116, 139, 0.5)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128, 0.5)' : 'rgba(106, 112, 128, 0.5)',
       zerolinewidth: 1.5,
-      tickfont: { color: isDark ? '#94a3b8' : '#475569', size: 11 },
+      tickfont: { color: isDark ? '#6a7080' : '#3a4252', size: 11 },
       title: {
         text: plot.layout?.yaxis?.title || '',
-        font: { color: isDark ? '#94a3b8' : '#334155', size: 12 },
+        font: { color: isDark ? '#6a7080' : '#3a4252', size: 12 },
       },
       showline: true,
-      linecolor: isDark ? '#475569' : '#cbd5e1',
+      linecolor: isDark ? '#3a4252' : '#c8ccd6',
       linewidth: 1,
     },
     legend: {
-      font: { color: isDark ? '#e2e8f0' : '#1e293b', size: 11 },
-      bgcolor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-      bordercolor: isDark ? '#334155' : '#e2e8f0',
+      font: { color: isDark ? '#dde0e7' : '#0e1626', size: 11 },
+      bgcolor: isDark ? 'rgba(14, 22, 38, 0.9)' : 'rgba(244, 240, 227, 0.9)',
+      bordercolor: isDark ? '#3a4252' : '#dde0e7',
       borderwidth: 1,
       ...plot.layout?.legend,
     },
@@ -130,12 +130,12 @@ function FilterStatusBadge({ metadata }) {
   if (!filterInfo) return null;
 
   const statusColors = {
-    PASSING: '#10b981',
-    TRANSITIONING: '#f59e0b',
-    FILTERING: '#ef4444',
+    PASSING: '#2f7a4b',
+    TRANSITIONING: '#b5810f',
+    FILTERING: '#b8372f',
   };
 
-  const statusColor = statusColors[filterInfo.status] || '#6b7280';
+  const statusColor = statusColors[filterInfo.status] || '#6a7080';
 
   return (
     <div className="rc-filter-status">
@@ -144,7 +144,7 @@ function FilterStatusBadge({ metadata }) {
           className="status-badge"
           style={{ backgroundColor: statusColor }}
         >
-          {filterInfo.status}
+          {filterInfo.status && filterInfo.status.charAt(0) + filterInfo.status.slice(1).toLowerCase()}
         </span>
         <span className="status-detail">
           f/fc = {filterInfo.ratio}

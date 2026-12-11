@@ -17,40 +17,96 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 
+_S = None  # sympy Symbol("s"), created lazily
+_SCI = re.compile(r"(\d)[eE]([+-]?\d)")           # 1e-3, 2.5E4
+_ALLOWED = re.compile(r"^[0-9s+\-*/^().\s]*$")
+
+
+def _side_to_coeffs(text: str, which: str) -> List[float]:
+    """One side of the fraction → polynomial coefficients (highest power first)."""
+    import sympy as sp
+    from sympy.parsing.sympy_parser import (
+        implicit_multiplication_application, parse_expr, standard_transformations)
+    from tokenize import TokenError
+
+    global _S
+    if _S is None:
+        _S = sp.Symbol("s")
+    if not text.strip():
+        raise ValueError(f"The {which} is empty")
+    try:
+        e = parse_expr(text.replace("^", "**"), local_dict={"s": _S},
+                       transformations=standard_transformations + (implicit_multiplication_application,))
+    except (SyntaxError, TypeError, TokenError, ValueError, AttributeError):
+        raise ValueError(f"Could not read the {which}: {text.strip()!r}")
+    if not isinstance(e, sp.Expr) or (e.free_symbols - {_S}):
+        raise ValueError(f"The {which} may only contain numbers and s")
+    try:
+        poly = sp.Poly(sp.expand(e), _S)
+    except sp.PolynomialError:
+        raise ValueError(f"The {which} must be a polynomial in s with whole-number powers")
+    coeffs = [float(c) for c in poly.all_coeffs()]
+    if not all(np.isfinite(coeffs)):
+        raise ValueError(f"The {which} has non-finite coefficients")
+    return coeffs
+
+
 def parse_tf_expression(expr: str) -> Tuple[str, str]:
-    """Parse a TF expression into numerator/denominator coefficient strings.
+    """Coefficient strings (6 significant digits) — see parse_tf_coefficients."""
+    num_coeffs, den_coeffs = parse_tf_coefficients(expr)
+    return (
+        ", ".join(f"{c:.6g}" for c in num_coeffs),
+        ", ".join(f"{c:.6g}" for c in den_coeffs),
+    )
+
+
+def parse_tf_coefficients(expr: str) -> Tuple[List[float], List[float]]:
+    """Parse a TF expression into numerator/denominator coefficients.
 
     Args:
         expr: TF expression like '(s+1)/(s^2+2s+1)' or 'G(s) = 10/(s(s+2))'
 
     Returns:
-        (num_coeffs_str, den_coeffs_str) as comma-separated strings
-        in descending power order (highest power first).
+        (num_coeffs, den_coeffs) as float lists in descending power order
+        (highest power first).
 
     Raises:
         ValueError: If the expression cannot be parsed.
+
+    Each side of the top-level '/' is parsed with sympy and must be a
+    polynomial in s (so the two sides never cancel each other). The previous
+    hand-written parser accepted malformed input by dropping what it could not
+    read — "(s+1" → s, "s^" → s, "s^2.5" → 0.5s², "abc" → 1, "s/0" — and
+    mis-read a parenthesised power: (s+1)^2 → s (BUG-255).
     """
-    expr = expr.strip()
+    expr = (expr or "").strip()
     # Remove G(s) = or H(s) = prefix
-    expr = re.sub(r'[GH]\s*\(\s*s\s*\)\s*=\s*', '', expr).strip()
+    expr = re.sub(r'[GH]\s*\(\s*[sS]\s*\)\s*=\s*', '', expr).strip().lower()
+    if not expr:
+        raise ValueError("Empty expression")
+    if not _ALLOWED.match(_SCI.sub(r"\1\2", expr)):
+        raise ValueError("Only numbers, s, + − * / ^ and parentheses are allowed")
+    depth = 0
+    for ch in expr:
+        depth += (ch == "(") - (ch == ")")
+        if depth < 0:
+            break
+    if depth != 0:
+        raise ValueError("Unbalanced parentheses")
 
-    # Find the division point — '/' not inside parentheses
     split_idx = _find_top_level_slash(expr)
-
     if split_idx >= 0:
-        num_str = _strip_outer_parens(expr[:split_idx])
-        den_str = _strip_outer_parens(expr[split_idx + 1:])
+        num_str, den_str = expr[:split_idx], expr[split_idx + 1:]
+        if _find_top_level_slash(den_str) >= 0:
+            raise ValueError("Use a single '/' between numerator and denominator")
     else:
-        num_str = _strip_outer_parens(expr)
-        den_str = "1"
+        num_str, den_str = expr, "1"
 
-    num_coeffs = parse_polynomial_expr(num_str)
-    den_coeffs = parse_polynomial_expr(den_str)
-
-    return (
-        ", ".join(f"{c:.6g}" for c in num_coeffs),
-        ", ".join(f"{c:.6g}" for c in den_coeffs),
-    )
+    num_coeffs = _side_to_coeffs(num_str, "numerator")
+    den_coeffs = _side_to_coeffs(den_str, "denominator")
+    if all(c == 0 for c in den_coeffs):
+        raise ValueError("The denominator is zero")
+    return num_coeffs, den_coeffs
 
 
 def parse_polynomial_expr(poly_str: str) -> List[float]:

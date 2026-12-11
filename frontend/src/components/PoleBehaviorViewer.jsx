@@ -8,7 +8,7 @@
  */
 
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 
 // ── Theme hook (shared pattern) ───────────────────────────────────────────────
 
@@ -50,11 +50,11 @@ function PoleInfoBadge({ metadata }) {
   if (!metadata) return null;
 
   const colorMap = {
-    convergent: '#10b981',
-    divergent: '#ef4444',
-    marginally_stable: '#f59e0b',
+    convergent: '#2f7a4b',
+    divergent: '#b8372f',
+    marginally_stable: '#b5810f',
   };
-  const color = colorMap[metadata.behavior] || '#6b7280';
+  const color = colorMap[metadata.behavior] || '#6a7080';
 
   return (
     <div style={{
@@ -63,7 +63,7 @@ function PoleInfoBadge({ metadata }) {
       borderRadius: 'var(--radius-md)', flexWrap: 'wrap',
     }}>
       <span style={{
-        color: 'var(--accent-color)', fontFamily: "'Fira Code', monospace",
+        color: 'var(--accent-color)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
         fontSize: '1.05rem', fontWeight: 500,
       }}>
         p<sub>0</sub> = {metadata.pole_position}
@@ -71,7 +71,7 @@ function PoleInfoBadge({ metadata }) {
       <span style={{
         padding: '2px 10px', borderRadius: 'var(--radius-full)',
         color: 'white', fontSize: '0.8rem', fontWeight: 600,
-        textTransform: 'uppercase', letterSpacing: '0.03em',
+        fontStyle: 'italic',
         backgroundColor: color,
       }}>
         {metadata.stability}
@@ -146,8 +146,8 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
 
   const ticks = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
   const majorTicks = [-2, -1, 0, 1, 2];
-  const textColor = isDark ? '#94a3b8' : '#64748b';
-  const lineColor = isDark ? '#475569' : '#94a3b8';
+  const textColor = isDark ? '#6a7080' : '#6a7080';
+  const lineColor = isDark ? '#3a4252' : '#6a7080';
 
   const px = poleToX(polePosition);
 
@@ -172,43 +172,43 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
         <defs>
           {/* Hatching patterns for negative (alternating-sign) regions */}
           <pattern id="hatch-green" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(16,185,129,0.35)" strokeWidth="1.5" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(47, 122, 75,0.35)" strokeWidth="1.5" />
           </pattern>
           <pattern id="hatch-red" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(239,68,68,0.35)" strokeWidth="1.5" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(184, 55, 47,0.35)" strokeWidth="1.5" />
           </pattern>
         </defs>
 
         {/* Color-coded regions */}
         {/* (-2, -1): divergent + alternating → red hatched */}
         <rect x={poleToX(-2)} y={REGION_TOP} width={poleToX(-1) - poleToX(-2)} height={REGION_H}
-          fill="rgba(239,68,68,0.12)" rx="4" />
+          fill="rgba(184, 55, 47,0.12)" rx="4" />
         <rect x={poleToX(-2)} y={REGION_TOP} width={poleToX(-1) - poleToX(-2)} height={REGION_H}
           fill="url(#hatch-red)" rx="4" />
 
         {/* (-1, 0): convergent + alternating → green hatched */}
         <rect x={poleToX(-1)} y={REGION_TOP} width={poleToX(0) - poleToX(-1)} height={REGION_H}
-          fill="rgba(16,185,129,0.12)" rx="4" />
+          fill="rgba(47, 122, 75,0.12)" rx="4" />
         <rect x={poleToX(-1)} y={REGION_TOP} width={poleToX(0) - poleToX(-1)} height={REGION_H}
           fill="url(#hatch-green)" rx="4" />
 
         {/* (0, 1): convergent → green solid */}
         <rect x={poleToX(0)} y={REGION_TOP} width={poleToX(1) - poleToX(0)} height={REGION_H}
-          fill="rgba(16,185,129,0.15)" rx="4" />
+          fill="rgba(47, 122, 75,0.15)" rx="4" />
 
         {/* (1, 2): divergent → red solid */}
         <rect x={poleToX(1)} y={REGION_TOP} width={poleToX(2) - poleToX(1)} height={REGION_H}
-          fill="rgba(239,68,68,0.15)" rx="4" />
+          fill="rgba(184, 55, 47,0.15)" rx="4" />
 
         {/* Region labels */}
         <text x={(poleToX(-2) + poleToX(-1)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#ef4444" fontWeight="600" fontFamily="Inter, sans-serif">DIVERGENT</text>
+          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Divergent</text>
         <text x={(poleToX(-1) + poleToX(0)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#10b981" fontWeight="600" fontFamily="Inter, sans-serif">CONVERGENT</text>
+          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Convergent</text>
         <text x={(poleToX(0) + poleToX(1)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#10b981" fontWeight="600" fontFamily="Inter, sans-serif">CONVERGENT</text>
+          fontSize="9" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Convergent</text>
         <text x={(poleToX(1) + poleToX(2)) / 2} y={REGION_TOP - 6} textAnchor="middle"
-          fontSize="9" fill="#ef4444" fontWeight="600" fontFamily="Inter, sans-serif">DIVERGENT</text>
+          fontSize="9" fill="#b8372f" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">Divergent</text>
 
         {/* Main axis line */}
         <line x1={PAD} y1={LINE_Y} x2={SVG_W - PAD} y2={LINE_Y}
@@ -224,7 +224,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
                 stroke={lineColor} strokeWidth={isMajor ? 1.5 : 1} />
               {isMajor && (
                 <text x={tx} y={LINE_Y + 22} textAnchor="middle"
-                  fontSize="12" fill={textColor} fontFamily="'Fira Code', monospace" fontWeight="500">
+                  fontSize="12" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontWeight="500">
                   {t}
                 </text>
               )}
@@ -234,17 +234,17 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
 
         {/* Boundary markers at |p₀| = 1 */}
         <line x1={poleToX(-1)} y1={REGION_TOP} x2={poleToX(-1)} y2={LINE_Y + 10}
-          stroke={isDark ? '#f59e0b' : '#d97706'} strokeWidth="1.5" strokeDasharray="4,3" />
+          stroke={isDark ? '#b5810f' : '#a06f0c'} strokeWidth="1.5" strokeDasharray="4,3" />
         <line x1={poleToX(1)} y1={REGION_TOP} x2={poleToX(1)} y2={LINE_Y + 10}
-          stroke={isDark ? '#f59e0b' : '#d97706'} strokeWidth="1.5" strokeDasharray="4,3" />
+          stroke={isDark ? '#b5810f' : '#a06f0c'} strokeWidth="1.5" strokeDasharray="4,3" />
 
         {/* Alternating-sign annotation */}
         <text x={(poleToX(-2) + poleToX(0)) / 2} y={LINE_Y + 36} textAnchor="middle"
-          fontSize="9" fill={textColor} fontFamily="Inter, sans-serif" fontStyle="italic">
+          fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontStyle="italic">
           alternating sign (p₀ &lt; 0)
         </text>
         <text x={(poleToX(0) + poleToX(2)) / 2} y={LINE_Y + 36} textAnchor="middle"
-          fontSize="9" fill={textColor} fontFamily="Inter, sans-serif" fontStyle="italic">
+          fontSize="9" fill={textColor} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46" fontStyle="italic">
           same sign (p₀ &gt; 0)
         </text>
 
@@ -253,11 +253,11 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
           <>
             <line x1={poleToX(quizState.actual_pole)} y1={LINE_Y - 18}
               x2={poleToX(quizState.actual_pole)} y2={LINE_Y + 10}
-              stroke="#10b981" strokeWidth="2" />
+              stroke="#2f7a4b" strokeWidth="2" />
             <circle cx={poleToX(quizState.actual_pole)} cy={LINE_Y}
-              r="8" fill="#10b981" stroke="#065f46" strokeWidth="2" />
+              r="8" fill="#2f7a4b" stroke="#22573a" strokeWidth="2" />
             <text x={poleToX(quizState.actual_pole)} y={LINE_Y - 22} textAnchor="middle"
-              fontSize="10" fill="#10b981" fontWeight="600" fontFamily="'Fira Code', monospace">
+              fontSize="10" fill="#2f7a4b" fontWeight="600" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               actual
             </text>
           </>
@@ -267,10 +267,10 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
         {showQuizGuess && (
           <>
             <circle cx={poleToX(quizState.user_answer)} cy={LINE_Y}
-              r="6" fill="none" stroke={quizState.correct ? '#10b981' : '#ef4444'} strokeWidth="2"
+              r="6" fill="none" stroke={quizState.correct ? '#2f7a4b' : '#b8372f'} strokeWidth="2"
               strokeDasharray="3,2" />
             <text x={poleToX(quizState.user_answer)} y={LINE_Y - 14} textAnchor="middle"
-              fontSize="9" fill={quizState.correct ? '#10b981' : '#ef4444'} fontFamily="'Fira Code', monospace">
+              fontSize="9" fill={quizState.correct ? '#2f7a4b' : '#b8372f'} fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               guess
             </text>
           </>
@@ -284,15 +284,15 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
           >
             {/* Glow */}
             <circle cx={px} cy={LINE_Y} r="14"
-              fill="rgba(0,217,255,0.15)" stroke="none" />
+              fill="rgba(77, 127, 179,0.15)" stroke="none" />
             {/* Main circle */}
             <circle cx={px} cy={LINE_Y} r="9"
-              fill="#00d9ff" stroke="#0d9488" strokeWidth="2.5"
-              style={{ filter: 'drop-shadow(0 0 6px rgba(0,217,255,0.5))' }} />
+              fill="#4d7fb3" stroke="#b9561e" strokeWidth="2.5"
+              style={{ filter: 'drop-shadow(0 0 6px rgba(77, 127, 179,0.5))' }} />
             {/* Label above */}
             <text x={px} y={LINE_Y - 18} textAnchor="middle"
               fontSize="11" fill="var(--accent-color)" fontWeight="600"
-              fontFamily="'Fira Code', monospace">
+              fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
               p₀ = {polePosition}
             </text>
           </g>
@@ -301,7 +301,7 @@ function NumberLine({ polePosition, onPoleChange, isQuizMode, quizState, onQuizG
         {/* Quiz crosshair hint */}
         {isQuizMode && !quizState?.answered && (
           <text x={SVG_W / 2} y={LINE_Y - 22} textAnchor="middle"
-            fontSize="11" fill="#f59e0b" fontWeight="500" fontFamily="Inter, sans-serif">
+            fontSize="11" fill="#b5810f" fontWeight="500" fontFamily="'EB Garamond', Georgia, serif" fontSizeAdjust="0.46">
             Click the number line to guess the pole location
           </text>
         )}
@@ -318,43 +318,43 @@ function StemPlot({ plot, theme }) {
   const layout = {
     title: {
       text: plot.title || 'Stem Plot',
-      font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 15 },
+      font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 15 },
       x: 0.5,
       xanchor: 'center',
     },
     ...(plot.layout || {}),
-    paper_bgcolor: isDark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? 'rgba(0,0,0,0)' : '#f8fafc',
+    paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : '#f4f0e3',
     font: {
-      family: 'Inter, sans-serif',
+      family: '"EB Garamond", Georgia, serif',
       size: 12,
-      color: isDark ? '#f1f5f9' : '#1e293b',
+      color: isDark ? '#ebe5d2' : '#0e1626',
     },
     xaxis: {
       ...(plot.layout?.xaxis || {}),
       title: {
         ...(plot.layout?.xaxis?.title || {}),
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 13 },
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 13 },
       },
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.25)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.5)',
-      color: isDark ? '#94a3b8' : '#64748b',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.25)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.5)',
+      color: isDark ? '#6a7080' : '#6a7080',
     },
     yaxis: {
       ...(plot.layout?.yaxis || {}),
       title: {
         ...(plot.layout?.yaxis?.title || {}),
-        font: { color: isDark ? '#f1f5f9' : '#1e293b', size: 13 },
+        font: { color: isDark ? '#ebe5d2' : '#0e1626', size: 13 },
       },
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(148,163,184,0.25)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(148,163,184,0.5)',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.25)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.5)',
       zerolinewidth: 2,
-      color: isDark ? '#94a3b8' : '#64748b',
+      color: isDark ? '#6a7080' : '#6a7080',
       autorange: true,
     },
     legend: {
-      font: { color: isDark ? '#94a3b8' : '#64748b', size: 11 },
-      bgcolor: 'rgba(0,0,0,0)',
+      font: { color: isDark ? '#6a7080' : '#6a7080', size: 11 },
+      bgcolor: 'rgba(14, 22, 38,0)',
     },
     margin: { t: 45, r: 25, b: 55, l: 60 },
     datarevision: `${plot.id}-${plot.title}-${Date.now()}`,
@@ -399,7 +399,7 @@ function QuizPanel({ quiz, onNewQuiz, isUpdating }) {
         <>
           <span style={{
             fontSize: '0.95rem', fontWeight: 600,
-            color: quiz.correct ? '#10b981' : '#ef4444',
+            color: quiz.correct ? '#2f7a4b' : '#b8372f',
           }}>
             {quiz.correct
               ? 'Correct!'

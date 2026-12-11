@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import '../styles/StateSpaceViewer.css';
@@ -63,6 +63,9 @@ const PLOT_TAB_MAP = {
   phase_portrait:   'pole_zero',
   bode_magnitude:   'bode',
   bode_phase:       'bode',
+  // MIMO plots were unmapped and never rendered (BUG-265)
+  mimo_step_grid:   'time',
+  sv_plot:          'bode',   // singular values: the MIMO counterpart of |H(jω)|
 };
 
 // ---------------------------------------------------------------------------
@@ -98,23 +101,23 @@ const plotlyConfig = {
 function SSPlot({ plotData, isDark, height = 340 }) {
   const layout = useMemo(() => ({
     ...plotData.layout,
-    paper_bgcolor: isDark ? 'rgba(13,20,45,0)' : 'rgba(255,255,255,0)',
-    plot_bgcolor: isDark ? 'rgba(19,27,46,0.6)' : 'rgba(248,250,252,0.8)',
+    paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0)',
+    plot_bgcolor: isDark ? 'rgba(14, 22, 38,0.6)' : 'rgba(244, 240, 227,0.8)',
     font: {
       ...(plotData.layout?.font || {}),
-      color: isDark ? '#f1f5f9' : '#1e293b',
+      color: isDark ? '#ebe5d2' : '#0e1626',
     },
     xaxis: {
       ...(plotData.layout?.xaxis || {}),
-      color: isDark ? '#94a3b8' : '#475569',
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.4)',
+      color: isDark ? '#6a7080' : '#3a4252',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
     },
     yaxis: {
       ...(plotData.layout?.yaxis || {}),
-      color: isDark ? '#94a3b8' : '#475569',
-      gridcolor: isDark ? 'rgba(148,163,184,0.1)' : 'rgba(100,116,139,0.15)',
-      zerolinecolor: isDark ? 'rgba(148,163,184,0.3)' : 'rgba(100,116,139,0.4)',
+      color: isDark ? '#6a7080' : '#3a4252',
+      gridcolor: isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(106, 112, 128,0.15)',
+      zerolinecolor: isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(106, 112, 128,0.4)',
       autorange: plotData.layout?.yaxis?.autorange ?? true,
     },
     datarevision: `${plotData.id}-${plotData.title}-${Date.now()}`,
@@ -321,8 +324,8 @@ function PropertiesPanel({ properties, eigenvalues, isStable, isMarginal, system
             <thead>
               <tr>
                 <th>Pole</th>
-                <th>\u03c9<sub>n</sub> (rad/s)</th>
-                <th>\u03b6</th>
+                <th>ω<sub>n</sub> (rad/s)</th>
+                <th>ζ</th>
                 <th>Type</th>
               </tr>
             </thead>
@@ -509,7 +512,7 @@ export default function StateSpaceViewer({ metadata, plots, onButtonClick, isUpd
       {/* Error banner */}
       {errorMsg && (
         <div className="ss-error" role="alert">
-          <span className="ss-error-icon">\u26A0</span>
+          <span className="ss-error-icon">⚠</span>
           <span>{errorMsg}</span>
         </div>
       )}

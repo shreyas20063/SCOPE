@@ -624,7 +624,12 @@ export function useSimulation(simId) {
             // banner for them — the backend will validate and either accept
             // the import or return false to surface a real error.
             const hubDomainFlexible = !!stateResult.metadata?.hub_domain_flexible;
-            if (hubSlots && hubSlots.length > 0) {
+            // Producer-only sims (hub_producer_only) export to the Hub and never
+            // import from it, so there is nothing to pull and nothing to warn
+            // about: the domain / MIMO banners below said "Hub data was not
+            // applied" as if it could have been (BUG-197).
+            const hubProducerOnly = !!stateResult.metadata?.hub_producer_only;
+            if (hubSlots && hubSlots.length > 0 && !hubProducerOnly) {
               try {
                 const stored = localStorage.getItem('systemHub');
                 if (stored) {

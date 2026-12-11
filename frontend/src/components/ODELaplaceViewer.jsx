@@ -9,7 +9,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
@@ -110,9 +110,9 @@ function fmtSigned(x) {
 // ── SystemInfoBadge ──────────────────────────────────────────────────────────
 
 const STABILITY_LABEL = {
-  stable: 'STABLE',
-  marginally_stable: 'MARGINALLY STABLE',
-  unstable: 'UNSTABLE',
+  stable: 'Stable',
+  marginally_stable: 'Marginally stable',
+  unstable: 'Unstable',
 };
 
 function SystemInfoBadge({ systemInfo, odeText, ic, warnings }) {
@@ -468,10 +468,10 @@ function PlotWrapper({ plotData, theme, height = 280, narrow = false }) {
   const backendUiRevision = plotData.layout?.uirevision;
   // Axis/legend colours follow the design-system text tokens so tick labels
   // stay readable in light mode (the backend layout is written for dark).
-  const textColor = cssVar('--text-primary', isDark ? '#f1f5f9' : '#0c1425');
-  const mutedColor = cssVar('--text-secondary', isDark ? '#94a3b8' : '#2d3f5a');
-  const gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.08)';
-  const zeroColor = isDark ? 'rgba(148,163,184,0.3)' : 'rgba(15,23,42,0.25)';
+  const textColor = cssVar('--text-primary', isDark ? '#ebe5d2' : '#0e1626');
+  const mutedColor = cssVar('--text-secondary', isDark ? '#6a7080' : '#3a4252');
+  const gridColor = isDark ? 'rgba(106, 112, 128,0.1)' : 'rgba(14, 22, 38,0.08)';
+  const zeroColor = isDark ? 'rgba(106, 112, 128,0.3)' : 'rgba(14, 22, 38,0.25)';
   const themedAxis = (axis) => (axis ? {
     ...axis,
     color: textColor,
@@ -481,8 +481,8 @@ function PlotWrapper({ plotData, theme, height = 280, narrow = false }) {
 
   const layout = {
     ...plotData.layout,
-    paper_bgcolor: isDark ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? 'rgba(0,0,0,0)' : '#f8fafc',
+    paper_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? 'rgba(14, 22, 38,0)' : '#f4f0e3',
     font: {
       ...(plotData.layout?.font || {}),
       color: textColor,
@@ -629,7 +629,7 @@ export default function ODELaplaceViewer({
         .ode-tex--display,
         .ode-ic-table-wrap {
           scrollbar-width: thin;
-          scrollbar-color: var(--border-hover, #334155) transparent;
+          scrollbar-color: var(--border-hover, #3a4252) transparent;
         }
         .ode-step-equation::-webkit-scrollbar,
         .ode-detail-step-eq::-webkit-scrollbar,
@@ -641,7 +641,7 @@ export default function ODELaplaceViewer({
         .ode-detail-step-eq::-webkit-scrollbar-thumb,
         .ode-tex--display::-webkit-scrollbar-thumb,
         .ode-ic-table-wrap::-webkit-scrollbar-thumb {
-          background: var(--border-hover, #334155);
+          background: var(--border-hover, #3a4252);
           border-radius: var(--radius-full, 9999px);
         }
 
@@ -652,8 +652,8 @@ export default function ODELaplaceViewer({
           gap: 0.4rem;
           padding: 0.6rem 0.85rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
         }
         .ode-badge-row {
           display: flex;
@@ -664,25 +664,25 @@ export default function ODELaplaceViewer({
         }
         .ode-badge-label {
           font-size: 0.7rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-muted, #64748b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--text-muted, #6a7080);
           font-weight: 600;
           min-width: 35px;
         }
         .ode-badge-value {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.82rem;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
           min-width: 0;
           overflow-wrap: anywhere;
         }
         .ode-badge-eq {
           font-size: 0.9rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
         }
         .ode-badge-ics {
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-badge-pill {
           font-size: 0.68rem;
@@ -692,36 +692,36 @@ export default function ODELaplaceViewer({
           letter-spacing: 0.03em;
         }
         .ode-pill--real {
-          background: color-mix(in srgb, var(--primary-color, #14b8a6) 20%, transparent);
-          color: var(--primary-color, #14b8a6);
+          background: color-mix(in srgb, var(--primary-color, #dc6a2a) 20%, transparent);
+          color: var(--primary-color, #dc6a2a);
         }
         .ode-pill--complex {
-          background: color-mix(in srgb, var(--accent-purple, #7c3aed) 22%, transparent);
-          color: color-mix(in srgb, var(--accent-purple, #7c3aed) 60%, var(--text-primary, #f1f5f9));
+          background: color-mix(in srgb, var(--accent-purple, #5a3a8a) 22%, transparent);
+          color: color-mix(in srgb, var(--accent-purple, #5a3a8a) 60%, var(--text-primary, #ebe5d2));
         }
         .ode-pill--repeated,
         .ode-pill--marginally_stable {
-          background: color-mix(in srgb, var(--warning-color, #f59e0b) 20%, transparent);
-          color: var(--warning-color, #f59e0b);
+          background: color-mix(in srgb, var(--warning-color, #b5810f) 20%, transparent);
+          color: var(--warning-color, #b5810f);
         }
         .ode-pill--stable {
-          background: color-mix(in srgb, var(--success-color, #10b981) 20%, transparent);
-          color: var(--success-color, #10b981);
+          background: color-mix(in srgb, var(--success-color, #2f7a4b) 20%, transparent);
+          color: var(--success-color, #2f7a4b);
         }
         .ode-pill--unstable {
-          background: color-mix(in srgb, var(--error-color, #ef4444) 20%, transparent);
-          color: var(--error-color, #ef4444);
+          background: color-mix(in srgb, var(--error-color, #b8372f) 20%, transparent);
+          color: var(--error-color, #b8372f);
         }
         .ode-badge-note {
           font-size: 0.72rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           padding-left: calc(35px + 0.5rem);
         }
         .ode-badge-warning {
           font-size: 0.72rem;
-          color: var(--warning-color, #f59e0b);
-          background: color-mix(in srgb, var(--warning-color, #f59e0b) 10%, transparent);
-          border-left: 3px solid var(--warning-color, #f59e0b);
+          color: var(--warning-color, #b5810f);
+          background: color-mix(in srgb, var(--warning-color, #b5810f) 10%, transparent);
+          border-left: 3px solid var(--warning-color, #b5810f);
           border-radius: var(--radius-sm, 6px);
           padding: 0.3rem 0.5rem;
         }
@@ -733,8 +733,8 @@ export default function ODELaplaceViewer({
           gap: 0.6rem;
           padding: 0.75rem 1rem;
           border-radius: var(--radius-lg, 12px);
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           min-width: 0;
         }
         .ode-step-content {
@@ -752,44 +752,44 @@ export default function ODELaplaceViewer({
           width: 10px;
           height: 10px;
           border-radius: 50%;
-          background: var(--border-color, #1e293b);
+          background: var(--border-color, #0e1626);
           transition: background var(--transition-fast, 150ms), transform var(--transition-fast, 150ms);
         }
         .ode-step-dot.active {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
         }
         .ode-step-dot.current {
           transform: scale(1.3);
-          box-shadow: 0 0 8px color-mix(in srgb, var(--primary-color, #14b8a6) 50%, transparent);
+          box-shadow: 0 0 8px color-mix(in srgb, var(--primary-color, #dc6a2a) 50%, transparent);
         }
         .ode-step-title {
           font-size: 0.85rem;
           font-weight: 600;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-step-equation {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.85rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           padding: 0.4rem 0.7rem;
-          background: color-mix(in srgb, var(--accent-color, #00d9ff) 6%, transparent);
+          background: color-mix(in srgb, var(--accent-color, #4d7fb3) 6%, transparent);
           border-radius: var(--radius-sm, 6px);
-          border-left: 3px solid var(--accent-color, #00d9ff);
+          border-left: 3px solid var(--accent-color, #4d7fb3);
           overflow-x: auto;
           white-space: nowrap;
         }
         .ode-step-description {
           font-size: 0.75rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           line-height: 1.4;
         }
         .ode-key-insight {
           font-size: 0.75rem;
-          color: var(--success-color, #10b981);
-          background: color-mix(in srgb, var(--success-color, #10b981) 8%, transparent);
+          color: var(--success-color, #2f7a4b);
+          background: color-mix(in srgb, var(--success-color, #2f7a4b) 8%, transparent);
           padding: 0.4rem 0.6rem;
           border-radius: var(--radius-sm, 6px);
-          border-left: 3px solid var(--success-color, #10b981);
+          border-left: 3px solid var(--success-color, #2f7a4b);
           font-style: italic;
         }
         .ode-step-actions {
@@ -813,21 +813,21 @@ export default function ODELaplaceViewer({
           cursor: not-allowed;
         }
         .ode-btn-primary {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
-          border-color: var(--primary-color, #14b8a6);
+          border-color: var(--primary-color, #dc6a2a);
         }
         .ode-btn-primary:hover:not(:disabled) {
-          background: var(--primary-hover, #0d9488);
+          background: var(--primary-hover, #b9561e);
         }
         .ode-btn-secondary {
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
-          border-color: var(--border-color, #1e293b);
+          color: var(--text-secondary, #6a7080);
+          border-color: var(--border-color, #0e1626);
         }
         .ode-btn-secondary:hover:not(:disabled) {
-          border-color: var(--border-hover, #334155);
-          color: var(--text-primary, #f1f5f9);
+          border-color: var(--border-hover, #3a4252);
+          color: var(--text-primary, #ebe5d2);
         }
 
         /* ── Main Grid ── */
@@ -850,19 +850,19 @@ export default function ODELaplaceViewer({
         .ode-detail-panel {
           display: flex;
           flex-direction: column;
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           border-radius: var(--radius-lg, 12px);
           overflow: hidden;
         }
         .ode-detail-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: var(--text-muted, #64748b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--text-muted, #6a7080);
           padding: 0.6rem 0.85rem;
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          border-bottom: 1px solid var(--border-color, #0e1626);
         }
         .ode-detail-steps {
           display: flex;
@@ -875,7 +875,7 @@ export default function ODELaplaceViewer({
           width: 4px;
         }
         .ode-detail-steps::-webkit-scrollbar-thumb {
-          background: var(--border-color, #1e293b);
+          background: var(--border-color, #0e1626);
           border-radius: var(--radius-full, 9999px);
         }
 
@@ -887,7 +887,7 @@ export default function ODELaplaceViewer({
           transition: background var(--transition-fast, 150ms);
         }
         .ode-detail-step--current {
-          background: color-mix(in srgb, var(--primary-color, #14b8a6) 6%, transparent);
+          background: color-mix(in srgb, var(--primary-color, #dc6a2a) 6%, transparent);
         }
         .ode-detail-step-num {
           min-width: 22px;
@@ -898,12 +898,12 @@ export default function ODELaplaceViewer({
           justify-content: center;
           font-size: 0.68rem;
           font-weight: 700;
-          background: var(--border-color, #1e293b);
-          color: var(--text-secondary, #94a3b8);
+          background: var(--border-color, #0e1626);
+          color: var(--text-secondary, #6a7080);
           flex-shrink: 0;
         }
         .ode-detail-step--current .ode-detail-step-num {
-          background: var(--primary-color, #14b8a6);
+          background: var(--primary-color, #dc6a2a);
           color: white;
         }
         .ode-detail-step-body {
@@ -916,21 +916,21 @@ export default function ODELaplaceViewer({
         .ode-detail-step-title {
           font-size: 0.72rem;
           font-weight: 600;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
         }
         .ode-detail-step--current .ode-detail-step-title {
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-detail-step-eq {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           white-space: nowrap;
           overflow-x: auto;
         }
         .ode-detail-step-desc {
           font-size: 0.68rem;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           line-height: 1.35;
         }
 
@@ -952,7 +952,7 @@ export default function ODELaplaceViewer({
           overflow-x: auto;
           overflow-y: hidden;
           max-width: 100%;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
           font-size: 0.78rem;
           padding: 0.1rem 0;
         }
@@ -972,14 +972,14 @@ export default function ODELaplaceViewer({
         .ode-line-label {
           font-size: 0.62rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-muted, #64748b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--text-muted, #6a7080);
         }
         .ode-line-text {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.7rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           overflow-wrap: anywhere;
           line-height: 1.4;
         }
@@ -995,9 +995,9 @@ export default function ODELaplaceViewer({
         }
         .ode-transform-row,
         .ode-algebra-line {
-          font-family: 'Fira Code', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.68rem;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           overflow-wrap: anywhere;
         }
 
@@ -1012,42 +1012,42 @@ export default function ODELaplaceViewer({
           display: flex;
           align-items: center;
           gap: 0.4rem;
-          font-family: 'Fira Code', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.7rem;
           padding: 0.25rem 0.4rem;
-          background: color-mix(in srgb, var(--accent-color, #00d9ff) 4%, transparent);
+          background: color-mix(in srgb, var(--accent-color, #4d7fb3) 4%, transparent);
           border-radius: var(--radius-sm, 6px);
           flex-wrap: wrap;
           min-width: 0;
         }
         .ode-pair-s {
-          color: var(--accent-color, #00d9ff);
+          color: var(--accent-color, #4d7fb3);
           overflow-wrap: anywhere;
         }
         .ode-pair-arrow {
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
         }
         .ode-pair-t {
-          color: var(--primary-color, #14b8a6);
+          color: var(--primary-color, #dc6a2a);
           overflow-wrap: anywhere;
         }
         .ode-pair-ref {
           margin-top: 0.3rem;
           padding: 0.4rem 0.5rem;
-          background: color-mix(in srgb, var(--text-secondary, #94a3b8) 4%, transparent);
+          background: color-mix(in srgb, var(--text-secondary, #6a7080) 4%, transparent);
           border-radius: var(--radius-sm, 6px);
-          border: 1px solid color-mix(in srgb, var(--text-secondary, #94a3b8) 8%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text-secondary, #6a7080) 8%, transparent);
         }
         .ode-pair-ref-title {
           font-size: 0.65rem;
           font-weight: 600;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           margin-bottom: 0.2rem;
         }
         .ode-pair-ref-row {
-          font-family: 'Fira Code', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.65rem;
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
         }
 
         /* ── Plots Section ── */
@@ -1059,14 +1059,14 @@ export default function ODELaplaceViewer({
         .ode-plot-wrapper {
           border-radius: var(--radius-lg, 12px);
           overflow: hidden;
-          border: 1px solid var(--border-color, #1e293b);
-          background: var(--surface-color, #131b2e);
+          border: 1px solid var(--border-color, #0e1626);
+          background: var(--surface-color, #0e1626);
         }
         .ode-response-section {
           border-radius: var(--radius-lg, 12px);
           overflow: hidden;
-          border: 1px solid var(--border-color, #1e293b);
-          background: var(--surface-color, #131b2e);
+          border: 1px solid var(--border-color, #0e1626);
+          background: var(--surface-color, #0e1626);
         }
         .ode-response-section .ode-plot-wrapper {
           border: none;
@@ -1079,20 +1079,20 @@ export default function ODELaplaceViewer({
           gap: 0.5rem;
           flex-wrap: wrap;
           padding: 0.5rem 0.75rem;
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          border-bottom: 1px solid var(--border-color, #0e1626);
         }
         .ode-response-title {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: var(--text-muted, #64748b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--text-muted, #6a7080);
         }
 
         /* ── Segmented toggle ── */
         .ode-toggle {
           display: inline-flex;
-          border: 1px solid var(--border-color, #1e293b);
+          border: 1px solid var(--border-color, #0e1626);
           border-radius: var(--radius-md, 8px);
           overflow: hidden;
           max-width: 100%;
@@ -1102,42 +1102,42 @@ export default function ODELaplaceViewer({
           font-size: 0.74rem;
           font-weight: 600;
           background: transparent;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           border: none;
           cursor: pointer;
           transition: background var(--transition-fast, 150ms), color var(--transition-fast, 150ms);
         }
         .ode-toggle-btn + .ode-toggle-btn {
-          border-left: 1px solid var(--border-color, #1e293b);
+          border-left: 1px solid var(--border-color, #0e1626);
         }
         .ode-toggle-btn:hover:not(:disabled) {
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-toggle-btn.active {
-          background: color-mix(in srgb, var(--primary-color, #14b8a6) 18%, transparent);
-          color: var(--primary-color, #14b8a6);
+          background: color-mix(in srgb, var(--primary-color, #dc6a2a) 18%, transparent);
+          color: var(--primary-color, #dc6a2a);
         }
         .ode-toggle-btn:focus-visible {
-          outline: 2px solid var(--primary-color, #14b8a6);
+          outline: 2px solid var(--primary-color, #dc6a2a);
           outline-offset: -2px;
         }
 
         /* ── Initial values panel ── */
         .ode-ic-panel {
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           border-radius: var(--radius-lg, 12px);
           overflow: hidden;
         }
         .ode-ic-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: var(--secondary-color, #3b82f6);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--secondary-color, #1d3f6e);
           padding: 0.6rem 0.85rem;
-          border-bottom: 1px solid var(--border-color, #1e293b);
-          background: color-mix(in srgb, var(--secondary-color, #3b82f6) 6%, transparent);
+          border-bottom: 1px solid var(--border-color, #0e1626);
+          background: color-mix(in srgb, var(--secondary-color, #1d3f6e) 6%, transparent);
         }
         .ode-ic-body {
           display: grid;
@@ -1163,7 +1163,7 @@ export default function ODELaplaceViewer({
         .ode-ic-table th,
         .ode-ic-table td {
           padding: 0.35rem 0.5rem;
-          border-bottom: 1px solid var(--border-color, #1e293b);
+          border-bottom: 1px solid var(--border-color, #0e1626);
           text-align: right;
           white-space: nowrap;
         }
@@ -1179,26 +1179,26 @@ export default function ODELaplaceViewer({
           vertical-align: bottom;
           font-size: 0.64rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--text-muted, #64748b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--text-muted, #6a7080);
         }
         .ode-ic-table th[scope="row"],
         .ode-ic-table thead th:first-child {
           text-align: left;
         }
         .ode-ic-table tbody th {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
-          color: var(--text-primary, #f1f5f9);
+          font-family: var(--font-data); font-size-adjust: 0.46;
+          color: var(--text-primary, #ebe5d2);
           font-weight: 600;
         }
         .ode-ic-table td {
-          font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-variant-numeric: tabular-nums;
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-ic-row--jump .ode-ic-jump-cell {
-          color: var(--warning-color, #f59e0b);
+          color: var(--warning-color, #b5810f);
           font-weight: 700;
         }
         .ode-ic-notes {
@@ -1211,16 +1211,16 @@ export default function ODELaplaceViewer({
           margin: 0;
           font-size: 0.74rem;
           line-height: 1.45;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
         }
         .ode-ic-text--strong {
-          color: var(--text-primary, #f1f5f9);
+          color: var(--text-primary, #ebe5d2);
         }
         .ode-ic-text--warn {
-          color: var(--warning-color, #f59e0b);
+          color: var(--warning-color, #b5810f);
         }
         .ode-ic-text--muted {
-          color: var(--text-muted, #64748b);
+          color: var(--text-muted, #6a7080);
           font-size: 0.7rem;
         }
         .ode-ic-ivt {
@@ -1232,20 +1232,20 @@ export default function ODELaplaceViewer({
 
         /* ── Compare Panel ── */
         .ode-compare-panel {
-          background: var(--surface-color, #131b2e);
-          border: 1px solid var(--border-color, #1e293b);
+          background: var(--surface-color, #0e1626);
+          border: 1px solid var(--border-color, #0e1626);
           border-radius: var(--radius-lg, 12px);
           overflow: hidden;
         }
         .ode-compare-header {
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: var(--warning-color, #f59e0b);
+          text-transform: none; font-style: italic;
+          letter-spacing: normal;
+          color: var(--warning-color, #b5810f);
           padding: 0.6rem 0.85rem;
-          border-bottom: 1px solid var(--border-color, #1e293b);
-          background: color-mix(in srgb, var(--warning-color, #f59e0b) 5%, transparent);
+          border-bottom: 1px solid var(--border-color, #0e1626);
+          background: color-mix(in srgb, var(--warning-color, #b5810f) 5%, transparent);
         }
         .ode-compare-steps {
           display: flex;
@@ -1263,22 +1263,22 @@ export default function ODELaplaceViewer({
         .ode-compare-label {
           font-size: 0.72rem;
           font-weight: 600;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           white-space: nowrap;
         }
         .ode-compare-eq {
-          font-family: 'Fira Code', monospace;
+          font-family: var(--font-data); font-size-adjust: 0.46;
           font-size: 0.75rem;
-          color: var(--warning-color, #f59e0b);
+          color: var(--warning-color, #b5810f);
           min-width: 0;
           overflow-wrap: anywhere;
         }
         .ode-compare-summary {
           font-size: 0.72rem;
-          color: var(--text-secondary, #94a3b8);
+          color: var(--text-secondary, #6a7080);
           padding: 0.5rem 0.85rem;
-          border-top: 1px solid var(--border-color, #1e293b);
-          background: color-mix(in srgb, var(--warning-color, #f59e0b) 3%, transparent);
+          border-top: 1px solid var(--border-color, #0e1626);
+          background: color-mix(in srgb, var(--warning-color, #b5810f) 3%, transparent);
           line-height: 1.5;
         }
 
@@ -1290,22 +1290,22 @@ export default function ODELaplaceViewer({
         [data-theme="light"] .ode-plot-wrapper,
         [data-theme="light"] .ode-response-section,
         [data-theme="light"] .ode-ic-panel {
-          background: rgba(255, 255, 255, 0.98);
-          border-color: rgba(0, 0, 0, 0.08);
+          background: rgba(244, 240, 227, 0.98);
+          border-color: rgba(14, 22, 38, 0.08);
         }
         [data-theme="light"] .ode-step-equation,
         [data-theme="light"] .ode-detail-step-eq {
-          color: #0891b2;
-          background: rgba(8, 145, 178, 0.06);
-          border-left-color: #0891b2;
+          color: #2f7c8a;
+          background: rgba(47, 124, 138, 0.06);
+          border-left-color: #2f7c8a;
         }
         [data-theme="light"] .ode-badge-eq {
-          color: #0891b2;
+          color: #2f7c8a;
         }
         [data-theme="light"] .ode-key-insight {
-          color: #059669;
-          background: rgba(5, 150, 105, 0.06);
-          border-left-color: #059669;
+          color: #2a6b42;
+          background: rgba(42, 107, 66, 0.06);
+          border-left-color: #2a6b42;
         }
         [data-theme="light"] .ode-ic-text--warn,
         [data-theme="light"] .ode-badge-warning,
@@ -1313,7 +1313,7 @@ export default function ODELaplaceViewer({
         [data-theme="light"] .ode-compare-eq,
         [data-theme="light"] .ode-pill--repeated,
         [data-theme="light"] .ode-pill--marginally_stable {
-          color: #b45309;
+          color: #8a5e0a;
         }
       `}</style>
     </div>

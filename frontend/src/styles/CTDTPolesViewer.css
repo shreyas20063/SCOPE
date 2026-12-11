@@ -1,10 +1,10 @@
 /* CT/DT Poles Conversion viewer */
 
 .ctdt-viewer {
-  --ctdt-ct: #60a5fa;
-  --ctdt-stable: #2dd4bf;
-  --ctdt-marginal: #fbbf24;
-  --ctdt-unstable: #f87171;
+  --ctdt-ct: var(--c-steel-light);
+  --ctdt-stable: var(--accent-light);
+  --ctdt-marginal: var(--c-ochre-light);
+  --ctdt-unstable: var(--c-brick-light);
   --ctdt-gap: 1rem;
   display: flex;
   flex-direction: column;
@@ -13,10 +13,10 @@
 }
 
 [data-theme="light"] .ctdt-viewer {
-  --ctdt-ct: #1d4ed8;
-  --ctdt-stable: #0f766e;
-  --ctdt-marginal: #b45309;
-  --ctdt-unstable: #b91c1c;
+  --ctdt-ct: var(--accent-2-deep);
+  --ctdt-stable: var(--accent-deeper);
+  --ctdt-marginal: var(--c-ochre-deeper);
+  --ctdt-unstable: var(--c-brick-deeper);
 }
 
 .ctdt-color-ct { color: var(--ctdt-ct); }
@@ -41,10 +41,10 @@
 }
 
 .ctdt-guided__tag {
-  font-size: 0.7rem;
+  font-size: 0.91rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--primary-color);
 }
 
@@ -79,19 +79,21 @@
 .ctdt-card--unstable { border-color: color-mix(in srgb, var(--ctdt-unstable) 55%, var(--border-color)); }
 
 .ctdt-card__label {
-  font-size: 0.7rem;
+  font-size: 0.91rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--text-muted);
+  font-style: italic;
 }
 
 .ctdt-card__value {
-  font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+  font-family: var(--font-data);
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--text-primary);
   overflow-wrap: anywhere;
+  font-size-adjust: 0.46;
 }
 
 .ctdt-math {
@@ -159,11 +161,12 @@
 .ctdt-step__label {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 0.75rem;
+  font-size: 0.975rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--text-muted);
+  font-style: italic;
 }
 
 .ctdt-tex { color: var(--text-primary); }
@@ -231,7 +234,7 @@ div.ctdt-tex .katex-display > .katex { text-align: left; }
   background: var(--surface-hover);
 }
 
-.ctdt-table td { font-family: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace; }
+.ctdt-table td { font-family: var(--font-data); font-size-adjust: 0.46; }
 .ctdt-table th:first-child,
 .ctdt-table td:first-child { text-align: center; }
 

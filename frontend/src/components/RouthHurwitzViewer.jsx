@@ -6,7 +6,7 @@
  */
 
 import React, { useMemo, useState, useEffect } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './ThemedPlot';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import '../styles/RouthHurwitzViewer.css';
@@ -47,25 +47,40 @@ function RouthTable({ routhTable }) {
   }
 
   const { rows, powers, first_column, sign_changes, flags, stable } = routhTable;
+  const rowFlags = (flags || []).filter(f => f.row != null);
+  const originFlag = (flags || []).find(f => f.type === 'origin');
   const flagMap = {};
-  (flags || []).forEach(f => { flagMap[f.row] = f; });
+  rowFlags.forEach(f => { flagMap[f.row] = f; });
 
   const n_cols = rows[0]?.length || 0;
-  const hasFlags = flags && flags.length > 0;
+  const hasFlags = rowFlags.length > 0;
 
-  // Use explicit marginal flag from backend (auxiliary polynomial = jω-axis roots)
+  // Use explicit marginal flag from backend (simple jω-axis roots)
   const hasMarginal = routhTable.marginal || false;
+  const m0 = routhTable.origin_roots || 0;
+  const pl = (k, w) => `${k} ${w}${k !== 1 ? 's' : ''}`;
 
-  const summaryClass = !stable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
-  const summaryIcon = !stable ? '✕' : hasMarginal ? '⚠' : '✓';
-  const summaryText = !stable
-    ? `${sign_changes} sign change${sign_changes !== 1 ? 's' : ''} in first column → ${sign_changes} RHP pole${sign_changes !== 1 ? 's' : ''} → Unstable`
+  const epsC = routhTable.epsilon_check;
+  const summaryClass = epsC ? (epsC.rhp > 0 ? 'unstable' : 'marginal') : !stable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
+  const summaryIcon = summaryClass === 'unstable' ? '✕' : summaryClass === 'marginal' ? '⚠' : '✓';
+  const chk = routhTable.epsilon_check;
+  const summaryText = chk
+    ? `${pl(sign_changes, 'sign change')} in the first column, but the ε step miscounts here: the roots give ${pl(chk.rhp, 'RHP pole')} and ${chk.jw} on the jω axis → ${chk.rhp > 0 ? 'Unstable' : 'not asymptotically stable'}`
+    : !stable && routhTable.repeated_jw
+    ? `No sign changes, but repeated roots on the jω axis (${m0 >= 2 ? `s = 0 is a ${m0}-fold root → a mode grows like t` : 'a second all-zero row → modes grow like t·sin ωt'}) → Unstable`
+    : !stable
+    ? `${pl(sign_changes, 'sign change')} in first column → ${pl(sign_changes, 'RHP pole')} → Unstable`
     : hasMarginal
-    ? 'No sign changes — marginally stable (poles on jω axis)'
+    ? `No sign changes — marginally stable (simple poles on the jω axis${m0 ? ', including s = 0' : ''})`
     : 'No sign changes in first column → All poles in LHP → Stable';
 
   return (
     <div className="rh-routh-body">
+      {originFlag && (
+        <div className="rh-routh-origin-note">
+          Constant term is 0 → s = 0 is a root{m0 > 1 ? ` (×${m0})` : ''}; the array below is for p(s)/s{m0 > 1 ? <sup>{m0}</sup> : ''}.
+        </div>
+      )}
       <table className="rh-routh-table">
         <thead>
           <tr>
@@ -113,6 +128,14 @@ function RouthTable({ routhTable }) {
         <span className="rh-summary-icon">{summaryIcon}</span>
         <span>{summaryText}</span>
       </div>
+      {chk && (
+        <div className="rh-routh-origin-note rh-routh-eps-note">
+          The ε replacement assumes the zero pivot is not caused by roots on the jω axis.
+          Here it is, so the signs below ε are unreliable. Divide p(s) by the factor holding
+          the jω roots (they come in ± pairs, an even polynomial) and apply the test to the quotient,
+          or read the pole map.
+        </div>
+      )}
     </div>
   );
 }
@@ -126,13 +149,17 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
   const { ranges, critical_k_values } = stabilityRanges;
   const totalRange = kMax || ranges[ranges.length - 1]?.end || 100;
 
-  const kPercent = currentK != null ? (currentK / totalRange) * 100 : null;
+  // clamped so a K beyond the map stays on the bar (the label shows the true K)
+  const kPercent = currentK != null ? Math.min(100, Math.max(0, (currentK / totalRange) * 100)) : null;
 
   return (
     <div className="rh-stability-body">
       <div className="rh-stability-bar-container">
         <div className="rh-stability-bar-label">Stability Map (K = 0 to {totalRange})</div>
         <div className="rh-stability-bar" style={{ position: 'relative' }}>
+          {/* segments clip to the rounded track; the K marker sits outside it so
+              its label above the bar is not clipped away (BUG-281) */}
+          <div className="rh-stability-track">
           {ranges.map((r, i) => {
             const width = ((r.end - r.start) / totalRange) * 100;
             return (
@@ -147,6 +174,7 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
               </div>
             );
           })}
+          </div>
           {kPercent != null && (
             <>
               <div className="rh-stability-k-indicator" style={{ left: `${kPercent}%` }}>
@@ -164,7 +192,7 @@ function StabilityBar({ stabilityRanges, currentK, kMax }) {
           </span>
         ))}
         {critical_k_values && critical_k_values.length > 0 && (
-          <span className="rh-stability-range-tag" style={{ background: 'rgba(148,163,184,0.08)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }}>
+          <span className="rh-stability-range-tag" style={{ background: 'rgba(106, 112, 128,0.08)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }}>
             Critical K: {critical_k_values.map(k => k.toFixed(2)).join(', ')}
           </span>
         )}
@@ -227,8 +255,15 @@ function RouthHurwitzViewer({ metadata, plots }) {
   const signChanges = routh_table?.sign_changes || 0;
   const hasMarginal = routh_table?.marginal || false;
 
-  const stabilityClass = !isStable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
-  const stabilityLabel = !isStable ? `${signChanges} RHP pole${signChanges !== 1 ? 's' : ''}` : hasMarginal ? 'Marginal' : 'Stable';
+  const stabilityClass = routh_table?.epsilon_check
+    ? (routh_table.epsilon_check.rhp > 0 ? 'unstable' : 'marginal')
+    : !isStable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
+  const epsChk = routh_table?.epsilon_check;
+  const stabilityLabel = epsChk
+    ? (epsChk.rhp > 0 ? `${epsChk.rhp} RHP pole${epsChk.rhp !== 1 ? 's' : ''}` : 'Marginal')
+    : !isStable
+    ? (signChanges > 0 ? `${signChanges} RHP pole${signChanges !== 1 ? 's' : ''}` : 'Unstable')
+    : hasMarginal ? 'Marginal' : 'Stable';
 
   // Find plots by id
   const poleZeroPlot = plots?.find(p => p.id === 'pole_zero_map');
@@ -237,9 +272,9 @@ function RouthHurwitzViewer({ metadata, plots }) {
   const plotlyConfig = { responsive: true, displayModeBar: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d'] };
 
   const plotTheme = useMemo(() => ({
-    paper_bgcolor: isDark ? '#0a0e27' : 'rgba(255,255,255,0.98)',
-    plot_bgcolor: isDark ? '#131b2e' : '#f8fafc',
-    font: { family: 'Inter, sans-serif', size: 12, color: isDark ? '#f1f5f9' : '#1e293b' },
+    paper_bgcolor: isDark ? '#0e1626' : 'rgba(244, 240, 227,0.98)',
+    plot_bgcolor: isDark ? '#0e1626' : '#f4f0e3',
+    font: { family: '"EB Garamond", Georgia, serif', size: 12, color: isDark ? '#ebe5d2' : '#0e1626' },
   }), [isDark]);
 
   return (

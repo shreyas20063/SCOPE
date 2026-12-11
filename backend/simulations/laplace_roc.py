@@ -7,6 +7,8 @@ different time-domain signals (causal, anti-causal, two-sided) depending on
 which ROC region is selected. The continuous-time twin of the Z Transform ROC Explorer.
 """
 
+import math
+
 import numpy as np
 from scipy import signal as sp_signal
 from typing import Any, Dict, List, Optional
@@ -234,8 +236,11 @@ class LaplaceROCSimulator(BaseSimulator):
             #   = 1/(s-p1) [right-sided part] + 1/(s-p2) [left-sided part]
             # Keep as sum of partial fractions
             den = np.polymul([1.0, -p1], [1.0, -p2])
-            # Numerator for sum: (s-p2) + (s-p1) = 2s - (p1+p2)
-            num = np.array([2.0, -(p1 + p2)])
+            # e^{-a|t|} = e^{p1 t}u(t) + e^{p2 t}u(-t) needs residue +1 at the left pole
+            # and -1 at the right pole: H(s) = 1/(s-p1) - 1/(s-p2) => num = -|p1 - p2|.
+            # (The old num=[2,-(p1+p2)] put residue +1 at BOTH poles, making the left lobe
+            #  negative — the ODD signal e^{-t}u(t) - e^{t}u(-t), not e^{-a|t|}. See BUG-095.)
+            num = np.array([-abs(p1 - p2)])
             self._num_coeffs = np.real(num)
             self._den_coeffs = np.real(den)
 
@@ -255,11 +260,14 @@ class LaplaceROCSimulator(BaseSimulator):
             sigma = float(self.parameters["pole1_real"])
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
-                # Degenerate: two real poles at same location
+                # Degenerate: the double pole of 1/((s − σ)² + ω²) at ω = 0,
+                # i.e. 1/(s − σ)² → t·e^(σt). It was built as the single pole
+                # 1/(s − σ), so x(t) jumped from ≈ t·e^(σt) to e^(σt) as ω → 0
+                # (BUG-246).
                 p1 = sigma
-                self._poles = np.array([p1], dtype=complex)
+                self._poles = np.array([p1, p1], dtype=complex)
                 self._num_coeffs = np.array([1.0])
-                self._den_coeffs = np.array([1.0, -p1])
+                self._den_coeffs = np.array([1.0, -2.0 * p1, p1 * p1])
             else:
                 p1 = complex(sigma, omega)
                 p2 = complex(sigma, -omega)
@@ -326,9 +334,12 @@ class LaplaceROCSimulator(BaseSimulator):
             self._roc_right = min(reals)
         elif roc_sel == "strip":
             if len(reals) >= 2:
-                # ROC: leftmost_real < Re(s) < rightmost_real
-                self._roc_left = min(reals)
-                self._roc_right = max(reals)
+                # A strip lies between ADJACENT pole real parts; min..max
+                # contained the middle poles once there were 3+ (BUG-247).
+                # Prefer the strip holding the jω axis, else the leftmost.
+                strips = list(zip(reals[:-1], reals[1:]))
+                self._roc_left, self._roc_right = next(
+                    (st for st in strips if st[0] < 0.0 < st[1]), strips[0])
             else:
                 # Can't form strip with single pole real part, fall back to causal
                 self._roc_left = max(reals)
@@ -378,7 +389,15 @@ class LaplaceROCSimulator(BaseSimulator):
         u_pos = t >= 0      # u(t): right-sided
         u_neg = t < 0        # u(-t-epsilon): left-sided (strictly t<0)
 
+        # scipy.signal.residue lists a pole of multiplicity M as M consecutive
+        # entries with terms r/(s − p)^m, m = 1..M, whose inverse is
+        # r·t^(m−1)/(m−1)!·e^(pt) (×u(t), or −… ×u(−t) left-sided). Every term
+        # used to be inverted as r·e^(pt) (BUG-243).
+        mult, prev_pole = 0, None
         for residue, pole in zip(self._residues, self._residue_poles):
+            mult = mult + 1 if prev_pole is not None and abs(pole - prev_pole) < 1e-9 else 1
+            prev_pole = pole
+            residue = residue * t ** (mult - 1) / math.factorial(mult - 1)
             pole_real = float(np.real(pole))
 
             # Determine if this pole contributes right-sided or left-sided
@@ -487,7 +506,15 @@ class LaplaceROCSimulator(BaseSimulator):
             else:
                 return f"1 / (s + {-a:.3g})"
 
-        elif family in ("two_sided", "sum_exponentials"):
+        elif family == "two_sided":
+            # e^{-a|t|}: H(s) = 1/(s - p_left) - 1/(s - p_right)  (residue +1 / -1)
+            poles = [float(self.parameters["pole1_real"]), float(self.parameters["pole2_real"])]
+            left, right = min(poles), max(poles)
+            lt = f"(s - {left:.3g})" if left >= 0 else f"(s + {-left:.3g})"
+            rt = f"(s - {right:.3g})" if right >= 0 else f"(s + {-right:.3g})"
+            return f"1/{lt} - 1/{rt}"
+
+        elif family == "sum_exponentials":
             p1 = float(self.parameters["pole1_real"])
             p2 = float(self.parameters["pole2_real"])
             term1 = f"(s - {p1:.3g})" if p1 >= 0 else f"(s + {-p1:.3g})"
@@ -499,9 +526,9 @@ class LaplaceROCSimulator(BaseSimulator):
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
                 if sigma >= 0:
-                    return f"1 / (s - {sigma:.3g})"
+                    return f"1 / (s - {sigma:.3g})\u00b2"
                 else:
-                    return f"1 / (s + {-sigma:.3g})"
+                    return f"1 / (s + {-sigma:.3g})\u00b2"
             else:
                 # 1 / (s² - 2σs + σ² + ω²)
                 a = -2 * sigma
@@ -546,9 +573,12 @@ class LaplaceROCSimulator(BaseSimulator):
             return f"x(t) = -e^({a:.3g}t) u(-t)  (anti-causal)"
 
         elif family == "two_sided":
-            p1 = float(self.parameters["pole1_real"])
-            p2 = float(self.parameters["pole2_real"])
-            return f"x(t) = e^({p1:.2g}t)u(t) + (-e^({p2:.2g}t))u(-t)  (two-sided)"
+            # H(s) = 1/(s − left) − 1/(s − right) on the strip: the right-hand
+            # pole gives +e^(right·t)u(−t) (BUG-095); the title said
+            # "+ (−e^(p₂t))u(−t)" and ignored which pole is which (BUG-245)
+            poles = [float(self.parameters["pole1_real"]), float(self.parameters["pole2_real"])]
+            left, right = min(poles), max(poles)
+            return f"x(t) = e^({left:.2g}t)u(t) + e^({right:.2g}t)u(-t)  (two-sided)"
 
         elif family == "sum_exponentials":
             p1 = float(self.parameters["pole1_real"])
@@ -562,10 +592,16 @@ class LaplaceROCSimulator(BaseSimulator):
             sigma = float(self.parameters["pole1_real"])
             omega = float(self.parameters["pole1_imag"])
             if abs(omega) < 1e-6:
-                return f"x(t) = e^({sigma:.2g}t) u(t)  (causal)"
+                if self._is_causal:
+                    return f"x(t) = t·e^({sigma:.2g}t) u(t)  (causal)"
+                return f"x(t) = -t·e^({sigma:.2g}t) u(-t)  (anti-causal)"
             else:
-                causality = "causal" if self._is_causal else "anti-causal"
-                return f"x(t) = e^({sigma:.2g}t)cos({abs(omega):.2g}t) u(t)  ({causality})"
+                # 1/((s − σ)² + ω²) ↔ (1/ω)·e^(σt)·sin(ωt): the title said
+                # e^(σt)cos(ωt) u(t), also for the anti-causal ROC (BUG-245)
+                w = abs(omega)
+                if self._is_causal:
+                    return f"x(t) = (1/{w:.2g})·e^({sigma:.2g}t)·sin({w:.2g}t) u(t)  (causal)"
+                return f"x(t) = -(1/{w:.2g})·e^({sigma:.2g}t)·sin({w:.2g}t) u(-t)  (anti-causal)"
 
         causality = "causal" if self._is_causal else (
             "anti-causal" if self._is_anticausal else "two-sided"

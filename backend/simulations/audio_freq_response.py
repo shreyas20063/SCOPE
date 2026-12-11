@@ -7,7 +7,6 @@ function expressions, or load presets — then observe magnitude/phase response
 and filtered signal effects.
 """
 
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -176,7 +175,6 @@ class AudioFreqResponseSimulator(BaseSimulator):
             "clear_all": self._action_clear_all,
             "load_preset": self._action_load_preset,
             "add_at_click": self._action_add_at_click,
-            "set_placement_mode": self._action_set_placement_mode,
             "parse_tf": self._action_parse_tf,
         }
 
@@ -197,6 +195,25 @@ class AudioFreqResponseSimulator(BaseSimulator):
     # Action handlers
     # =========================================================================
 
+    def _add_root(self, root_list: List[complex], real: float, imag: float) -> None:
+        """Append a root to root_list, adding a conjugate pair when complex."""
+        if abs(imag) > self.IMAG_THRESHOLD:
+            root_list.append(complex(real, imag))
+            root_list.append(complex(real, -imag))
+        else:
+            root_list.append(complex(real, 0))
+
+    def _remove_root_and_conjugate(self, root_list: List[complex], index: int) -> None:
+        """Remove root at index and its conjugate (if the root was complex)."""
+        root = root_list[index]
+        root_list.pop(index)
+        if abs(root.imag) > self.IMAG_THRESHOLD:
+            conjugate = complex(root.real, -root.imag)
+            for i, r in enumerate(root_list):
+                if abs(r - conjugate) < 1e-4:
+                    root_list.pop(i)
+                    break
+
     def _action_add_pole(self, params: Dict[str, Any]) -> None:
         """Add a pole (with conjugate pair if complex)."""
         real = float(params.get("real", -1000))
@@ -206,16 +223,11 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = f"Maximum {self.MAX_POLES} poles reached"
             return
 
-        if abs(imag) > self.IMAG_THRESHOLD:
-            # Complex: add conjugate pair
-            if len(self._poles) + 2 > self.MAX_POLES:
-                self._error = f"Need 2 slots for conjugate pair, only {self.MAX_POLES - len(self._poles)} left"
-                return
-            self._poles.append(complex(real, imag))
-            self._poles.append(complex(real, -imag))
-        else:
-            self._poles.append(complex(real, 0))
+        if abs(imag) > self.IMAG_THRESHOLD and len(self._poles) + 2 > self.MAX_POLES:
+            self._error = f"Need 2 slots for conjugate pair, only {self.MAX_POLES - len(self._poles)} left"
+            return
 
+        self._add_root(self._poles, real, imag)
         self._compute()
 
     def _action_add_zero(self, params: Dict[str, Any]) -> None:
@@ -227,15 +239,11 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = f"Maximum {self.MAX_ZEROS} zeros reached"
             return
 
-        if abs(imag) > self.IMAG_THRESHOLD:
-            if len(self._zeros) + 2 > self.MAX_ZEROS:
-                self._error = f"Need 2 slots for conjugate pair, only {self.MAX_ZEROS - len(self._zeros)} left"
-                return
-            self._zeros.append(complex(real, imag))
-            self._zeros.append(complex(real, -imag))
-        else:
-            self._zeros.append(complex(real, 0))
+        if abs(imag) > self.IMAG_THRESHOLD and len(self._zeros) + 2 > self.MAX_ZEROS:
+            self._error = f"Need 2 slots for conjugate pair, only {self.MAX_ZEROS - len(self._zeros)} left"
+            return
 
+        self._add_root(self._zeros, real, imag)
         self._compute()
 
     def _action_remove_pole(self, params: Dict[str, Any]) -> None:
@@ -245,17 +253,7 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = "Invalid pole index"
             return
 
-        pole = self._poles[index]
-        self._poles.pop(index)
-
-        # Remove conjugate if it was complex
-        if abs(pole.imag) > self.IMAG_THRESHOLD:
-            conjugate = complex(pole.real, -pole.imag)
-            for i, p in enumerate(self._poles):
-                if abs(p - conjugate) < 1e-4:
-                    self._poles.pop(i)
-                    break
-
+        self._remove_root_and_conjugate(self._poles, index)
         self._compute()
 
     def _action_remove_zero(self, params: Dict[str, Any]) -> None:
@@ -265,16 +263,7 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = "Invalid zero index"
             return
 
-        zero = self._zeros[index]
-        self._zeros.pop(index)
-
-        if abs(zero.imag) > self.IMAG_THRESHOLD:
-            conjugate = complex(zero.real, -zero.imag)
-            for i, z in enumerate(self._zeros):
-                if abs(z - conjugate) < 1e-4:
-                    self._zeros.pop(i)
-                    break
-
+        self._remove_root_and_conjugate(self._zeros, index)
         self._compute()
 
     def _action_move_pole(self, params: Dict[str, Any]) -> None:
@@ -287,23 +276,8 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = "Invalid pole index"
             return
 
-        # Remove old pole (and conjugate)
-        old_pole = self._poles[index]
-        self._poles.pop(index)
-        if abs(old_pole.imag) > self.IMAG_THRESHOLD:
-            conjugate = complex(old_pole.real, -old_pole.imag)
-            for i, p in enumerate(self._poles):
-                if abs(p - conjugate) < 1e-4:
-                    self._poles.pop(i)
-                    break
-
-        # Add new pole at target position
-        if abs(imag) > self.IMAG_THRESHOLD:
-            self._poles.append(complex(real, imag))
-            self._poles.append(complex(real, -imag))
-        else:
-            self._poles.append(complex(real, 0))
-
+        self._remove_root_and_conjugate(self._poles, index)
+        self._add_root(self._poles, real, imag)
         self._compute()
 
     def _action_move_zero(self, params: Dict[str, Any]) -> None:
@@ -316,23 +290,8 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = "Invalid zero index"
             return
 
-        # Remove old zero (and conjugate)
-        old_zero = self._zeros[index]
-        self._zeros.pop(index)
-        if abs(old_zero.imag) > self.IMAG_THRESHOLD:
-            conjugate = complex(old_zero.real, -old_zero.imag)
-            for i, z in enumerate(self._zeros):
-                if abs(z - conjugate) < 1e-4:
-                    self._zeros.pop(i)
-                    break
-
-        # Add new zero at target position
-        if abs(imag) > self.IMAG_THRESHOLD:
-            self._zeros.append(complex(real, imag))
-            self._zeros.append(complex(real, -imag))
-        else:
-            self._zeros.append(complex(real, 0))
-
+        self._remove_root_and_conjugate(self._zeros, index)
+        self._add_root(self._zeros, real, imag)
         self._compute()
 
     def _action_clear_all(self, params: Dict[str, Any]) -> None:
@@ -349,10 +308,6 @@ class AudioFreqResponseSimulator(BaseSimulator):
         self._zeros = list(zeros)
         self.parameters["gain_K"] = round(K, 4)
         self._compute()
-
-    def _action_set_placement_mode(self, params: Dict[str, Any]) -> None:
-        """Switch between pole and zero placement (kept for backwards compat)."""
-        pass  # Placement mode is now frontend-only state
 
     def _action_add_at_click(self, params: Dict[str, Any]) -> None:
         """Add pole or zero based on placement_mode param from frontend."""
@@ -427,162 +382,20 @@ class AudioFreqResponseSimulator(BaseSimulator):
             self._error = f"Could not parse expression: {e}"
 
     # =========================================================================
-    # Transfer function parsing (adapted from block_diagram_builder.py)
+    # Transfer function parsing
     # =========================================================================
 
     def _parse_ratio(self, expr: str) -> Tuple[List[float], List[float]]:
-        """Parse a ratio of polynomials in s, e.g. '(s+2)/(s^2+3s+1)'."""
-        # Remove H(s)= prefix if present
-        expr = re.sub(r'H\s*\(\s*s\s*\)\s*=\s*', '', expr).strip()
+        """Parse '(s+2)/(s^2+3s+1)' → (num, den) coefficients, LOWEST power first.
 
-        # Find the division point (not inside parentheses)
-        split_idx = -1
-        depth = 0
-        for i, ch in enumerate(expr):
-            if ch == '(':
-                depth += 1
-            elif ch == ')':
-                depth -= 1
-            elif ch == '/' and depth == 0:
-                split_idx = i
-                break
-
-        if split_idx >= 0:
-            num_str = self._strip_outer_parens(expr[:split_idx])
-            den_str = self._strip_outer_parens(expr[split_idx + 1:])
-        else:
-            num_str = self._strip_outer_parens(expr)
-            den_str = "1"
-
-        num_coeffs = self._parse_polynomial(num_str)
-        den_coeffs = self._parse_polynomial(den_str)
-
-        return num_coeffs, den_coeffs
-
-    @staticmethod
-    def _strip_outer_parens(s: str) -> str:
-        """Strip matched outer parentheses only if they wrap the entire expression."""
-        s = s.strip()
-        while len(s) >= 2 and s[0] == '(' and s[-1] == ')':
-            depth = 0
-            matched = True
-            for i, ch in enumerate(s):
-                if ch == '(':
-                    depth += 1
-                elif ch == ')':
-                    depth -= 1
-                if depth == 0 and i < len(s) - 1:
-                    matched = False
-                    break
-            if matched:
-                s = s[1:-1].strip()
-            else:
-                break
-        return s
-
-    def _parse_polynomial(self, poly_str: str) -> List[float]:
-        """Parse polynomial string like 's^2 + 3s + 1'.
-
-        Returns coefficients [c0, c1, c2, ...] where c_i is coefficient of s^i
-        (low-power-first).
+        Uses the shared sympy-based core.tf_parser. The hand parser copied
+        here from the old block-diagram code mis-read valid input —
+        3(s+2)/(s+4) → s/(s+4), 1/(s(s+1)) → 1/s, (s+1)^2 → s — and accepted
+        malformed input ("s^", "(s+1", "abc", "s/0") (BUG-259).
         """
-        poly_str = poly_str.strip()
-
-        if not poly_str or poly_str == "0":
-            return [0.0]
-
-        # Handle pure number
-        try:
-            val = float(poly_str)
-            return [val]
-        except ValueError:
-            pass
-
-        terms = self._tokenize_polynomial(poly_str)
-
-        coeffs: Dict[int, float] = {}
-        for term in terms:
-            term = term.strip()
-            if not term:
-                continue
-
-            has_var = bool(re.search(r'(?<![a-zA-Z])s(?![a-zA-Z])', term))
-
-            if not has_var:
-                try:
-                    coeffs[0] = coeffs.get(0, 0) + float(term.replace(" ", ""))
-                except ValueError:
-                    pass
-                continue
-
-            # Find the power of s
-            power_match = re.search(r's\s*\^\s*(-?\d+)', term)
-            if power_match:
-                power = int(power_match.group(1))
-            else:
-                power = 1
-
-            # Extract coefficient
-            coeff_str = re.sub(
-                r'\s*\*?\s*s(\s*\^\s*-?\d+)?', '', term
-            ).strip()
-            coeff_str = coeff_str.rstrip("*·").strip()
-            coeff_str = coeff_str.replace(" ", "")
-
-            if coeff_str in ("", "+"):
-                coeff = 1.0
-            elif coeff_str == "-":
-                coeff = -1.0
-            else:
-                try:
-                    coeff = float(coeff_str)
-                except ValueError:
-                    coeff = 1.0
-
-            coeffs[power] = coeffs.get(power, 0) + coeff
-
-        if not coeffs:
-            return [1.0]
-
-        max_power = max(coeffs.keys())
-        if max_power < 0:
-            return [0.0]
-        return [coeffs.get(i, 0.0) for i in range(max_power + 1)]
-
-    @staticmethod
-    def _tokenize_polynomial(poly_str: str) -> List[str]:
-        """Split polynomial string into signed terms."""
-        terms = []
-        current = ""
-        i = 0
-        s = poly_str.strip()
-
-        while i < len(s):
-            ch = s[i]
-            if ch in ('+', '-') and i > 0:
-                j = i - 1
-                while j >= 0 and s[j] == ' ':
-                    j -= 1
-                if j >= 0 and s[j] == '^':
-                    current += ch
-                    i += 1
-                    continue
-                if current.strip():
-                    terms.append(current.strip())
-                current = ch if ch == '-' else ""
-                i += 1
-                continue
-            current += ch
-            i += 1
-
-        if current.strip():
-            terms.append(current.strip())
-
-        return terms
-
-    # =========================================================================
-    # Preset configurations
-    # =========================================================================
+        from core.tf_parser import parse_tf_coefficients
+        num, den = parse_tf_coefficients(expr)
+        return list(reversed(num)), list(reversed(den))
 
     def _get_preset_config(self, preset: str):
         """Return (poles, zeros, K) for a named preset."""
@@ -723,8 +536,15 @@ class AudioFreqResponseSimulator(BaseSimulator):
                 t, f0=20, f1=4000, t1=duration, method="logarithmic"
             )
         elif sig_type == "square":
+            # Band-limited square: (4/π)·Σ sin(2πkf₀t)/k over odd k below
+            # Nyquist. sign(sin) sampled at 16 kHz folded every harmonic above
+            # 8 kHz back into the band — spurious lines at 280, 600, 1160 Hz …
+            # beside the odd harmonics of 440 Hz (BUG-258).
             freq = float(self.parameters.get("signal_freq", 440))
-            self._input_signal = np.sign(np.sin(2 * np.pi * freq * t))
+            ks = np.arange(1, int((sr / 2) // freq) + 1, 2)
+            ks = ks[ks * freq < sr / 2]
+            self._input_signal = (4 / np.pi) * np.sum(
+                np.sin(2 * np.pi * np.outer(ks, t) * freq) / ks[:, None], axis=0)
         elif sig_type == "white_noise":
             rng = np.random.default_rng(42)
             self._input_signal = rng.standard_normal(N) * 0.5
@@ -855,9 +675,11 @@ class AudioFreqResponseSimulator(BaseSimulator):
             return "custom"
 
         mag = self._magnitude
-        low_avg = float(np.mean(mag[:50]))
-        mid_avg = float(np.mean(mag[400:600]))
-        high_avg = float(np.mean(mag[-50:]))
+        n = len(mag)
+        edge = n // 20          # 5% band at each end
+        low_avg = float(np.mean(mag[:edge]))
+        mid_avg = float(np.mean(mag[2 * n // 5:3 * n // 5]))
+        high_avg = float(np.mean(mag[n - edge:]))
         peak_mag = float(np.max(mag))
         min_mag = float(np.min(mag))
 
@@ -1326,9 +1148,9 @@ class AudioFreqResponseSimulator(BaseSimulator):
             "plots": self.get_plots(),
             "metadata": {
                 "simulation_type": "audio_freq_response",
-            "hub_slots": self.HUB_SLOTS,
-            "hub_domain": self.HUB_DOMAIN,
-            "hub_dimensions": self.HUB_DIMENSIONS,
+                "hub_slots": self.HUB_SLOTS,
+                "hub_domain": self.HUB_DOMAIN,
+                "hub_dimensions": self.HUB_DIMENSIONS,
                 "sticky_controls": True,
 
                 # Pole/zero data

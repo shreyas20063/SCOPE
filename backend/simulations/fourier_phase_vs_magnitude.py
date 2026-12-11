@@ -48,9 +48,12 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
     - analysis_mode: 'image' or 'audio'
     - image1_pattern / audio1_type: Source for signal 1
     - image2_pattern / audio2_type: Source for signal 2
-    - image1_mode / image2_mode: Original, Uniform Magnitude, Uniform Phase
-    - uniform_magnitude: 0.1 to 100.0 (default 10.0)
-    - uniform_phase: -π to π (default 0.0)
+    - image1_mode / image2_mode: original, uniform_magnitude (phase only,
+      |F| = 1), uniform_phase (magnitude only, ∠F = 0)
+
+    The constants are fixed: reconstructions are min-max normalised, so any
+    uniform magnitude is a pure scale, and a uniform phase φ₀ only multiplies
+    the real IFFT of |F| by cos φ₀ (BUG-310).
     """
 
     # Configuration matching PyQt5
@@ -125,8 +128,8 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "label": "Image 1 Mode",
             "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"},
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)"},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)"},
             ],
             "default": "original",
             "group": "Fourier Mode",
@@ -136,8 +139,8 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "label": "Image 2 Mode",
             "options": [
                 {"value": "original", "label": "Original"},
-                {"value": "uniform_magnitude", "label": "Uniform Magnitude"},
-                {"value": "uniform_phase", "label": "Uniform Phase"},
+                {"value": "uniform_magnitude", "label": "Phase only (|F| = 1)"},
+                {"value": "uniform_phase", "label": "Magnitude only (∠F = 0)"},
             ],
             "default": "original",
             "group": "Fourier Mode",
@@ -147,10 +150,10 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "type": "select",
             "label": "Audio 1 Signal",
             "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"},
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"},
             ],
             "default": "sine",
             "group": "Audio Source",
@@ -159,34 +162,13 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
             "type": "select",
             "label": "Audio 2 Signal",
             "options": [
-                {"value": "sine", "label": "Sine (440 Hz)"},
+                {"value": "sine", "label": "Sine + harmonics (220 Hz)"},
                 {"value": "square", "label": "Square (220 Hz)"},
-                {"value": "sawtooth", "label": "Sawtooth (180 Hz)"},
-                {"value": "beat", "label": "Beat (AM)"},
+                {"value": "sawtooth", "label": "Sawtooth (220 Hz)"},
+                {"value": "beat", "label": "Beat (220 Hz, 3 Hz AM)"},
             ],
             "default": "square",
             "group": "Audio Source",
-        },
-        # Uniform value sliders (matching PyQt5 exactly)
-        "uniform_magnitude": {
-            "type": "slider",
-            "label": "Uniform Magnitude",
-            "min": 0.1,
-            "max": 100.0,
-            "step": 0.1,
-            "default": 10.0,
-            "unit": "",
-            "description": "Value to use when replacing magnitude spectrum",
-        },
-        "uniform_phase": {
-            "type": "slider",
-            "label": "Uniform Phase",
-            "min": -3.14,
-            "max": 3.14,
-            "step": 0.01,
-            "default": 0.0,
-            "unit": "rad",
-            "description": "Value to use when replacing phase spectrum (-π to π)",
         },
     }
 
@@ -198,8 +180,6 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
         "image2_mode": "original",
         "audio1_type": "sine",
         "audio2_type": "square",
-        "uniform_magnitude": 10.0,
-        "uniform_phase": 0.0,
     }
 
 
@@ -324,33 +304,39 @@ class FourierPhaseMagnitudeSimulator(BaseSimulator):
         # Hybrid 2: Magnitude from Image 2 + Phase from Image 1
         self._hybrid_mag2_phase1 = self._reconstruct_image(self._mag2, self._phase1)
 
-        # Calculate quality metrics (using grayscale)
+        # Quality metrics compare like with like: reconstructions are min-max
+        # normalized to [0, 1] for display, so the originals are normalized the
+        # same way. (Comparing against the raw originals made an untouched
+        # "Original" round trip report MSE 0.0089 and SSIM 0.958: BUG-179.)
+        ref1 = self._normalize01(gray1)
+        ref2 = self._normalize01(gray2)
         self._image_metrics = {
-            "image1": self._calculate_image_quality(gray1, self._recon1),
-            "image2": self._calculate_image_quality(gray2, self._recon2),
-            "hybrid1_to_image2": self._calculate_image_quality(gray2, self._hybrid_mag1_phase2),
-            "hybrid2_to_image1": self._calculate_image_quality(gray1, self._hybrid_mag2_phase1),
+            "image1": self._calculate_image_quality(ref1, self._recon1),
+            "image2": self._calculate_image_quality(ref2, self._recon2),
+            "hybrid1_to_image2": self._calculate_image_quality(ref2, self._hybrid_mag1_phase2),
+            "hybrid2_to_image1": self._calculate_image_quality(ref1, self._hybrid_mag2_phase1),
         }
 
     def _apply_mode(self, magnitude: np.ndarray, phase: np.ndarray, mode: str):
         """Apply processing mode to magnitude/phase."""
-        if mode == "uniform_magnitude":
-            uniform_val = self.parameters["uniform_magnitude"]
-            return np.full_like(magnitude, uniform_val), phase
-        elif mode == "uniform_phase":
-            uniform_val = self.parameters["uniform_phase"]
-            return magnitude, np.full_like(phase, uniform_val)
+        if mode == "uniform_magnitude":   # phase only: |F| = 1
+            return np.ones_like(magnitude), phase
+        elif mode == "uniform_phase":     # magnitude only: ∠F = 0
+            return magnitude, np.zeros_like(phase)
         else:  # original
             return magnitude, phase
 
+    @staticmethod
+    def _normalize01(img: np.ndarray) -> np.ndarray:
+        """Min-max normalize to [0, 1] (a constant image is returned unchanged)."""
+        lo, hi = float(np.min(img)), float(np.max(img))
+        return (img - lo) / (hi - lo) if hi != lo else img
+
     def _reconstruct_image(self, magnitude: np.ndarray, phase: np.ndarray) -> np.ndarray:
-        """Reconstruct image from magnitude and phase."""
+        """Reconstruct an image from magnitude and phase, normalized to [0, 1]."""
         fft_reconstructed = magnitude * np.exp(1j * phase)
         reconstructed = np.real(ifft2(ifftshift(fft_reconstructed)))
-        # Normalize to [0, 1]
-        if reconstructed.max() != reconstructed.min():
-            reconstructed = (reconstructed - reconstructed.min()) / (reconstructed.max() - reconstructed.min())
-        return reconstructed
+        return self._normalize01(reconstructed)
 
     def _generate_image(self, pattern: str) -> np.ndarray:
         """Generate test image matching PyQt5 patterns."""

@@ -71,10 +71,7 @@ class _PolyWrapper:
             raise ValueError("Exponent must be a non-negative integer")
         if exp > 20:
             raise ValueError("Exponent too large (max 20)")
-        result = _PolyWrapper([1.0])
-        for _ in range(exp):
-            result = result * self
-        return result._trim()
+        return _PolyWrapper(P.polypow(self.c, exp))._trim()
 
     def __neg__(self):
         return _PolyWrapper(-self.c)
@@ -135,8 +132,11 @@ def _eval_ast(node: ast.AST, R: _PolyWrapper):
         if isinstance(node.op, ast.Pow):
             # Right side of ** must be a plain integer
             if isinstance(right, _PolyWrapper) and len(right.c) == 1:
-                exp = int(right.c[0])
-                return left ** exp
+                value = float(right.c[0])
+                # int() truncated R^1.5 to R silently (BUG-208)
+                if not value.is_integer():
+                    raise ValueError("Exponent must be a non-negative integer")
+                return left ** int(value)
             raise ValueError("Exponent must be a constant integer")
     raise ValueError(f"Cannot evaluate node: {type(node).__name__}")
 
@@ -158,8 +158,6 @@ def _normalize_expression(expr: str) -> str:
     # Insert implicit multiplication:
     # digit before R:  2R  → 2*R
     s = re.sub(r"(\d)\s*([R])", r"\1*\2", s)
-    # R before digit that's NOT after **: R2 → error? No, treat as R*2 (unlikely but safe)
-    # Actually R2 is ambiguous. Skip this — users should write R^2 or R**2.
     # ) before ( or R or digit:  )(  → )*(,   )R → )*R,   )2 → )*2
     s = re.sub(r"\)\s*\(", r")*(", s)
     s = re.sub(r"\)\s*([R\d])", r")*\1", s)
@@ -167,7 +165,6 @@ def _normalize_expression(expr: str) -> str:
     s = re.sub(r"([R])\s*\(", r"\1*(", s)
     # digit before (:  2(  → 2*(
     s = re.sub(r"(\d)\s*\(", r"\1*(", s)
-    # ) before R:  already handled above
 
     return s
 
@@ -470,6 +467,8 @@ class OperatorAlgebraSimulator(BaseSimulator):
     """
 
     MAX_DEGREE = 20
+
+    HUB_DOMAIN = "dt"  # discrete-time system (BUG-098; was inheriting "ct")
 
     PRESETS = {
         "first_diff": {"label": "(1 - R)", "expression": "(1-R)"},

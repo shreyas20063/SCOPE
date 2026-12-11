@@ -4,8 +4,6 @@ RC Lowpass Filter Simulator
 Implements an interactive RC lowpass filter simulation with:
 - Time domain view: Square wave input vs filtered output
 - Frequency domain: Bode plot with harmonic markers
-
-Math extracted from: rc_lowpass_filter/rc_lowpass/core/signals.py
 """
 
 import numpy as np
@@ -23,15 +21,18 @@ class RCLowpassSimulator(BaseSimulator):
     - amplitude: Input signal amplitude (V)
     """
 
-    # Configuration constants (from original settings.py)
-    TIME_WINDOW_SECONDS = 0.05
+    # Configuration constants
+    # The time plot always spans this many input periods (5 periods = 50 ms at
+    # the default 100 Hz). A fixed 50 ms window showed less than half a period
+    # below 20 Hz, so the frequency slider had no visible effect there (BUG-168).
+    TIME_WINDOW_PERIODS = 5
     TIME_SAMPLES = 1000
     BODE_FREQUENCY_DECADES = (-1, 5)  # 0.1 Hz to 100 kHz
     MAX_HARMONIC_ORDER = 39
 
-    # Fixed axis ranges (matching PyQt5 version)
+    # Fixed axis ranges
     TIME_Y_RANGE = [-11, 11]  # Voltage range
-    BODE_X_RANGE = [-1, 5]    # Log scale: 0.1 Hz to 100 kHz
+    BODE_X_RANGE = list(BODE_FREQUENCY_DECADES)  # Log scale: 0.1 Hz to 100 kHz
     BODE_Y_RANGE = [-80, 30]  # dB range
 
     # Parameter schema matching catalog.py
@@ -72,6 +73,7 @@ class RCLowpassSimulator(BaseSimulator):
     def __init__(self, simulation_id: str):
         super().__init__(simulation_id)
         self._time = None
+        self._time_window_s = None
         self._input_signal = None
         self._output_signal = None
         self._bode_freqs = None
@@ -97,13 +99,6 @@ class RCLowpassSimulator(BaseSimulator):
             self._compute()
         return self.get_state()
 
-    def reset(self) -> Dict[str, Any]:
-        """Reset simulation to default parameters."""
-        self.parameters = self.DEFAULT_PARAMS.copy()
-        self._initialized = True
-        self._compute()
-        return self.get_state()
-
     def _compute(self) -> None:
         """Compute all signals based on current parameters."""
         frequency = self.parameters["frequency"]
@@ -111,7 +106,8 @@ class RCLowpassSimulator(BaseSimulator):
         amplitude = self.parameters["amplitude"]
 
         # Time domain computation
-        self._time = np.linspace(0, self.TIME_WINDOW_SECONDS, self.TIME_SAMPLES)
+        self._time_window_s = self.TIME_WINDOW_PERIODS / frequency
+        self._time = np.linspace(0, self._time_window_s, self.TIME_SAMPLES)
         self._input_signal = self._square_wave(amplitude, frequency, self._time)
         self._output_signal = self._simulate_rc_output(self._time, self._input_signal, rc_seconds)
 
@@ -121,7 +117,7 @@ class RCLowpassSimulator(BaseSimulator):
         self._cutoff_freq = self._cutoff_frequency(rc_seconds)
 
     # =========================================================================
-    # Math functions (extracted from rc_lowpass_filter/rc_lowpass/core/signals.py)
+    # Math functions
     # =========================================================================
 
     @staticmethod
@@ -132,31 +128,30 @@ class RCLowpassSimulator(BaseSimulator):
     @staticmethod
     def _simulate_rc_output(t: np.ndarray, input_signal: np.ndarray, rc_seconds: float) -> np.ndarray:
         """
-        Simulate RC filter output using 4th-order Runge-Kutta integration.
+        Exact sampled solution of the RC lowpass equation, starting from rest.
 
-        The RC lowpass filter differential equation:
-        dV_out/dt = (V_in - V_out) / RC
+            dV_out/dt = (V_in - V_out) / RC,  V_out(0) = 0
+
+        With V_in linear between samples (slope s = (u[n+1] - u[n]) / h), the
+        ODE solves in closed form over each step of length h:
+
+            v[n+1] = u[n+1] - s*RC + (v[n] - u[n] + s*RC) * exp(-h/RC)
+
+        This is unconditionally stable for any h/RC. The previous RK4 step
+        diverges once h/RC > ~2.8, which the frequency-scaled time window
+        reaches (e.g. 1 Hz input, RC = 0.1 ms: h/RC = 50). At the default
+        settings the two agree to ~1e-7 V.
         """
-        output = np.zeros_like(input_signal)
-        dt = t[1] - t[0]
+        output = np.zeros_like(input_signal, dtype=float)
+        h = t[1] - t[0]
+        decay = np.exp(-h / rc_seconds)
+        slopes = np.diff(input_signal) / h
 
-        # Initial condition
-        output[0] = 0.0
-
-        # RK4 integration
-        for i in range(len(t) - 1):
-            v_out = output[i]
-            v_in = input_signal[i]
-            v_in_next = input_signal[i + 1]
-            v_in_mid = (v_in + v_in_next) / 2
-
-            # RK4 coefficients
-            k1 = (v_in - v_out) / rc_seconds
-            k2 = (v_in_mid - (v_out + k1 * dt / 2)) / rc_seconds
-            k3 = (v_in_mid - (v_out + k2 * dt / 2)) / rc_seconds
-            k4 = (v_in_next - (v_out + k3 * dt)) / rc_seconds
-
-            output[i + 1] = v_out + (dt / 6) * (k1 + 2*k2 + 2*k3 + k4)
+        v = 0.0
+        for i, s in enumerate(slopes):
+            u, u_next = input_signal[i], input_signal[i + 1]
+            v = u_next - s * rc_seconds + (v - u + s * rc_seconds) * decay
+            output[i + 1] = v
 
         return output
 
@@ -167,8 +162,6 @@ class RCLowpassSimulator(BaseSimulator):
         Transfer function: H(jw) = 1 / (1 + jwRC)
         |H(jw)| = 1 / sqrt(1 + (wRC)^2)
         """
-        f_min = 10 ** self.BODE_FREQUENCY_DECADES[0]
-        f_max = 10 ** self.BODE_FREQUENCY_DECADES[1]
         frequencies = np.logspace(
             self.BODE_FREQUENCY_DECADES[0],
             self.BODE_FREQUENCY_DECADES[1],
@@ -243,30 +236,21 @@ class RCLowpassSimulator(BaseSimulator):
         return base_state
 
     def _get_status(self) -> Dict[str, Any]:
-        """Calculate filter status like PyQt5 version."""
+        """Classify the filter regime from the input-to-cutoff frequency ratio."""
         frequency = self.parameters["frequency"]
         ratio = frequency / self._cutoff_freq if self._cutoff_freq > 0 else 0
 
-        # Thresholds from original: passing=0.3, transitioning=1.5
+        # Thresholds: passing < 0.3, transitioning < 1.5, filtering otherwise
         if ratio < 0.3:
             status = "PASSING"
-            status_color = "#10b981"  # Green
-            desc = "Input < Cutoff"
         elif ratio < 1.5:
             status = "TRANSITIONING"
-            status_color = "#f59e0b"  # Amber
-            desc = "Input ≈ Cutoff"
         else:
             status = "FILTERING"
-            status_color = "#ef4444"  # Red
-            desc = "Input > Cutoff"
 
         return {
             "status": status,
-            "color": status_color,
-            "description": desc,
             "ratio": ratio,
-            "cutoff_freq": self._cutoff_freq,
         }
 
     def _create_time_domain_plot(self) -> Dict[str, Any]:
@@ -302,7 +286,7 @@ class RCLowpassSimulator(BaseSimulator):
                     "gridcolor": "rgba(148, 163, 184, 0.1)",
                     "zeroline": True,
                     "zerolinecolor": "rgba(148, 163, 184, 0.3)",
-                    "range": [0, self.TIME_WINDOW_SECONDS * 1000],  # Fixed: 0 to 50 ms
+                    "range": [0, self._time_window_s * 1000],  # 5 input periods
                     "fixedrange": False,
                 },
                 "yaxis": {
@@ -330,8 +314,7 @@ class RCLowpassSimulator(BaseSimulator):
         }
 
     def _create_bode_plot(self) -> Dict[str, Any]:
-        """Create Bode magnitude plot with harmonic markers (stem plot style like PyQt5)."""
-        # Filter harmonics to only show those in plot range
+        """Create Bode magnitude plot with harmonic stem markers."""
         f_min = 10 ** self.BODE_FREQUENCY_DECADES[0]
         f_max = 10 ** self.BODE_FREQUENCY_DECADES[1]
 
@@ -339,10 +322,8 @@ class RCLowpassSimulator(BaseSimulator):
         visible_harmonic_freqs = self._harmonic_freqs[visible_mask]
         visible_harmonic_db = self._harmonic_db[visible_mask]
 
-        # Build stem plot data (vertical lines for each harmonic like PyQt5)
         stem_data = []
         for freq, mag_db in zip(visible_harmonic_freqs, visible_harmonic_db):
-            # Vertical line from bottom to harmonic magnitude
             stem_data.append({
                 "x": [freq, freq],
                 "y": [self.BODE_Y_RANGE[0], mag_db],
@@ -357,7 +338,6 @@ class RCLowpassSimulator(BaseSimulator):
             "id": "bode",
             "title": "Frequency Response (Bode Plot)",
             "data": [
-                # Filter transfer function (blue line like PyQt5)
                 {
                     "x": self._bode_freqs.tolist(),
                     "y": self._bode_magnitude.tolist(),
@@ -366,7 +346,6 @@ class RCLowpassSimulator(BaseSimulator):
                     "name": "Filter Response",
                     "line": {"color": "#3b82f6", "width": 2.5},
                 },
-                # Cutoff frequency vertical line (as trace so it updates properly)
                 {
                     "x": [self._cutoff_freq, self._cutoff_freq],
                     "y": [self.BODE_Y_RANGE[0], self.BODE_Y_RANGE[1]],
@@ -375,9 +354,7 @@ class RCLowpassSimulator(BaseSimulator):
                     "name": f"Cutoff fc={self._cutoff_freq:.0f}Hz",
                     "line": {"color": "#10b981", "width": 2.5, "dash": "dash"},
                 },
-                # Stem lines for harmonics
                 *stem_data,
-                # Harmonic markers (red dots at top of stems)
                 {
                     "x": visible_harmonic_freqs.tolist(),
                     "y": visible_harmonic_db.tolist(),

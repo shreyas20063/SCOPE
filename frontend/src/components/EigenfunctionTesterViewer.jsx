@@ -143,6 +143,25 @@ function VerdictBanner({ metadata }) {
     );
   }
 
+  if (metadata.outside_roc) {
+    // e^{st} is only an eigenfunction for s in the ROC (BUG-253)
+    const sigma = metadata.roc_sigma;
+    return (
+      <div className="ef-verdict not-eigen">
+        <div className="ef-verdict-icon">{'\u2717'}</div>
+        <div className="ef-verdict-content">
+          <div className="ef-verdict-title">
+            <strong>{label}</strong> is NOT an eigenfunction of this (causal) system
+          </div>
+          <div className="ef-verdict-reason">
+            s lies outside the region of convergence Re(s) {'>'} {Number(sigma).toFixed(3)}: the response
+            y(t) = {'\u222b'}h({'\u03c4'})e^(s(t{'\u2212'}{'\u03c4'}))d{'\u03c4'} diverges, so there is no eigenvalue. The formula H(s) is only its analytic continuation here.
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`ef-verdict ${isEigen ? 'is-eigen' : 'not-eigen'}`}>
       <div className="ef-verdict-icon">
@@ -244,8 +263,10 @@ function QuizPanel({ quiz, onAnswer, onNewQuiz, isUpdating }) {
           </span>
           <span className="ef-quiz-explanation">
             {quiz.expected === 'yes'
-              ? `${quiz.quiz_signal_label} is a complex exponential e^{st}, which is always an eigenfunction of any LTI system. The eigenvalue is H(s).`
-              : `${quiz.quiz_signal_label} is not of the form e^{st}. Only complex exponentials are eigenfunctions of ALL LTI systems. The output shape differs from the input.`}
+              ? `${quiz.quiz_signal_label} is a complex exponential e^{st} with s inside the region of convergence, so the output is H(s)\u00b7e^{st}: an eigenfunction with eigenvalue H(s).`
+              : quiz.signal_is_exponential
+                ? `${quiz.quiz_signal_label} is of the form e^{st}, but s is a pole of H(s) or lies outside the region of convergence Re(s) > ${Number(quiz.roc_sigma).toFixed(3)}: the response diverges, so it is not an eigenfunction of this system.`
+                : `${quiz.quiz_signal_label} is not of the form e^{st}: the output shape differs from the input.`}
           </span>
           <button
             className="ef-quiz-next"

@@ -45,9 +45,9 @@ function CTBlockDiagram({ poleP, convergence, currentTerms, revision }) {
     }
   }, [currentTerms, revision]);
 
-  const statusColor = convergence === 'converging' ? '#10b981'
-    : convergence === 'diverging' ? '#ef4444'
-    : '#f59e0b';
+  const statusColor = convergence === 'converging' ? '#2f7a4b'
+    : convergence === 'diverging' ? '#b8372f'
+    : '#b5810f';
 
   const pDisplay = poleP % 1 === 0 ? poleP.toFixed(0) : poleP.toFixed(1);
 
@@ -77,11 +77,11 @@ function CTBlockDiagram({ poleP, convergence, currentTerms, revision }) {
         {/* Integrator block [A] */}
         <rect x="118" y="34" width="54" height="32" className="integrator-rect" />
         <text x="145" y="48" textAnchor="middle"
-          style={{ fontSize: '14px', fontFamily: "'Fira Code', monospace", fill: 'var(--primary-color)', fontWeight: 700 }}>
+          style={{ fontSize: '14px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: 'var(--primary-color)', fontWeight: 700 }}>
           {'𝒜'}
         </text>
         <text x="145" y="60" textAnchor="middle"
-          style={{ fontSize: '8px', fontFamily: "'Fira Code', monospace", fill: 'var(--text-muted)' }}>
+          style={{ fontSize: '8px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: 'var(--text-muted)' }}>
           {'∫ dt'}
         </text>
 
@@ -100,13 +100,13 @@ function CTBlockDiagram({ poleP, convergence, currentTerms, revision }) {
         {/* Gain block (triangle pointing left) */}
         <polygon points="145,83 110,95 145,107" className="gain-triangle" />
         <text x="130" y="99" textAnchor="middle"
-          style={{ fontSize: '11px', fontFamily: "'Fira Code', monospace", fill: statusColor, fontWeight: 600 }}>
+          style={{ fontSize: '11px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: statusColor, fontWeight: 600 }}>
           {'×p'}
         </text>
 
         {/* p value annotation */}
         <text x="127" y="120" textAnchor="middle"
-          style={{ fontSize: '9px', fontFamily: "'Fira Code', monospace", fill: statusColor, opacity: 0.8 }}>
+          style={{ fontSize: '9px', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fill: statusColor, opacity: 0.8 }}>
           {'=' + pDisplay}
         </text>
 
@@ -133,7 +133,7 @@ function SPlaneInset({ poleP }) {
 
   const pClamped = Math.max(-5, Math.min(5, poleP));
   const poleX = midX + (pClamped / 5) * (midX - padX);
-  const poleColor = poleP < 0 ? '#3b82f6' : poleP > 0 ? '#ef4444' : '#f59e0b';
+  const poleColor = poleP < 0 ? '#1d3f6e' : poleP > 0 ? '#b8372f' : '#b5810f';
 
   return (
     <div className="ct-splane-container">
@@ -142,36 +142,36 @@ function SPlaneInset({ poleP }) {
         <svg viewBox={`0 0 ${svgW} ${svgH}`}>
           {/* LHP shading (stable) */}
           <rect x={padX} y="5" width={midX - padX} height={svgH - 10}
-            fill="rgba(59,130,246,0.06)" />
+            fill="rgba(29, 63, 110,0.06)" />
           {/* RHP shading (unstable) */}
           <rect x={midX} y="5" width={midX - padX} height={svgH - 10}
-            fill="rgba(239,68,68,0.06)" />
+            fill="rgba(184, 55, 47,0.06)" />
 
           {/* Imaginary axis (vertical at center) */}
           <line x1={midX} y1="5" x2={midX} y2={svgH - 5}
-            stroke="rgba(148,163,184,0.4)" strokeWidth="1" strokeDasharray="3,3" />
+            stroke="rgba(106, 112, 128,0.4)" strokeWidth="1" strokeDasharray="3,3" />
 
           {/* Real axis (horizontal) */}
           <line x1={padX} y1={midY} x2={svgW - padX} y2={midY}
-            stroke="rgba(148,163,184,0.3)" strokeWidth="1" />
+            stroke="rgba(106, 112, 128,0.3)" strokeWidth="1" />
 
           {/* Axis labels */}
           <text x={svgW - padX + 2} y={midY + 3}
-            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: "'Fira Code', monospace" }}>
+            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
             {'σ'}
           </text>
           <text x={midX + 3} y="10"
-            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: "'Fira Code', monospace" }}>
+            style={{ fontSize: '7px', fill: 'var(--text-muted)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
             {'jω'}
           </text>
 
           {/* LHP / RHP labels */}
           <text x={midX / 2 + padX / 2} y={svgH - 8} textAnchor="middle"
-            style={{ fontSize: '6px', fill: 'rgba(59,130,246,0.5)', fontWeight: 600 }}>
+            style={{ fontSize: '6px', fill: 'rgba(29, 63, 110,0.5)', fontWeight: 600 }}>
             {'LHP'}
           </text>
           <text x={midX + (midX - padX) / 2} y={svgH - 8} textAnchor="middle"
-            style={{ fontSize: '6px', fill: 'rgba(239,68,68,0.5)', fontWeight: 600 }}>
+            style={{ fontSize: '6px', fill: 'rgba(184, 55, 47,0.5)', fontWeight: 600 }}>
             {'RHP'}
           </text>
 
@@ -182,7 +182,7 @@ function SPlaneInset({ poleP }) {
 
           {/* Pole value label */}
           <text x={poleX} y={midY - 10} textAnchor="middle"
-            style={{ fontSize: '8px', fill: poleColor, fontFamily: "'Fira Code', monospace", fontWeight: 600 }}>
+            style={{ fontSize: '8px', fill: poleColor, fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46, fontWeight: 600 }}>
             {poleP.toFixed(1)}
           </text>
         </svg>

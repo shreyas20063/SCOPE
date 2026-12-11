@@ -11,9 +11,9 @@ import PlotDisplay from './PlotDisplay';
 import '../styles/DelayInstabilityViewer.css';
 
 const DELAY_CASES = [
-  { key: 'no_delay', label: 'No Delay', sublabel: 'dₛ[n] = dₒ[n]', color: '#10b981', statusIcon: '●' },
-  { key: 'one_step', label: '1-Step Delay', sublabel: 'dₛ[n] = dₒ[n−1]', color: '#f59e0b', statusIcon: '◆' },
-  { key: 'two_step', label: '2-Step Delay', sublabel: 'dₛ[n] = dₒ[n−2]', color: '#ef4444', statusIcon: '▲' },
+  { key: 'no_delay', label: 'No Delay', sublabel: 'dₛ[n] = dₒ[n]', color: '#2f7a4b', statusIcon: '●' },
+  { key: 'one_step', label: '1-Step Delay', sublabel: 'dₛ[n] = dₒ[n−1]', color: '#b5810f', statusIcon: '◆' },
+  { key: 'two_step', label: '2-Step Delay', sublabel: 'dₛ[n] = dₒ[n−2]', color: '#b8372f', statusIcon: '▲' },
 ];
 
 /**
@@ -63,9 +63,9 @@ function RobotPanel({ caseInfo, position, targetDistance, initialDistance, stabi
 
         {/* Target position marker */}
         <line x1={targetX} y1={30} x2={targetX} y2={groundY}
-          stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="3,3" opacity="0.6" />
+          stroke="#1d3f6e" strokeWidth="1.5" strokeDasharray="3,3" opacity="0.6" />
         <text x={targetX} y={25} textAnchor="middle"
-          style={{ fontSize: '8px', fill: '#3b82f6', fontFamily: "'Fira Code', monospace" }}>
+          style={{ fontSize: '8px', fill: '#1d3f6e', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
           target
         </text>
 
@@ -116,7 +116,7 @@ function RobotPanel({ caseInfo, position, targetDistance, initialDistance, stabi
 
         {/* Position readout */}
         <text x={svgWidth / 2} y={svgHeight - 5} textAnchor="middle"
-          style={{ fontSize: '9px', fill: 'var(--text-secondary)', fontFamily: "'Fira Code', monospace" }}>
+          style={{ fontSize: '9px', fill: 'var(--text-secondary)', fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46 }}>
           {isActive ? `d = ${position.toFixed(2)} m` : '—'}
         </text>
       </svg>
@@ -146,7 +146,7 @@ function InfoPanel({ metadata }) {
         <span style={{
           color: kt === -1 ? 'var(--accent-color)' : 'var(--text-primary)',
           fontWeight: 600,
-          fontFamily: "'Fira Code', monospace",
+          fontFamily: 'var(--font-data)', fontSizeAdjust: 0.46,
         }}>
           {ktDisplay}
         </span>

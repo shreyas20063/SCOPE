@@ -18,6 +18,8 @@ Includes quiz mode where user guesses residues before reveal.
 
 from typing import Any, Dict, List, Optional, Tuple
 
+import math
+
 import numpy as np
 from scipy.signal import residuez
 
@@ -150,7 +152,6 @@ class InverseZTransformSimulator(BaseSimulator):
         self._zeros: np.ndarray = np.array([])
         self._residues: np.ndarray = np.array([])
         self._direct_terms: np.ndarray = np.array([])
-        self._pole_multiplicity: Dict[int, int] = {}
 
         # ROC per-pole assignment
         self._roc_regions: List[Dict[str, Any]] = []
@@ -164,6 +165,10 @@ class InverseZTransformSimulator(BaseSimulator):
         self._h_n: Optional[np.ndarray] = None
         self._n: Optional[np.ndarray] = None
         self._is_stable: bool = True
+
+        # Frequency response |H(e^jω)| on the unit circle
+        self._omega: Optional[np.ndarray] = None
+        self._Hmag: Optional[np.ndarray] = None
 
         # Quiz state
         self._quiz_active: bool = False
@@ -254,16 +259,6 @@ class InverseZTransformSimulator(BaseSimulator):
         if not self._den_z or all(abs(c) < 1e-15 for c in self._den_z):
             self._den_z = [1.0]
 
-    @staticmethod
-    def _poly_z_to_zinv(coeffs_z: List[float]) -> np.ndarray:
-        """Convert polynomial in descending z to z⁻¹ form for residuez.
-
-        coeffs_z: [a0, a1, ..., aN] representing a0*z^N + a1*z^(N-1) + ... + aN
-        Returns: [a0, a1, ..., aN] as coefficients of [1, z^-1, z^-2, ...] * z^N
-        For residuez, we need coefficients of z⁻¹: [b0, b1, ...] = N(z)/z^M / D(z)/z^N
-        """
-        return np.array(coeffs_z, dtype=float)
-
     # ── Core computation ──────────────────────────────────────────
 
     def _compute(self) -> None:
@@ -293,6 +288,13 @@ class InverseZTransformSimulator(BaseSimulator):
             self._residues = np.array([])
             self._direct_terms = np.array([])
 
+        # residuez lists a pole of multiplicity M as M consecutive entries
+        # with terms R/(1 − p·z⁻¹)^m, m = 1..M (BUG-232)
+        self._mult = []
+        for i, p in enumerate(self._poles):
+            same = i > 0 and abs(p - self._poles[i - 1]) < 1e-9
+            self._mult.append(self._mult[-1] + 1 if same else 1)
+
         # Initialize ROC regions
         self._init_roc_regions()
 
@@ -302,12 +304,26 @@ class InverseZTransformSimulator(BaseSimulator):
         # Assemble time-domain signal
         self._assemble_time_domain()
 
+        # Frequency response |H(e^jω)| on the unit circle
+        self._omega, self._Hmag = self._freq_response(b_z, a_z)
+
         # Compute alternative methods
         self._compute_long_division(b_zinv, a_zinv)
         self._compute_power_series(b_zinv, a_zinv)
 
         # Build solution steps
         self._build_solution_steps()
+
+    @staticmethod
+    def _freq_response(b_z: np.ndarray, a_z: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """|H(e^jω)| = |B(z)/A(z)| evaluated on the unit circle z = e^jω."""
+        omega = np.linspace(-np.pi, np.pi, 512)
+        z_vals = np.exp(1j * omega)
+        num_vals = np.polyval(b_z, z_vals)
+        den_vals = np.polyval(a_z, z_vals)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            H_mag = np.clip(np.abs(num_vals / den_vals), 0, 100)  # clamp for display
+        return omega, H_mag
 
     def _convert_to_zinv_form(
         self, b_z: np.ndarray, a_z: np.ndarray
@@ -365,6 +381,12 @@ class InverseZTransformSimulator(BaseSimulator):
                 "pole_imag": float(p.imag),
             })
 
+    def _is_causal(self, i: int) -> bool:
+        """ROC causality flag for pole i, defaulting to causal when unassigned."""
+        if i < len(self._roc_regions):
+            return self._roc_regions[i]["causal"]
+        return True
+
     # ── Time-domain assembly ──────────────────────────────────────
 
     def _assemble_time_domain(self) -> None:
@@ -383,23 +405,21 @@ class InverseZTransformSimulator(BaseSimulator):
             self._h_n = np.real(h)
             return
 
-        # Add partial fraction terms
+        # Add partial fraction terms. R/(1 − p·z⁻¹)^m ↔ R·C(n+m−1, m−1)·pⁿ·u[n]
+        # (causal) or −R·C(n+m−1, m−1)·pⁿ·u[−n−1]; every term used to be
+        # inverted as a simple pole (BUG-232).
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
-            if i < len(self._roc_regions):
-                is_causal = self._roc_regions[i]["causal"]
-            else:
-                is_causal = True
+            is_causal = self._is_causal(i)
+            m = self._mult[i] if i < len(self._mult) else 1
 
             if is_causal:
-                # Causal: r * p^n * u[n]
                 mask = n >= 0
                 n_pos = n[mask].astype(float)
-                h[mask] += r * (p ** n_pos)
+                h[mask] += r * self._binom_poly(n_pos, m) * (p ** n_pos)
             else:
-                # Anti-causal: -r * p^n * u[-n-1]
                 mask = n < 0
                 n_neg = n[mask].astype(float)
-                h[mask] -= r * (p ** n_neg)
+                h[mask] -= r * self._binom_poly(n_neg, m) * (p ** n_neg)
 
         # Add direct (FIR) terms: d[0]*delta[n] + d[1]*delta[n-1] + ...
         for k, d in enumerate(self._direct_terms):
@@ -408,6 +428,28 @@ class InverseZTransformSimulator(BaseSimulator):
                 h[idx[0]] += d
 
         self._h_n = np.clip(np.real(h), -self.CLAMP_VALUE, self.CLAMP_VALUE)
+
+    @staticmethod
+    def _binom_poly(n_arr: np.ndarray, m: int) -> np.ndarray:
+        """C(n+m−1, m−1) as a polynomial in n (valid for negative n too)."""
+        out = np.ones(len(n_arr))
+        for j in range(1, m):
+            out = out * (n_arr + j) / j
+        return out
+
+    @staticmethod
+    def _seq_factor(m: int) -> str:
+        """Display form of C(n+m−1, m−1): '', '(n+1)·', '(n+1)(n+2)/2·', …"""
+        if m == 1:
+            return ""
+        if m == 2:
+            return "(n+1)·"
+        prod = "".join(f"(n+{j})" for j in range(1, m))
+        return f"{prod}/{math.factorial(m - 1)}·"
+
+    @staticmethod
+    def _sup(m: int) -> str:
+        return "" if m == 1 else str(m).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
     # ── Long division (Method B) ──────────────────────────────────
 
@@ -508,7 +550,7 @@ class InverseZTransformSimulator(BaseSimulator):
         # Build factored form string
         factors = []
         for p in self._poles:
-            factors.append(f"(z − {self._fmt_complex(p)})")
+            factors.append(f"(z {self._minus(p)})")
         leading = self._den_z[0] if abs(self._den_z[0] - 1.0) > 1e-10 else ""
         leading_str = f"{leading:.4g}·" if leading else ""
         factored = f"{leading_str}{''.join(factors)}"
@@ -553,31 +595,39 @@ class InverseZTransformSimulator(BaseSimulator):
             }
 
         # Build PFE string
-        terms = []
+        parts = []
         algebra_steps = []
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
             r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
-            terms.append(f"{r_str} / (1 − {p_str}·z⁻¹)")
+            m = self._mult[i]
+            M = max(self._mult[j] for j in range(len(self._mult)) if abs(self._poles[j] - p) < 1e-9)
+            factor = f"(1 {self._minus(p)}·z⁻¹)"
+            parts.append((r, f" / {factor}{self._sup(m)}"))
 
             # Show algebra for computing this residue
+            if M == 1:
+                how = f"Multiply H(z)·{factor}, evaluate at z = {p_str}"
+            elif m == M:
+                how = f"Multiply H(z)·{factor}{self._sup(M)}, evaluate at z = {p_str}"
+            else:
+                how = (f"Coefficient of 1/{factor}{self._sup(m)}: from the derivatives "
+                       f"of H(z)·{factor}{self._sup(M)} (repeated pole)")
             algebra_steps.append({
                 "index": i,
                 "residue": r_str,
                 "pole": p_str,
-                "explanation": f"R{i+1}: Multiply H(z)·(1−{p_str}·z⁻¹), evaluate at z = {p_str}  →  R{i+1} = {r_str}",
+                "explanation": f"R{i+1}: {how}  →  R{i+1} = {r_str}",
             })
 
         # Direct terms
-        direct_str = ""
-        if len(self._direct_terms) > 0 and any(abs(d) > 1e-10 for d in self._direct_terms):
-            direct_parts = []
+        has_direct_terms = len(self._direct_terms) > 0 and any(abs(d) > 1e-10 for d in self._direct_terms)
+        if has_direct_terms:
             for k, d in enumerate(self._direct_terms):
                 if abs(d) > 1e-10:
-                    direct_parts.append(f"{float(np.real(d)):.4g}·z⁻{k}" if k > 0 else f"{float(np.real(d)):.4g}")
-            direct_str = " + " + " + ".join(direct_parts)
+                    parts.append((complex(np.real(d)), f"·{self._zinv(k)}" if k > 0 else ""))
 
-        pfe_str = " + ".join(terms) + direct_str
+        pfe_str = self._signed_sum(parts)
 
         return {
             "step": 2,
@@ -586,7 +636,7 @@ class InverseZTransformSimulator(BaseSimulator):
             "description": f"Decomposed into {len(self._residues)} partial fraction term(s).",
             "details": {
                 "algebra_steps": algebra_steps,
-                "has_direct_terms": len(self._direct_terms) > 0 and any(abs(d) > 1e-10 for d in self._direct_terms),
+                "has_direct_terms": has_direct_terms,
             },
         }
 
@@ -602,17 +652,19 @@ class InverseZTransformSimulator(BaseSimulator):
 
         pairs = []
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
-            is_causal = self._roc_regions[i]["causal"] if i < len(self._roc_regions) else True
+            is_causal = self._is_causal(i)
             r_str = self._fmt_complex(r)
             p_str = self._fmt_complex(p)
             mag = abs(p)
 
+            m = self._mult[i]
+            f, sup = self._seq_factor(m), self._sup(m)
             if is_causal:
-                zt_pair = f"R/(1−p·z⁻¹) ↔ R·pⁿ·u[n]  (ROC: |z| > {mag:.4f})"
-                time_term = f"{r_str}·({p_str})ⁿ·u[n]"
+                zt_pair = f"R/(1−p·z⁻¹){sup} ↔ R·{f}pⁿ·u[n]  (ROC: |z| > {mag:.4f})"
+                time_term = self._signed_sum([(r, f"·{f}({p_str})ⁿ·u[n]")])
             else:
-                zt_pair = f"R/(1−p·z⁻¹) ↔ −R·pⁿ·u[−n−1]  (ROC: |z| < {mag:.4f})"
-                time_term = f"−{r_str}·({p_str})ⁿ·u[−n−1]"
+                zt_pair = f"R/(1−p·z⁻¹){sup} ↔ −R·{f}pⁿ·u[−n−1]  (ROC: |z| < {mag:.4f})"
+                time_term = self._signed_sum([(-r, f"·{f}({p_str})ⁿ·u[−n−1]")])
 
             pairs.append({
                 "index": i,
@@ -656,16 +708,22 @@ class InverseZTransformSimulator(BaseSimulator):
                 "details": {},
             }
 
-        terms = []
+        parts = []
         for i, (r, p) in enumerate(zip(self._residues, self._poles)):
-            is_causal = self._roc_regions[i]["causal"] if i < len(self._roc_regions) else True
-            r_str = self._fmt_complex(r)
+            is_causal = self._is_causal(i)
             p_str = self._fmt_complex(p)
 
+            f = self._seq_factor(self._mult[i])
             if is_causal:
-                terms.append(f"{r_str}·({p_str})ⁿ·u[n]")
+                parts.append((r, f"·{f}({p_str})ⁿ·u[n]"))
             else:
-                terms.append(f"(−{r_str})·({p_str})ⁿ·u[−n−1]")
+                parts.append((-r, f"·{f}({p_str})ⁿ·u[−n−1]"))
+        # Direct terms k·z⁻ᵏ ↔ k·δ[n−k]; step 2 listed them but the assembled
+        # h[n] left them out (BUG-234)
+        for k, d in enumerate(self._direct_terms):
+            if abs(d) > 1e-10:
+                parts.append((complex(np.real(d)), "·δ[n]" if k == 0 else f"·δ[n−{k}]"))
+        terms = [self._signed_sum([pt]) for pt in parts]
 
         # Check stability for causal system
         stability = ""
@@ -678,7 +736,7 @@ class InverseZTransformSimulator(BaseSimulator):
         return {
             "step": 4,
             "title": "Assemble Time-Domain Signal",
-            "equation": f"h[n] = {' + '.join(terms)}",
+            "equation": f"h[n] = {self._signed_sum(parts)}",
             "description": stability,
             "details": {
                 "is_stable": self._is_stable,
@@ -867,11 +925,33 @@ class InverseZTransformSimulator(BaseSimulator):
 
     @staticmethod
     def _annular_shape(r_inner: float, r_outer: float, fillcolor: str) -> Dict[str, Any]:
-        """Build a filled circle shape (Plotly shape) for ROC region."""
+        """Filled ROC region r_inner < |z| < r_outer.
+
+        A disc when r_inner = 0; otherwise a ring: the outer circle plus the
+        inner circle traced the other way, which leaves a hole under the
+        nonzero fill rule. r_inner used to be ignored, so every causal ROC
+        |z| > r was painted as a solid disc covering |z| < r (BUG-235).
+        """
+        if r_inner <= 1e-9:
+            return {
+                "type": "circle",
+                "x0": -r_outer, "y0": -r_outer,
+                "x1": r_outer, "y1": r_outer,
+                "fillcolor": fillcolor,
+                "line": {"width": 0},
+                "layer": "below",
+            }
+
+        def loop(r: float, reverse: bool) -> str:
+            th = np.linspace(0.0, 2.0 * np.pi, 97)
+            if reverse:
+                th = th[::-1]
+            pts = " L ".join(f"{r * np.cos(t):.5f},{r * np.sin(t):.5f}" for t in th)
+            return f"M {pts} Z"
+
         return {
-            "type": "circle",
-            "x0": -r_outer, "y0": -r_outer,
-            "x1": r_outer, "y1": r_outer,
+            "type": "path",
+            "path": f"{loop(r_outer, False)} {loop(r_inner, True)}",
             "fillcolor": fillcolor,
             "line": {"width": 0},
             "layer": "below",
@@ -886,17 +966,21 @@ class InverseZTransformSimulator(BaseSimulator):
         if n is None or h is None:
             return {"id": "impulse_response", "title": "h[n]", "data": [], "layout": self._base_layout("n", "h[n]")}
 
-        # Stem lines
+        # Stem lines: one trace with None-separated segments (0→h[i] per sample)
+        stem_x: List[Any] = []
+        stem_y: List[Any] = []
         for i in range(N):
-            traces.append({
-                "x": [int(n[i]), int(n[i])],
-                "y": [0, float(h[i])],
-                "type": "scatter",
-                "mode": "lines",
-                "line": {"color": "#3b82f6", "width": 2},
-                "showlegend": False,
-                "hoverinfo": "skip",
-            })
+            stem_x.extend([int(n[i]), int(n[i]), None])
+            stem_y.extend([0, float(h[i]), None])
+        traces.append({
+            "x": stem_x,
+            "y": stem_y,
+            "type": "scatter",
+            "mode": "lines",
+            "line": {"color": "#3b82f6", "width": 2},
+            "showlegend": False,
+            "hoverinfo": "skip",
+        })
 
         # Markers
         traces.append({
@@ -940,22 +1024,9 @@ class InverseZTransformSimulator(BaseSimulator):
         return {"id": "impulse_response", "title": "Impulse Response h[n]", "data": traces, "layout": layout}
 
     def _make_magnitude_response_plot(self) -> Dict[str, Any]:
-        """Compute and plot |H(e^jω)| on the unit circle."""
-        omega = np.linspace(-np.pi, np.pi, 512)
-        z_vals = np.exp(1j * omega)
-
-        b_z = np.array(self._num_z, dtype=float)
-        a_z = np.array(self._den_z, dtype=float)
-
-        # Evaluate H(z) = B(z)/A(z)
-        num_vals = np.polyval(b_z, z_vals)
-        den_vals = np.polyval(a_z, z_vals)
-
-        # Avoid division by zero
-        with np.errstate(divide="ignore", invalid="ignore"):
-            H = num_vals / den_vals
-            H_mag = np.abs(H)
-            H_mag = np.clip(H_mag, 0, 100)  # Clamp for display
+        """Plot the cached magnitude response |H(e^jω)| on the unit circle."""
+        omega = self._omega
+        H_mag = self._Hmag
 
         traces = [{
             "x": (omega / np.pi).tolist(),
@@ -1080,6 +1151,9 @@ class InverseZTransformSimulator(BaseSimulator):
     @staticmethod
     def _fmt_complex(z: complex) -> str:
         """Format a complex number for display."""
+        # round-off zeros print as "0", not "-0" (BUG-233)
+        z = complex(0.0 if abs(z.real) < 1e-12 else z.real,
+                    0.0 if abs(z.imag) < 1e-12 else z.imag)
         if abs(z.imag) < 1e-10:
             val = z.real
             if abs(val - round(val)) < 1e-10 and abs(val) < 1e6:
@@ -1089,6 +1163,40 @@ class InverseZTransformSimulator(BaseSimulator):
         real_str = f"{z.real:.4g}"
         imag_str = f"{abs(z.imag):.4g}"
         return f"{real_str} {sign} {imag_str}j"
+
+    # Precedence-safe pieces for the step text (BUG-233): complex values are
+    # bracketed and a negative real folds into the operator, so nothing
+    # prints as "1 − -0.3·z⁻¹", "+ -6.667" or "-1 − 1j / (1 − 0.5 + 0.5j·z⁻¹)".
+    @classmethod
+    def _atom(cls, z) -> str:
+        z = complex(z)
+        txt = cls._fmt_complex(z)
+        return f"({txt})" if abs(z.imag) >= 1e-10 else txt
+
+    @classmethod
+    def _minus(cls, z) -> str:
+        z = complex(z)
+        if abs(z.imag) < 1e-10 and z.real < 0:
+            return f"+ {cls._fmt_complex(complex(-z.real, 0.0))}"
+        return f"− {cls._atom(z)}"
+
+    @classmethod
+    def _signed_sum(cls, parts) -> str:
+        """Join (coefficient, body) pairs into 'a·x − b·y + (c + dj)·z'."""
+        out = ""
+        for i, (c, body) in enumerate(parts):
+            c = complex(c)
+            neg = abs(c.imag) < 1e-10 and c.real < 0
+            mag = cls._fmt_complex(complex(-c.real, 0.0)) if neg else cls._atom(c)
+            if i == 0:
+                out = f"−{mag}{body}" if neg else f"{mag}{body}"
+            else:
+                out += f" − {mag}{body}" if neg else f" + {mag}{body}"
+        return out or "0"
+
+    @staticmethod
+    def _zinv(k: int) -> str:
+        return "z⁻" + str(k).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
     @staticmethod
     def _format_poly(coeffs: List[float], var: str = "z") -> str:
@@ -1122,6 +1230,9 @@ class InverseZTransformSimulator(BaseSimulator):
         if not terms:
             return "0"
 
+        # f"{c:.4g}" writes an ASCII hyphen, which the "−" check missed:
+        # "z^2 + -1.3z + 0.4" (BUG-233)
+        terms = ["−" + t[1:] if t.startswith("-") else t for t in terms]
         result = terms[0]
         for t in terms[1:]:
             if t.startswith("−"):

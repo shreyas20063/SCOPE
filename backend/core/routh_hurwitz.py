@@ -24,15 +24,32 @@ def compute_routh_array(char_poly: np.ndarray) -> Dict[str, Any]:
              "rhp_poles": 0, "flags": [], "stable": True}
 
     char_poly = np.asarray(char_poly, dtype=float)
+    flags: List[Dict[str, Any]] = []
+
+    # Roots at the origin. A zero constant term means s = 0 is a root; the
+    # last row of the array is then 0 and was never inspected, so
+    # s³ + 2s² + s read "all poles in LHP → Stable" (BUG-280). Textbook step:
+    # factor out sᵐ and build the array of the reduced polynomial.
+    m0 = 0
+    while len(char_poly) - m0 > 1 and abs(char_poly[len(char_poly) - 1 - m0]) < 1e-12:
+        m0 += 1
+    if m0:
+        char_poly = char_poly[:len(char_poly) - m0]
+        flags.append({"row": None, "type": "origin", "multiplicity": m0})
+
     n = len(char_poly) - 1  # polynomial degree
     if n < 1:
+        if m0 and len(char_poly) == 1:   # p(s) = a·sᵐ: every root at the origin
+            return {**empty, "rows": [[float(char_poly[0])]], "powers": ["1"],
+                    "first_column": [float(char_poly[0])], "flags": flags,
+                    "origin_roots": m0, "repeated_jw": m0 >= 2,
+                    "stable": m0 < 2, "marginal": m0 == 1}
         return empty
 
     # Build Routh table
     n_rows = n + 1
     n_cols = (n + 2) // 2
     routh = np.zeros((n_rows, n_cols))
-    flags: List[Dict[str, Any]] = []
 
     # Fill first two rows from coefficients (alternating indices)
     for j in range(n_cols):
@@ -82,10 +99,17 @@ def compute_routh_array(char_poly: np.ndarray) -> Dict[str, Any]:
     # Serialize
     rows_list = [[float(routh[i][j]) for j in range(n_cols)] for i in range(n_rows)]
 
-    # Marginal stability: no sign changes but auxiliary polynomial was used
-    # (all-zero row indicates symmetric root pairs, typically on jω axis)
-    has_auxiliary = any(f["type"] == "auxiliary" for f in flags)
-    marginal = sign_changes == 0 and has_auxiliary
+    # jω-axis roots: an all-zero row (auxiliary polynomial) with no sign
+    # changes, or a root at the origin. They make the system only marginally
+    # stable when simple; a repeated pair — signalled by a second all-zero row
+    # (the auxiliary polynomial shares a factor with its derivative) or by sᵐ,
+    # m ≥ 2 — grows like t·sin ωt and is unstable. (s²+1)² was reported
+    # "marginally stable" (BUG-280).
+    n_aux = sum(f["type"] == "auxiliary" for f in flags)
+    repeated_jw = n_aux >= 2 or m0 >= 2
+    has_jw = n_aux >= 1 or m0 >= 1
+    stable = sign_changes == 0 and not repeated_jw      # no growing mode
+    marginal = stable and has_jw
 
     return {
         "rows": rows_list,
@@ -94,8 +118,10 @@ def compute_routh_array(char_poly: np.ndarray) -> Dict[str, Any]:
         "sign_changes": int(sign_changes),
         "rhp_poles": int(sign_changes),
         "flags": flags,
-        "stable": sign_changes == 0,
-        "marginal": marginal,
+        "stable": bool(stable),
+        "marginal": bool(marginal),
+        "origin_roots": int(m0),
+        "repeated_jw": bool(repeated_jw and sign_changes == 0),
     }
 
 

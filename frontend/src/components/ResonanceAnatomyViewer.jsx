@@ -3,14 +3,14 @@ import PlotDisplay from './PlotDisplay';
 import '../styles/ResonanceAnatomyViewer.css';
 
 const COLORS = {
-  omega0: '#f59e0b',
-  omegaD: '#3b82f6',
-  omegaPeak: '#ef4444',
-  zeta: '#14b8a6',
-  underdamped: '#3b82f6',
-  undamped: '#06b6d4',
-  critically_damped: '#f59e0b',
-  overdamped: '#ef4444',
+  omega0: '#b5810f',
+  omegaD: '#1d3f6e',
+  omegaPeak: '#b8372f',
+  zeta: '#dc6a2a',
+  underdamped: '#1d3f6e',
+  undamped: '#2f7c8a',
+  critically_damped: '#b5810f',
+  overdamped: '#b8372f',
 };
 
 function ResonanceAnatomyViewer({ metadata, plots }) {

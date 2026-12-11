@@ -887,6 +887,7 @@ def auto_tune_lqr_itae(
     duration: float = 5.0,
     dt: float = 0.01,
     n_states: int = 4,
+    refine: bool = True,
 ) -> Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """ITAE-optimal LQR weight tuning via time-domain ODE simulation.
 
@@ -907,6 +908,10 @@ def auto_tune_lqr_itae(
         duration: Simulation time.
         dt: Timestep.
         n_states: Number of states.
+        refine: True runs a Nelder-Mead search from the best starting weights
+            (ITAE-optimal, ~100 simulations, ~12 s for the pendulums). False
+            returns the best of the five starting weightings (5 simulations):
+            the "Auto-Tune (Fast)" option (BUG-182).
 
     Returns:
         (K, Q_diag, R_val) or None if optimization fails.
@@ -974,6 +979,12 @@ def auto_tune_lqr_itae(
 
     if best_x0 is None or best_cost >= 1e6:
         return None
+
+    if not refine:
+        q_diag = np.power(10.0, np.clip(best_x0[:n_states], -2, 4)).astype(float)
+        r_val = float(10.0 ** np.clip(best_x0[n_states], -3, 3))
+        K, _, _ = compute_lqr(A, B, np.diag(q_diag), np.array([[r_val]]))
+        return K, q_diag, r_val
 
     result = optimize.minimize(
         cost, best_x0, method="Nelder-Mead",
