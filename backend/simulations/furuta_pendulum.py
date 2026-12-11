@@ -183,12 +183,12 @@ class FurutaPendulumSimulator(BaseSimulator):
             "visible_when": {"controller": "lqg"},
         },
         "lqg_process_noise": {
-            "type": "slider", "label": "Process noise σ²", "min": 0.001, "max": 1.0,
+            "type": "slider", "label": "Kalman Q (process σ²)", "min": 0.001, "max": 1.0,
             "step": 0.001, "default": 0.01, "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },
         "lqg_sensor_noise": {
-            "type": "slider", "label": "Sensor noise σ²", "min": 0.001, "max": 1.0,
+            "type": "slider", "label": "Kalman R (sensor σ²)", "min": 0.001, "max": 1.0,
             "step": 0.001, "default": 0.01, "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },

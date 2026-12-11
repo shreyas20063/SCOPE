@@ -147,12 +147,12 @@ class InvertedPendulum3DSimulator(BaseSimulator):
         },
         "lqg_process_noise": {
             "type": "slider", "min": 0.001, "max": 1.0, "step": 0.001,
-            "default": 0.01, "label": "Process noise σ²", "group": "LQG Design",
+            "default": 0.01, "label": "Kalman Q (process σ²)", "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },
         "lqg_sensor_noise": {
             "type": "slider", "min": 0.001, "max": 1.0, "step": 0.001,
-            "default": 0.01, "label": "Sensor noise σ²", "group": "LQG Design",
+            "default": 0.01, "label": "Kalman R (sensor σ²)", "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },
     }

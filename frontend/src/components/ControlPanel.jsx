@@ -149,7 +149,8 @@ function SliderControl({ param, value, onChange, disabled }) {
     return localValue;
   }, [localValue, param.display_transform]);
 
-  const sliderTitle = `${param.label || param.name}: ${param.min} – ${param.max}${param.unit ? ` ${param.unit}` : ''}`;
+  const sliderTitle = `${param.label || param.name}: ${param.min} – ${param.max}${param.unit ? ` ${param.unit}` : ''}`
+    + (param.description ? `\n${param.description}` : '');
 
   return (
     <div className="control-group" title={sliderTitle}>

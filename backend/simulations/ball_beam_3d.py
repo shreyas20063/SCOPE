@@ -149,12 +149,12 @@ class BallBeam3DSimulator(BaseSimulator):
         },
         "lqg_process_noise": {
             "type": "slider", "min": 0.001, "max": 1.0, "step": 0.001,
-            "default": 0.01, "label": "Process noise \u03c3\u00b2", "group": "LQG Design",
+            "default": 0.01, "label": "Kalman Q (process \u03c3\u00b2)", "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },
         "lqg_sensor_noise": {
             "type": "slider", "min": 0.001, "max": 1.0, "step": 0.001,
-            "default": 0.01, "label": "Sensor noise \u03c3\u00b2", "group": "LQG Design",
+            "default": 0.01, "label": "Kalman R (sensor \u03c3\u00b2)", "group": "LQG Design",
             "visible_when": {"controller": "lqg"},
         },
     }
