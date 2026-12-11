@@ -60,9 +60,13 @@ function RouthTable({ routhTable }) {
   const m0 = routhTable.origin_roots || 0;
   const pl = (k, w) => `${k} ${w}${k !== 1 ? 's' : ''}`;
 
-  const summaryClass = !stable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
-  const summaryIcon = !stable ? '✕' : hasMarginal ? '⚠' : '✓';
-  const summaryText = !stable && routhTable.repeated_jw
+  const epsC = routhTable.epsilon_check;
+  const summaryClass = epsC ? (epsC.rhp > 0 ? 'unstable' : 'marginal') : !stable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
+  const summaryIcon = summaryClass === 'unstable' ? '✕' : summaryClass === 'marginal' ? '⚠' : '✓';
+  const chk = routhTable.epsilon_check;
+  const summaryText = chk
+    ? `${pl(sign_changes, 'sign change')} in the first column, but the ε step miscounts here: the roots give ${pl(chk.rhp, 'RHP pole')} and ${chk.jw} on the jω axis → ${chk.rhp > 0 ? 'Unstable' : 'not asymptotically stable'}`
+    : !stable && routhTable.repeated_jw
     ? `No sign changes, but repeated roots on the jω axis (${m0 >= 2 ? `s = 0 is a ${m0}-fold root → a mode grows like t` : 'a second all-zero row → modes grow like t·sin ωt'}) → Unstable`
     : !stable
     ? `${pl(sign_changes, 'sign change')} in first column → ${pl(sign_changes, 'RHP pole')} → Unstable`
@@ -124,6 +128,14 @@ function RouthTable({ routhTable }) {
         <span className="rh-summary-icon">{summaryIcon}</span>
         <span>{summaryText}</span>
       </div>
+      {chk && (
+        <div className="rh-routh-origin-note rh-routh-eps-note">
+          The ε replacement assumes the zero pivot is not caused by roots on the jω axis.
+          Here it is, so the signs below ε are unreliable. Divide p(s) by the factor holding
+          the jω roots (they come in ± pairs, an even polynomial) and apply the test to the quotient,
+          or read the pole map.
+        </div>
+      )}
     </div>
   );
 }
@@ -243,8 +255,13 @@ function RouthHurwitzViewer({ metadata, plots }) {
   const signChanges = routh_table?.sign_changes || 0;
   const hasMarginal = routh_table?.marginal || false;
 
-  const stabilityClass = !isStable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
-  const stabilityLabel = !isStable
+  const stabilityClass = routh_table?.epsilon_check
+    ? (routh_table.epsilon_check.rhp > 0 ? 'unstable' : 'marginal')
+    : !isStable ? 'unstable' : hasMarginal ? 'marginal' : 'stable';
+  const epsChk = routh_table?.epsilon_check;
+  const stabilityLabel = epsChk
+    ? (epsChk.rhp > 0 ? `${epsChk.rhp} RHP pole${epsChk.rhp !== 1 ? 's' : ''}` : 'Marginal')
+    : !isStable
     ? (signChanges > 0 ? `${signChanges} RHP pole${signChanges !== 1 ? 's' : ''}` : 'Unstable')
     : hasMarginal ? 'Marginal' : 'Stable';
 

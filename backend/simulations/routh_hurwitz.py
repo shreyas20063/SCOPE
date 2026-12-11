@@ -224,6 +224,28 @@ class RouthHurwitzSimulator(BaseSimulator):
         else:
             self._stability_ranges = {"ranges": [], "critical_k_values": []}
 
+    def _epsilon_check(self) -> Optional[Dict[str, int]]:
+        """Cross-check an epsilon-substituted array against the roots (BUG-314).
+
+        The epsilon method assumes the zero pivot is not caused by roots on
+        the jw axis; when it is, the sign count can be wrong: 1, 0, 7, -2,
+        -21, -20, -27, -18 gives 3 sign changes, but the roots are 2, +-j,
+        +-3j, -1, -1 (1 RHP, 4 on the axis). Returns the true counts when
+        they disagree with the array's verdict, else None.
+        """
+        rr = self._routh_result or {}
+        if not any(f.get("type") == "epsilon" for f in rr.get("flags", [])) or not self._roots:
+            return None
+        r = np.asarray(self._roots, dtype=complex)
+        tol = 1e-6 * max(1.0, float(np.max(np.abs(r))))
+        rhp = int(np.sum(r.real > tol))
+        jw = int(np.sum(np.abs(r.real) <= tol))
+        array_rhp = int(rr.get("rhp_poles", 0))
+        hides_jw = jw > 0 and bool(rr.get("stable")) and not rr.get("marginal")
+        if rhp == array_rhp and not hides_jw:
+            return None
+        return {"array_rhp": array_rhp, "rhp": rhp, "jw": jw, "lhp": int(len(r)) - rhp - jw}
+
     @staticmethod
     def _classify_root(root: complex) -> Dict[str, Any]:
         """Classify a single root by half-plane (RHP σ>0 / LHP σ<0 / jω axis)."""
@@ -450,7 +472,7 @@ class RouthHurwitzSimulator(BaseSimulator):
             "polynomial_display": poly_display,
             "polynomial_latex": poly_latex,
             "degree": degree,
-            "routh_table": self._routh_result,
+            "routh_table": {**(self._routh_result or {}), "epsilon_check": self._epsilon_check()},
             "roots": roots_info,
             "stability_ranges": self._stability_ranges,
             "preset_description": preset_info.get("description", ""),
